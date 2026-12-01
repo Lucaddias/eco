@@ -1,10 +1,10 @@
-Gerado em 2026-12-01 por `scripts/summarize.py`. 160 idas e voltas. 0.4 h de fala sintetizada. WER médio em 7 idiomas (áudio limpo): 4.1%. TTS 13× mais rápido que tempo real.
+Gerado em 2026-12-01 por `scripts/summarize.py`. 208 idas e voltas. 0.5 h de fala sintetizada. WER médio em 7 idiomas (áudio limpo): 4.1%. TTS 12× mais rápido que tempo real.
 
 ### E1 · Inteligibilidade de ida e volta por idioma (todas as vozes)
 
 | Idioma | Frases | WER | IC 95% | CER | Sub/Del/Ins | Frases perfeitas | TTS RTF | ASR RTF |
 |---|---|---|---|---|---|---|---|---|
-| Inglês | 160 | 4.1% | 3.5%–4.8% | 1.3% | 3.4% / 0.4% / 0.3% | 41% | 0.078 | 0.232 |
+| Inglês | 208 | 4.1% | 3.6%–4.7% | 1.2% | 3.4% / 0.4% / 0.3% | 41% | 0.085 | 0.371 |
 
 ### E1 · Ranking de vozes (mesmas frases dentro de cada idioma)
 
@@ -12,8 +12,9 @@ Gerado em 2026-12-01 por `scripts/summarize.py`. 160 idas e voltas. 0.4 h de fal
 |---|---|---|---|---|---|
 | Inglês | Eleanor | 50 | 3.7% | 1.1% | 44% |
 | Inglês | Martha | 50 | 3.9% | 1.1% | 42% |
+| Inglês | Iris | 50 | 4.2% | 1.2% | 40% |
 | Inglês | Serena | 50 | 4.3% | 1.4% | 40% |
-| Inglês | Iris | 10 | 6.2% | 1.6% | 20% |
+| Inglês | Grace | 8 | 5.6% | 1.5% | 25% |
 
 (Hindi: métricas romanizadas.)
 
@@ -21,30 +22,30 @@ Gerado em 2026-12-01 por `scripts/summarize.py`. 160 idas e voltas. 0.4 h de fal
 
 | Idioma | Melhor voz | Pior voz | Razão |
 |---|---|---|---|
-| Inglês | Eleanor (3.7%) | Iris (6.2%) | 1.7× |
+| Inglês | Eleanor (3.7%) | Grace (5.6%) | 1.5× |
 
 ### E1 · Nomes próprios vs. demais palavras
 
 | Idioma | % de palavras que são nomes | Erro em nomes | Erro no resto | Razão | Fatia de todos os erros |
 |---|---|---|---|---|---|
-| Inglês | 11.7% | 16.6% | 2.2% | 7.7× | 50.3% |
+| Inglês | 11.6% | 16.4% | 2.1% | 7.7× | 50.3% |
 
 ### E1 · Trocas mais frequentes (referência → ouvido)
 
 | Idioma | Referência | Ouvido | Vezes |
 |---|---|---|---|
-| Inglês | siminoff | simonov | 11 |
-| Inglês | zmapp | zmap | 6 |
-| Inglês | rossby | rosby | 6 |
-| Inglês | hu | who | 6 |
-| Inglês | ur | ir | 4 |
-| Inglês | sara | sarah | 4 |
-| Inglês | danius | danias | 4 |
-| Inglês | sveriges | svarias | 4 |
-| Inglês | danius | dania | 4 |
-| Inglês | rachis | rachus | 4 |
-| Inglês | ehud | ahud | 3 |
-| Inglês | selections | elections | 3 |
-| Inglês | thought | throughout | 3 |
-| Inglês | gosling | gozling | 3 |
-| Inglês | erdoğan | erdogan | 3 |
+| Inglês | siminoff | simonov | 13 |
+| Inglês | zmapp | zmap | 8 |
+| Inglês | rossby | rosby | 8 |
+| Inglês | hu | who | 8 |
+| Inglês | rachis | rachus | 6 |
+| Inglês | ur | ir | 5 |
+| Inglês | sara | sarah | 5 |
+| Inglês | danius | danias | 5 |
+| Inglês | sveriges | svarias | 5 |
+| Inglês | danius | dania | 5 |
+| Inglês | down | chicksdown | 5 |
+| Inglês | ehud | ahud | 4 |
+| Inglês | selections | elections | 4 |
+| Inglês | thought | throughout | 4 |
+| Inglês | gosling | gozling | 4 |

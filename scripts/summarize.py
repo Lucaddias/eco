@@ -258,6 +258,50 @@ def main(write_docs: bool):
         md.append(md_table(["Idioma", "WER sem contexto", "WER com nomes", "Erro em nomes (sem)", "Erro em nomes (com)",
                             "Erro no resto (sem)", "Erro no resto (com)"], rows))
 
+    # ------------------------------------------------------------ E8 sizes
+    e8 = load_records(RES / "e8_sizes.jsonl")
+    every += e8
+    if e8:
+        from eco.engine import TTS_MODELS
+        agg = aggregate(e8, ("condition", "lang"))
+        v = {(r["condition"], r["lang"]): r for r in agg}
+        models = [m for m in TTS_MODELS if any(r["condition"] == m for r in agg)]
+        langs = [l for l in COMMON_LANGS if all((m, l) in v for m in models)]
+        rows = []
+        for l in langs:
+            rows.append([LANG[l]] + [pct(v[(m, l)]["wer"]) for m in models])
+        if "hi" in {r["lang"] for r in agg} and all((m, "hi") in v and "cer_rom" in v[(m, "hi")] for m in models):
+            rows.append(["Hindi (CER rom.)"] + [pct(v[(m, "hi")]["cer_rom"]) for m in models])
+        means = {m: sum(v[(m, l)]["wer"] for l in langs) / max(len(langs), 1) for m in models}
+        rtf = {m: aggregate([x for x in e8 if x["condition"] == m], ("condition",))[0]["tts_rtf"] for m in models}
+        rows.append(["**Média (7)**"] + [f"**{pct(means[m])}**" for m in models])
+        rows.append(["TTS RTF (menor = mais rápido)"] + [f"{rtf[m]:.3f}" for m in models])
+        cols = ["Idioma"] + [f"{m.capitalize()} ({TTS_MODELS[m][1]})" for m in models]
+        S["sizes"] = {"models": [f"{m.capitalize()} {TTS_MODELS[m][1]}" for m in models],
+                      "series": [{"name": LANG[l], "ys": [v[(m, l)]["wer"] for m in models]} for l in langs]
+                      + [{"name": "média", "ys": [means[m] for m in models]}]}
+        S["tables"].append({"title": "Tamanho do TTS × inteligibilidade (E8)", "cols": [c.replace("**", "") for c in cols],
+                            "rows": [[c.replace("**", "") if isinstance(c, str) else c for c in r] for r in rows],
+                            "note": "Mesmas 30 frases, 2 primeiras vozes de cada modelo por idioma. WER de ida e volta."})
+        md.append("\n### E8 · Tamanho do TTS × inteligibilidade (mesmas frases, 2 vozes por idioma)\n")
+        md.append(md_table(cols, rows))
+
+    # -------------------------------------------------------- E9 mini langs
+    e9 = load_records(RES / "e9_minilangs.jsonl")
+    every += e9
+    if e9:
+        from eco.engine import NO_SPACE_LANGS
+        LANG.update({"da": "Dinamarquês", "fi": "Finlandês", "ja": "Japonês", "ko": "Coreano",
+                     "nl": "Holandês", "sv": "Sueco", "tr": "Turco"})
+        agg = sorted(aggregate(e9, ("lang",)), key=lambda r: r["cer"])
+        rows = [[LANG[r["lang"]], r["n"], "–" if r["lang"] in NO_SPACE_LANGS else pct(r["wer"]), pct(r["cer"]),
+                 pct(r["perfect"], 0)] for r in agg]
+        S["tables"].append({"title": "Idiomas extras do Kitten‑TTS 2 Mini (E9)", "cols": ["Idioma", "Frases", "WER", "CER", "Perfeitas"],
+                            "rows": rows, "note": "Japonês e coreano: só CER (sem espaços / palavras aglutinadas)."})
+        md.append("\n### E9 · Os 7 idiomas extras do Kitten‑TTS 2 Mini\n")
+        md.append(md_table(["Idioma", "Frases", "WER", "CER", "Frases perfeitas"], rows))
+        md.append("\nJaponês e coreano: só CER (ver D12).")
+
     # ---------------------------------------------------------------- KPIs
     clean7 = [x for x in e1 if x["lang"] in COMMON_LANGS]
     tts_sec = sum(x["tts_sec"] for x in every) or 1

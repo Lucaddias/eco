@@ -1,0 +1,111 @@
+"""Command-line interface.
+
+    python -m eco voices
+    python -m eco say "Olá, mundo" --lang pt --out ola.wav
+    python -m eco echo "Dr. Ehud Ur said the 4-month-old mice..." --lang en
+    python -m eco echo "..." --lang en --all-voices
+    python -m eco hear gravacao.wav --lang pt [--ref "texto esperado"]
+    python -m eco serve
+"""
+from __future__ import annotations
+
+import argparse
+import sys
+
+COLORS = {"=": "\033[32m", "S": "\033[31m", "D": "\033[90m\033[9m", "I": "\033[34m"}
+RESET = "\033[0m"
+
+
+def color_diff(diff: list[dict], use_color: bool) -> str:
+    out = []
+    for d in diff:
+        if d["op"] == "=":
+            t = d["ref"]
+        elif d["op"] == "S":
+            t = f"{d['ref']}→{d['hyp']}"
+        elif d["op"] == "D":
+            t = f"[-{d['ref']}]"
+        else:
+            t = f"[+{d['hyp']}]"
+        out.append(f"{COLORS[d['op']]}{t}{RESET}" if use_color else t)
+    return " ".join(out)
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(prog="eco", description="Speech round-trip with tiny on-device models.")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+
+    sub.add_parser("voices", help="list languages and voices")
+
+    p = sub.add_parser("say", help="synthesize text to a WAV file (or play it)")
+    p.add_argument("text"); p.add_argument("--lang", default="en"); p.add_argument("--voice")
+    p.add_argument("--speed", type=float, default=1.0); p.add_argument("--out", help="WAV path (default: play)")
+
+    p = sub.add_parser("echo", help="text -> TTS -> ASR -> text, with a word diff")
+    p.add_argument("text"); p.add_argument("--lang", default="en"); p.add_argument("--voice")
+    p.add_argument("--speed", type=float, default=1.0)
+    p.add_argument("--all-voices", action="store_true", help="rank every voice of the language")
+
+    p = sub.add_parser("hear", help="transcribe an audio file")
+    p.add_argument("path"); p.add_argument("--lang"); p.add_argument("--ref", help="expected text, to score")
+
+    p = sub.add_parser("serve", help="start the Eco Coach web app")
+    p.add_argument("--port", type=int, default=8790)
+
+    a = ap.parse_args(argv)
+    tty = sys.stdout.isatty()
+
+    if a.cmd == "serve":
+        from . import server
+        sys.argv = ["eco.server", "--port", str(a.port)]
+        server.main()
+        return 0
+
+    from .engine import SAMPLE_RATE, Eco
+    from .metrics import cer, wer, word_diff
+
+    eco = Eco()
+    if a.cmd == "voices":
+        for lang, vs in eco.voices.items():
+            print(f"{lang}: {', '.join(vs)}")
+        return 0
+
+    if a.cmd == "say":
+        import soundfile as sf
+        audio = eco.speak(a.text, voice=a.voice, lang=a.lang, speed=a.speed)
+        if a.out:
+            sf.write(a.out, audio, SAMPLE_RATE)
+            print(f"{a.out}: {len(audio) / SAMPLE_RATE:.2f} s")
+        else:
+            import subprocess
+            import tempfile
+            with tempfile.NamedTemporaryFile(suffix=".wav") as f:
+                sf.write(f.name, audio, SAMPLE_RATE)
+                subprocess.run(["afplay" if sys.platform == "darwin" else "aplay", f.name], check=False)
+        return 0
+
+    if a.cmd == "echo":
+        voices = eco.voices[a.lang] if a.all_voices else [a.voice or eco.voices[a.lang][0]]
+        audios = [eco.speak(a.text, voice=v, lang=a.lang, speed=a.speed) for v in voices]
+        hyps = eco.hear(audios, lang=a.lang)
+        rows = sorted(zip(voices, hyps), key=lambda vh: wer(a.text, vh[1], a.lang))
+        for v, h in rows:
+            print(f"{v:<12} WER {100 * wer(a.text, h, a.lang):5.1f}%  CER {100 * cer(a.text, h, a.lang):5.1f}%")
+            print("  " + color_diff(word_diff(a.text, h, a.lang), tty))
+        return 0
+
+    if a.cmd == "hear":
+        import soundfile as sf
+        audio, sr = sf.read(a.path, dtype="float32", always_2d=True)
+        hyp = eco.hear(audio.mean(axis=1), sr=sr, lang=a.lang)
+        print(hyp)
+        if a.ref:
+            lang = a.lang or "en"
+            print(f"WER {100 * wer(a.ref, hyp, lang):.1f}%  CER {100 * cer(a.ref, hyp, lang):.1f}%")
+            print(color_diff(word_diff(a.ref, hyp, lang), tty))
+        return 0
+    return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

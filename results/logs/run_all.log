@@ -13,3 +13,11 @@
 [clean] en 96/1778     320s  eta   5613s
 [clean] en 104/1778     380s  eta   6119s
 [clean] en 112/1778     604s  eta   8986s
+[clean] en 120/1778     616s  eta   8509s
+[clean] en 128/1778     626s  eta   8064s
+=== voices --n 50 Tue Dec  1 20:06:17 -03 2026
+[clean] en 8/1650      21s  eta   4315s
+[clean] en 16/1650      30s  eta   3059s
+[clean] en 24/1650      43s  eta   2911s
+[clean] en 32/1650      57s  eta   2900s
+[clean] en 40/1650      71s  eta   2847s

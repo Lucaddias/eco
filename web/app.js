@@ -316,6 +316,8 @@ async function loadResults() {
   if (R.noise) html += `<article class="card"><h3>Robustez a ruído</h3>${lineChart(R.noise.series, R.noise.conditions, { xfmt: (c) => c })}
     <p class="chart-note">Primeira voz de cada idioma; ruído branco, conversa de fundo (babble) e canal telefônico de 8 kHz. Média dos 7 idiomas de script latino/cirílico.</p></article>`;
   if (R.speed) html += `<article class="card"><h3>Velocidade da fala × inteligibilidade</h3>${lineChart(R.speed.series, R.speed.speeds, { xfmt: (s) => s + "×" })}</article>`;
+  if (R.sizes) html += `<article class="card"><h3>Tamanho do modelo × inteligibilidade</h3>${lineChart(R.sizes.series, R.sizes.models)}
+    <p class="chart-note">Mesmas frases nos três tamanhos do Kitten‑TTS 2. Quanto menor a linha, mais o ASR entende.</p></article>`;
   if (R.tables) for (const t of R.tables) html += `<article class="card"><h3>${esc(t.title)}</h3><table class="t"><tr>${t.cols.map((c) => `<th>${esc(c)}</th>`).join("")}</tr>
     ${t.rows.map((r) => `<tr>${r.map((v) => `<td class="${typeof v === "number" ? "n" : ""}">${typeof v === "number" ? (t.pct ? pct(v) : v) : esc(v)}</td>`).join("")}</tr>`).join("")}</table>
     ${t.note ? `<p class="chart-note">${esc(t.note)}</p>` : ""}</article>`;
