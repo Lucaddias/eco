@@ -7,3 +7,4 @@ results/audio/
 *.wav
 !docs/samples/*.wav
 .DS_Store
+.venv.nosync/

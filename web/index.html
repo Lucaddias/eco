@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eco Coach</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='5' fill='%23e8a33d'/><circle cx='16' cy='16' r='10' fill='none' stroke='%23e8a33d' stroke-width='2' opacity='.6'/><circle cx='16' cy='16' r='15' fill='none' stroke='%23e8a33d' stroke-width='1.5' opacity='.3'/></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="5"/><circle cx="16" cy="16" r="10" class="r1"/><circle cx="16" cy="16" r="15" class="r2"/></svg>
+    <div>
+      <h1>Eco</h1>
+      <p class="tag">fala de ida e volta com modelos minúsculos, tudo neste computador</p>
+    </div>
+  </div>
+  <nav role="tablist">
+    <button role="tab" data-tab="coach" aria-selected="true">Treino</button>
+    <button role="tab" data-tab="studio">Estúdio</button>
+    <button role="tab" data-tab="results">Resultados</button>
+    <button role="tab" data-tab="about">Sobre</button>
+  </nav>
+</header>
+
+<main>
+  <!-- ============================== COACH ============================== -->
+  <section id="coach" class="tab active">
+    <div class="controls">
+      <label>Idioma <select id="c-lang"></select></label>
+      <label>Voz <select id="c-voice"></select></label>
+      <label>Nível
+        <select id="c-level"><option value="1">1 · curta</option><option value="2">2 · média</option><option value="3">3 · longa</option></select>
+      </label>
+      <label class="grow">Velocidade <input id="c-speed" type="range" min="0.6" max="1.4" step="0.05" value="1"><output id="c-speed-o">1.00×</output></label>
+      <button id="c-new" class="ghost">Nova frase ↻</button>
+    </div>
+
+    <article class="card sentence-card">
+      <div id="c-sentence" class="sentence" aria-live="polite">…</div>
+      <p class="hint">Clique em uma palavra para ouvi‑la devagar. Você também pode editar a frase.</p>
+      <div class="actions">
+        <button id="c-listen" class="secondary"><span class="ico">▶</span> Ouvir</button>
+        <button id="c-rec" class="primary"><span class="ico rec-dot"></span> <span class="lbl">Gravar minha voz</span></button>
+        <canvas id="c-meter" width="160" height="36" aria-hidden="true"></canvas>
+      </div>
+    </article>
+
+    <article id="c-result" class="card result hidden">
+      <div class="score-row">
+        <div class="score"><span id="c-score">–</span><small>pontos</small></div>
+        <div>
+          <div class="heard-label">A máquina ouviu</div>
+          <div id="c-heard" class="heard"></div>
+        </div>
+      </div>
+      <div id="c-diff" class="diff"></div>
+      <div class="legend"><span class="ok">certo</span><span class="sub">trocado</span><span class="del">faltou</span><span class="ins">sobrou</span></div>
+      <p id="c-tip" class="tip"></p>
+    </article>
+
+    <article class="card history">
+      <div class="history-head"><h3>Seu histórico</h3><button id="c-clear" class="link">limpar</button></div>
+      <div id="c-stats" class="stats"></div>
+      <ol id="c-history"></ol>
+    </article>
+  </section>
+
+  <!-- ============================== STUDIO ============================== -->
+  <section id="studio" class="tab">
+    <p class="lede">Escreva qualquer frase. O <b>Kitten‑TTS 2 Nano</b> (17M parâmetros) fala, o <b>Kitten‑ASR Tiny</b> escuta, e você vê onde o eco se distorce.
+      Bom para descobrir nomes, números e siglas que confundem uma máquina antes de pôr num app de voz.</p>
+    <div class="controls">
+      <label>Idioma <select id="s-lang"></select></label>
+      <label>Voz <select id="s-voice"></select></label>
+      <label class="grow">Velocidade <input id="s-speed" type="range" min="0.6" max="1.6" step="0.05" value="1"><output id="s-speed-o">1.00×</output></label>
+    </div>
+    <textarea id="s-text" rows="3" maxlength="600">Dr. Ehud Ur said the 4-month-old mice are no longer diabetic.</textarea>
+    <div class="actions">
+      <button id="s-go" class="primary">Ecoar ⟲</button>
+      <button id="s-best" class="secondary">Qual voz é mais clara?</button>
+      <span id="s-status" class="status"></span>
+    </div>
+    <article id="s-result" class="card result hidden">
+      <audio id="s-audio" controls></audio>
+      <div class="heard-label">Voltou como</div>
+      <div id="s-heard" class="heard"></div>
+      <div id="s-diff" class="diff"></div>
+      <div id="s-metrics" class="metrics"></div>
+    </article>
+    <article id="s-rank" class="card hidden">
+      <h3>Ranking de vozes para esta frase</h3>
+      <div id="s-rank-body"></div>
+    </article>
+  </section>
+
+  <!-- ============================== RESULTS ============================== -->
+  <section id="results" class="tab">
+    <div id="r-body"><p class="muted">Carregando resultados…</p></div>
+  </section>
+
+  <!-- ============================== ABOUT ============================== -->
+  <section id="about" class="tab">
+    <article class="card prose">
+      <h2>O que é isto</h2>
+      <p>Eco é um laboratório de fala que roda inteiro no seu computador, com dois modelos minúsculos da
+        <a href="https://stellonlabs.com/" target="_blank" rel="noopener">Stellon Labs</a> (KittenML):</p>
+      <ul>
+        <li><b>Kitten‑TTS 2 Nano</b>: 17M parâmetros por idioma, ONNX int8 (~17 MB), 8 idiomas, 37 vozes, CPU.</li>
+        <li><b>Kitten‑ASR Tiny</b>: ~470M parâmetros, transcreve fala em texto.</li>
+      </ul>
+      <p>Ligando um ao outro, a máquina vira o próprio juiz: o texto vira áudio, o áudio vira texto, e a diferença mede o quanto a fala sintética é inteligível.
+        Com a mesma régua dá para avaliar a <i>sua</i> pronúncia.</p>
+      <h3>Privacidade</h3>
+      <p>Nenhum áudio sai desta máquina. O servidor escuta só em <code>127.0.0.1</code>.</p>
+      <h3>Limitações honestas</h3>
+      <ul>
+        <li>A nota de pronúncia mede o quanto <i>este</i> ASR entende você. Não é avaliação de um professor, e sotaques legítimos podem perder pontos.</li>
+        <li>Em Hindi, o ASR escreve em alfabeto latino ("Hinglish"). Por isso a comparação usa uma romanização aproximada.</li>
+        <li>Frases de prática vêm do FLORES‑101 (notícias e Wikipédia, CC‑BY‑SA 4.0), por isso aparecem muitos nomes próprios.</li>
+      </ul>
+    </article>
+  </section>
+</main>
+
+<footer>Eco · KittenML Nano + ASR Tiny · <span id="device"></span></footer>
+<script src="app.js"></script>
+</body>
+</html>
