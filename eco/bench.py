@@ -182,10 +182,21 @@ def bootstrap_ci(recs: list[dict], iters: int = 1000, seed: int = 0) -> tuple[fl
     return float(np.percentile(stats, 2.5)), float(np.percentile(stats, 97.5))
 
 
+def rescored(recs: list[dict]) -> list[dict]:
+    """Return copies of records with metric fields recomputed from ref/hyp (in memory)."""
+    out = []
+    for r in recs:
+        r = {k: v for k, v in r.items() if not k.startswith("rom_")}
+        r.update(score(r["ref"], r["hyp"], r["lang"]))
+        out.append(r)
+    return out
+
+
 def rescore(path: Path) -> int:
     """Recompute metric fields of a JSONL in place from its stored ref/hyp.
 
-    Lets us improve normalization without re-running the models.
+    Lets us improve normalization without re-running the models. Never run it
+    on a file that a benchmark is still appending to.
     """
     path = Path(path)
     recs = load_records(path)

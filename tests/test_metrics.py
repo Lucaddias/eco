@@ -36,6 +36,15 @@ class TestNormalize:
     def test_hindi_has_no_number_expansion(self):
         assert normalize("4", "hi") == "4"
 
+    def test_dotted_abbreviation(self):
+        assert normalize("U.S. China") == normalize("US China") == "us china"
+
+    def test_dotted_identifier_not_decimal(self):
+        assert normalize("802.11n") == normalize("802-11N")
+
+    def test_version_number(self):
+        assert normalize("v1.2.3") == normalize("v1 2 3")
+
     def test_no_expand(self):
         assert normalize("4 cats", expand_numbers=False) == "4 cats"
 
@@ -82,3 +91,7 @@ def test_word_diff_ops():
     d = word_diff("O gato subiu", "o rato subiu", "pt")
     assert [x["op"] for x in d] == ["=", "S", "="]
     assert d[1] == {"op": "S", "ref": "gato", "hyp": "rato"}
+
+
+def test_units_after_decimal_keep_decimal_reading():
+    assert normalize("2.4Ghz") == normalize("2.4 GHz") == "two point four ghz"

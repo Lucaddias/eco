@@ -1,0 +1,293 @@
+"""Aggregate results/*.jsonl into results/summary.json and results/tables.md.
+
+    python scripts/summarize.py            # works with partial results too
+
+summary.json feeds the "Resultados" tab of the app; tables.md is pasted into
+docs/RESULTADOS.md (between AUTO markers) by --write-docs.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import sys
+from collections import Counter, defaultdict
+from datetime import date
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+
+from eco.bench import aggregate, bootstrap_ci, rescored  # noqa: E402
+from eco.bench import load_records as _load  # noqa: E402
+from eco.engine import COMMON_LANGS  # noqa: E402
+from eco.metrics import normalize  # noqa: E402
+from eco.names import class_errors  # noqa: E402
+
+RES = ROOT / "results"
+
+
+def load_records(*paths):
+    """Load JSONL and recompute metrics with the current normalization."""
+    return rescored(_load(*paths))
+LANG = {"en": "Inglês", "de": "Alemão", "es": "Espanhol", "it": "Italiano", "pt": "Português",
+        "ru": "Russo", "fr": "Francês", "hi": "Hindi"}
+
+
+def pct(x: float, d: int = 1) -> str:
+    return f"{100 * x:.{d}f}%"
+
+
+def md_table(cols: list[str], rows: list[list]) -> str:
+    out = ["| " + " | ".join(cols) + " |", "|" + "|".join("---" for _ in cols) + "|"]
+    out += ["| " + " | ".join(str(c) for c in r) + " |" for r in rows]
+    return "\n".join(out)
+
+
+def cond_order(c: str) -> tuple:
+    m = re.match(r"([a-z]+)([\d.]*)", c)
+    base, num = m.group(1), m.group(2)
+    order = {"clean": 0, "white": 1, "babble": 2, "telephone": 3}.get(base, 9)
+    return (order, -float(num) if num else 0)
+
+
+def main(write_docs: bool):
+    S: dict = {"generated": date.today().isoformat(), "tables": []}
+    md: list[str] = []
+    every = []
+
+    # ------------------------------------------------------------ E1 voices
+    e1 = load_records(RES / "e1_voices.jsonl")
+    every += e1
+    if e1:
+        rows = []
+        for r in aggregate(e1, ("lang",)):
+            lo, hi = bootstrap_ci([x for x in e1 if x["lang"] == r["lang"]])
+            rows.append({**r, "wer_lo": lo, "wer_hi": hi})
+        rows.sort(key=lambda r: r["wer"])
+        S["by_lang"] = rows
+        hindi = next((r for r in rows if r["lang"] == "hi"), None)
+        if hindi:
+            S["hindi"] = {k: hindi.get(k) for k in ("wer", "cer", "wer_rom", "cer_rom")}
+        md.append("### E1 · Inteligibilidade de ida e volta por idioma (todas as vozes)\n")
+        md.append(md_table(
+            ["Idioma", "Frases", "WER", "IC 95%", "CER", "Sub/Del/Ins", "Frases perfeitas", "TTS RTF", "ASR RTF"],
+            [[LANG[r["lang"]], r["n"], pct(r["wer"]), f"{pct(r['wer_lo'])}–{pct(r['wer_hi'])}", pct(r["cer"]),
+              f"{pct(r['sub'])} / {pct(r['del'])} / {pct(r['ins'])}", pct(r["perfect"], 0),
+              f"{r['tts_rtf']:.3f}", f"{r['asr_rtf']:.3f}"] for r in rows]))
+        if hindi and hindi.get("cer_rom") is not None:
+            md.append(f"\nHindi, comparação romanizada aproximada: WER {pct(hindi['wer_rom'])}, CER {pct(hindi['cer_rom'])} "
+                      "(o ASR escreve Hindi em alfabeto latino; ver DECISOES.md).")
+
+        voices = aggregate(e1, ("lang", "voice"))
+        voices.sort(key=lambda r: (COMMON_LANGS.index(r["lang"]) if r["lang"] in COMMON_LANGS else 99, r["wer"]))
+        S["by_voice"] = voices
+        md.append("\n### E1 · Ranking de vozes (mesmas frases dentro de cada idioma)\n")
+        md.append(md_table(["Idioma", "Voz", "Frases", "WER", "CER", "Frases perfeitas"],
+                           [[LANG[r["lang"]], r["voice"], r["n"],
+                             pct(r["wer"] if r["lang"] != "hi" else r.get("wer_rom", r["wer"])),
+                             pct(r["cer"] if r["lang"] != "hi" else r.get("cer_rom", r["cer"])),
+                             pct(r["perfect"], 0)] for r in voices]))
+        md.append("\n(Hindi: métricas romanizadas.)")
+
+        # spread between best and worst voice per language
+        spread = []
+        for lang in sorted({r["lang"] for r in voices}):
+            vs = [r for r in voices if r["lang"] == lang]
+            key = "wer_rom" if lang == "hi" else "wer"
+            b, w = min(vs, key=lambda r: r[key]), max(vs, key=lambda r: r[key])
+            spread.append([LANG[lang], f"{b['voice']} ({pct(b[key])})", f"{w['voice']} ({pct(w[key])})",
+                           f"{w[key] / b[key]:.1f}×" if b[key] else "–"])
+        md.append("\n### E1 · Melhor vs. pior voz\n")
+        md.append(md_table(["Idioma", "Melhor voz", "Pior voz", "Razão"], spread))
+
+        # names vs other words
+        cls = defaultdict(Counter)
+        for x in e1:
+            if x["lang"] == "hi":
+                continue
+            c = class_errors(x["ref"], x["hyp"], x["lang"])
+            cls[x["lang"]].update(c)
+        rows_c = []
+        for lang in COMMON_LANGS:
+            if lang in cls:
+                c = cls[lang]
+                rn = c["name_errors"] / max(c["name_words"], 1)
+                ro = c["other_errors"] / max(c["other_words"], 1)
+                share = c["name_errors"] / max(c["name_errors"] + c["other_errors"], 1)
+                rows_c.append([LANG[lang], pct(c["name_words"] / (c["name_words"] + c["other_words"])),
+                               pct(rn), pct(ro), f"{rn / ro:.1f}×" if ro else "–", pct(share)])
+        S["tables"].append({"title": "Nomes próprios vs. demais palavras (E1)",
+                            "cols": ["Idioma", "% de nomes", "Erro em nomes", "Erro no resto", "Razão", "Fatia dos erros"],
+                            "rows": rows_c,
+                            "note": "Taxa de substituição+deleção por palavra de referência. Nome = palavra com inicial maiúscula fora do início da frase."})
+        md.append("\n### E1 · Nomes próprios vs. demais palavras\n")
+        md.append(md_table(["Idioma", "% de palavras que são nomes", "Erro em nomes", "Erro no resto", "Razão", "Fatia de todos os erros"], rows_c))
+
+        # most frequent confusions
+        conf = Counter()
+        from eco.metrics import align
+        for x in e1:
+            if x["lang"] in ("hi",):
+                continue
+            a = align(normalize(x["ref"], x["lang"]).split(), normalize(x["hyp"], x["lang"]).split())
+            for op, r, h in a.ops:
+                if op == "S":
+                    conf[(x["lang"], r, h)] += 1
+        top = [[LANG[l], r, h, n] for (l, r, h), n in conf.most_common(15)]
+        md.append("\n### E1 · Trocas mais frequentes (referência → ouvido)\n")
+        md.append(md_table(["Idioma", "Referência", "Ouvido", "Vezes"], top))
+
+    # ------------------------------------------------------------- E2 noise
+    e2 = load_records(RES / "e2_noise.jsonl")
+    every += [x for x in e2 if x["condition"] != "clean"]
+    if e2:
+        agg = aggregate(e2, ("condition", "lang"))
+        conds = sorted({r["condition"] for r in agg}, key=cond_order)
+        langs = [l for l in COMMON_LANGS if any(r["lang"] == l for r in agg)]
+        val = {(r["condition"], r["lang"]): r["wer"] for r in agg}
+        mean7 = {c: sum(val.get((c, l), 0) for l in langs) / len(langs) for c in conds}
+        S["noise"] = {"conditions": conds,
+                      "series": [{"name": LANG[l], "ys": [val.get((c, l)) for c in conds]} for l in langs]
+                      + [{"name": "média", "ys": [mean7[c] for c in conds]}]}
+        md.append("\n### E2 · Robustez a ruído (WER, primeira voz de cada idioma)\n")
+        hi_rows = {r["condition"]: r for r in agg if r["lang"] == "hi"}
+        md.append(md_table(["Condição"] + [LANG[l] for l in langs] + ["Média (7)", "Hindi (CER rom.)"],
+                           [[c] + [pct(val.get((c, l), float("nan"))) for l in langs] + [pct(mean7[c]),
+                            pct(hi_rows[c]["cer_rom"]) if c in hi_rows and "cer_rom" in hi_rows[c] else "–"] for c in conds]))
+
+    # ------------------------------------------------------------- E3 speed
+    e3 = load_records(RES / "e3_speed.jsonl")
+    every += e3
+    if e3:
+        agg = aggregate(e3, ("condition", "lang"))
+        speeds = sorted({float(r["condition"][5:]) for r in agg})
+        langs = [l for l in COMMON_LANGS if any(r["lang"] == l for r in agg)]
+        val = {(float(r["condition"][5:]), r["lang"]): r for r in agg}
+        S["speed"] = {"speeds": speeds,
+                      "series": [{"name": LANG[l], "ys": [val[(s, l)]["wer"] if (s, l) in val else None for s in speeds]} for l in langs]}
+        md.append("\n### E3 · Velocidade da fala (parâmetro `speed` do TTS) × WER\n")
+        md.append(md_table(["speed"] + [LANG[l] for l in langs] + ["Duração média (s)"],
+                           [[f"{s}×"] + [pct(val[(s, l)]["wer"]) if (s, l) in val else "–" for l in langs]
+                            + [f"{sum(val[(s, l)]['audio_min'] for l in langs if (s, l) in val) * 60 / sum(val[(s, l)]['n'] for l in langs if (s, l) in val):.1f}"]
+                            for s in speeds]))
+
+    # ----------------------------------------------------------- E4 autolang
+    e4 = load_records(RES / "e4_autolang.jsonl")
+    if e4:
+        agg = aggregate(e4, ("lang", "condition"))
+        v = {(r["lang"], r["condition"]): r for r in agg}
+        rows = [[LANG[l], pct(v[(l, "forced")]["wer"]), pct(v[(l, "auto")]["wer"])]
+                for l in COMMON_LANGS + ["hi"] if (l, "forced") in v and (l, "auto") in v]
+        S["tables"].append({"title": "Idioma forçado vs. detecção automática (E4)", "cols": ["Idioma", "Forçado", "Automático"], "rows": rows})
+        md.append("\n### E4 · Idioma forçado vs. detecção automática no ASR (WER)\n")
+        md.append(md_table(["Idioma", "Forçado", "Automático"], rows))
+
+    # ------------------------------------------------------------ E5 int4
+    e5 = load_records(RES / "e5_weights.jsonl")
+    if e5:
+        agg = aggregate(e5, ("lang", "condition"))
+        v = {(r["lang"], r["condition"]): r for r in agg}
+        rows = [[LANG[l], pct(v[(l, "int8")]["wer"]), pct(v[(l, "int4")]["wer"]),
+                 f"{v[(l, 'int8')]['tts_rtf']:.3f}", f"{v[(l, 'int4')]['tts_rtf']:.3f}"]
+                for l in COMMON_LANGS if (l, "int8") in v and (l, "int4") in v]
+        tot = aggregate(e5, ("condition",))
+        S["tables"].append({"title": "Pesos do TTS: int8 vs. int4 (E5)",
+                            "cols": ["Idioma", "WER int8", "WER int4", "RTF int8", "RTF int4"], "rows": rows,
+                            "note": "int4 = metade do tamanho (8,8 MB vs 17,4 MB por idioma)."})
+        md.append("\n### E5 · Pesos do TTS int8 (17,4 MB) vs. int4 (8,8 MB)\n")
+        md.append(md_table(["Idioma", "WER int8", "WER int4", "RTF int8", "RTF int4"], rows))
+        md.append("\nTotal: " + ", ".join(f"{r['condition']} WER {pct(r['wer'])}" for r in tot))
+
+    # ----------------------------------------------------------- E6 stress
+    e6 = load_records(RES / "e6_stress.jsonl")
+    every += e6
+    if e6:
+        from eco.stress import best_match, load_stress
+        items = {l: load_stress(l) for l in {x["lang"] for x in e6}}
+        bycat = defaultdict(lambda: [0, 0])
+        worst = []
+        for x in e6:
+            it = items[x["lang"]][x["idx"]]
+            b = best_match(it, x["hyp"], x["lang"])
+            bycat[(it.category, x["lang"])][0] += b["errors"]
+            bycat[(it.category, x["lang"])][1] += b["ref_words"]
+            worst.append((b["wer"], x["lang"], it.category, it.written, x["hyp"], x["voice"]))
+        cats = ["plain", "cardinal", "year", "date", "currency", "percent", "time", "abbrev", "acronym",
+                "ordinal", "decimal", "phone", "web", "names"]
+        ls = sorted(items)
+        rows = [[c] + [pct(bycat[(c, l)][0] / max(bycat[(c, l)][1], 1)) for l in ls] for c in cats]
+        S["tables"].append({"title": "Estresse de normalização (E6): WER por categoria", "cols": ["Categoria"] + [LANG[l] for l in ls], "rows": rows,
+                            "note": "Melhor correspondência entre a forma escrita e as formas faladas aceitas; todas as vozes do idioma."})
+        md.append("\n### E6 · Estresse de normalização de texto: WER por categoria (todas as vozes)\n")
+        md.append(md_table(["Categoria"] + [LANG[l] for l in ls], rows))
+        # one example per (lang, category) where most voices failed
+        md.append("\n### E6 · Exemplos de falhas (pior voz por item)\n")
+        seen, ex = set(), []
+        for w, l, c, wr, hy, v in sorted(worst, reverse=True):
+            if (l, wr) in seen or w == 0:
+                continue
+            seen.add((l, wr))
+            ex.append([LANG[l], c, wr, hy, v, pct(w, 0)])
+            if len(ex) >= 20:
+                break
+        md.append(md_table(["Idioma", "Categoria", "Escrito", "Ouvido", "Voz", "WER"], ex))
+
+    # ---------------------------------------------------------- E7 context
+    e7 = load_records(RES / "e7_context.jsonl")
+    if e7:
+        rows = []
+        for l in COMMON_LANGS:
+            per = {}
+            for cond in ("nocontext", "names"):
+                xs = [x for x in e7 if x["lang"] == l and x["condition"] == cond]
+                if not xs:
+                    continue
+                c = Counter()
+                for x in xs:
+                    c.update(class_errors(x["ref"], x["hyp"], l))
+                tot = aggregate(xs, ("lang",))[0]["wer"]
+                per[cond] = (tot, c["name_errors"] / max(c["name_words"], 1), c["other_errors"] / max(c["other_words"], 1))
+            if len(per) == 2:
+                rows.append([LANG[l], pct(per["nocontext"][0]), pct(per["names"][0]),
+                             pct(per["nocontext"][1]), pct(per["names"][1]),
+                             pct(per["nocontext"][2]), pct(per["names"][2])])
+        S["tables"].append({"title": "Viés de contexto com nomes próprios (E7)",
+                            "cols": ["Idioma", "WER sem", "WER com", "Nomes sem", "Nomes com", "Resto sem", "Resto com"], "rows": rows})
+        md.append("\n### E7 · Contexto do ASR com os nomes próprios da frase\n")
+        md.append(md_table(["Idioma", "WER sem contexto", "WER com nomes", "Erro em nomes (sem)", "Erro em nomes (com)",
+                            "Erro no resto (sem)", "Erro no resto (com)"], rows))
+
+    # ---------------------------------------------------------------- KPIs
+    clean7 = [x for x in e1 if x["lang"] in COMMON_LANGS]
+    tts_sec = sum(x["tts_sec"] for x in every) or 1
+    audio = sum(x["audio_sec"] for x in every)
+    S["kpis"] = {
+        "sentences": len(every) + len(e4) // 2 + len(e5) // 2 + len(e7),
+        "audio_hours": (audio + sum(x["audio_sec"] for x in e4 + e5 + e7)) / 3600,
+        "wer_7langs": aggregate(clean7, ("lang",)) and
+        sum(r["wer"] for r in aggregate(clean7, ("lang",))) / len(aggregate(clean7, ("lang",))) or 0,
+        "tts_x_realtime": audio / tts_sec,
+    }
+    md.insert(0, f"Gerado em {S['generated']} por `scripts/summarize.py`. "
+                 f"{S['kpis']['sentences']:,} idas e voltas, {S['kpis']['audio_hours']:.1f} h de fala sintetizada, "
+                 f"WER médio em 7 idiomas (áudio limpo): {pct(S['kpis']['wer_7langs'])}, "
+                 f"TTS {S['kpis']['tts_x_realtime']:.0f}× mais rápido que tempo real.\n".replace(",", "."))
+
+    (RES / "summary.json").write_text(json.dumps(S, ensure_ascii=False, indent=1))
+    text = "\n".join(md) + "\n"
+    (RES / "tables.md").write_text(text)
+    print(text)
+    if write_docs:
+        doc = ROOT / "docs" / "RESULTADOS.md"
+        s = doc.read_text()
+        a, b = "<!-- AUTO:BEGIN -->", "<!-- AUTO:END -->"
+        s = s[: s.index(a) + len(a)] + "\n" + text + s[s.index(b):]
+        doc.write_text(s)
+        print("docs/RESULTADOS.md updated")
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--write-docs", action="store_true")
+    main(ap.parse_args().write_docs)

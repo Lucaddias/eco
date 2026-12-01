@@ -23,6 +23,10 @@ _NUM2WORDS_LANG = {
 }
 
 _NUM_RE = re.compile(r"\d+(?:[.,]\d+)?")
+# "802.11n", "1.2.3": dotted identifiers are read digit-group by digit-group, not as decimals
+_DOTTED_ID_RE = re.compile(r"(?<![\d.])\d{3,}(?:\.\d+)+(?=[A-Za-z])|(?<![\d.])\d+(?:\.\d+){2,}(?![\d.])")
+# "U.S.", "e.g." -> "US", "eg" (dotted letter abbreviations)
+_DOTTED_ABBR_RE = re.compile(r"\b(?:[^\W\d_]\.){2,}")
 
 
 def _expand_numbers(text: str, lang: str) -> str:
@@ -66,6 +70,8 @@ def normalize(text: str, lang: str = "en", expand_numbers: bool = True,
 
         base = normalize(devanagari_to_latin(text), "en", expand_numbers=False)
         return " ".join(loose_key(w) for w in base.split())
+    text = _DOTTED_ABBR_RE.sub(lambda m: m.group(0).replace(".", "") + " ", text)
+    text = _DOTTED_ID_RE.sub(lambda m: m.group(0).replace(".", " "), text)
     if expand_numbers:
         text = _expand_numbers(text, lang)
     text = text.casefold()
