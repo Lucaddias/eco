@@ -52,9 +52,20 @@ def _expand_numbers(text: str, lang: str) -> str:
     return _NUM_RE.sub(repl, text)
 
 
-def normalize(text: str, lang: str = "en", expand_numbers: bool = True) -> str:
-    """Return a canonical spoken-form string: lowercase words separated by spaces."""
+def normalize(text: str, lang: str = "en", expand_numbers: bool = True,
+              romanize: bool = False) -> str:
+    """Return a canonical spoken-form string: lowercase words separated by spaces.
+
+    romanize=True (Hindi only): transliterate Devanagari to Latin and fold each
+    word with `translit.loose_key`, so a romanized ASR output can be compared
+    with a Devanagari reference. See eco/translit.py for the rationale.
+    """
     text = unicodedata.normalize("NFKC", text)
+    if romanize and lang == "hi":
+        from .translit import devanagari_to_latin, loose_key
+
+        base = normalize(devanagari_to_latin(text), "en", expand_numbers=False)
+        return " ".join(loose_key(w) for w in base.split())
     if expand_numbers:
         text = _expand_numbers(text, lang)
     text = text.casefold()

@@ -1,0 +1,97 @@
+"""Run Eco experiments. Each experiment writes/extends a JSONL file in results/.
+
+Usage:
+    python scripts/run_experiments.py pilot
+    python scripts/run_experiments.py voices --n 60
+    python scripts/run_experiments.py noise --n 40
+    ...
+All experiments are resumable: re-running skips records already in the JSONL.
+"""
+from __future__ import annotations
+
+import argparse
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+
+from eco import audio as A  # noqa: E402
+from eco.bench import load_flores, run  # noqa: E402
+from eco.engine import ALL_LANGS, Eco  # noqa: E402
+
+RES = ROOT / "results"
+
+
+def jobs_for(eco: Eco, langs, n, voices="all", start=0, split="devtest"):
+    for lang in langs:
+        vs = eco.voices[lang] if voices == "all" else eco.voices[lang][:1]
+        sents = load_flores(lang, split, n=n, start=start)
+        for v in vs:
+            for i, s in enumerate(sents):
+                yield (lang, v, start + i, s)
+
+
+def exp_pilot(eco, a):
+    run(eco, list(jobs_for(eco, ALL_LANGS, 10, voices="first")), RES / "pilot.jsonl")
+
+
+def exp_voices(eco, a):
+    """E1: every voice of every language on the same N parallel sentences."""
+    run(eco, list(jobs_for(eco, ALL_LANGS, a.n, voices="all")), RES / "e1_voices.jsonl")
+
+
+def exp_noise(eco, a):
+    """E2: robustness to white noise / babble / telephone channel (first voice per lang)."""
+    jobs = list(jobs_for(eco, ALL_LANGS, a.n, voices="first"))
+    out = RES / "e2_noise.jsonl"
+    run(eco, jobs, out, condition="clean")
+    for snr in (20, 10, 5, 0):
+        run(eco, jobs, out, condition=f"white{snr}",
+            degrade=lambda x, sr, s=snr: A.add_white_noise(x, s, seed=len(x)))
+    # babble: three other FLORES sentences spoken by other voices of the same language
+    babble_bank = {}
+    for lang in ALL_LANGS:
+        vs = eco.voices[lang]
+        others = load_flores(lang, "dev", n=3)
+        babble_bank[lang] = [eco.speak(t, voice=vs[(k + 1) % len(vs)], lang=lang) for k, t in enumerate(others)]
+    for snr in (10, 5, 0):
+        for lang in ALL_LANGS:
+            run(eco, [j for j in jobs if j[0] == lang], out, condition=f"babble{snr}",
+                degrade=lambda x, sr, s=snr, l=lang: A.babble(x, babble_bank[l], s))
+    run(eco, jobs, out, condition="telephone", degrade=A.telephone)
+
+
+def exp_speed(eco, a):
+    """E3: speaking rate (TTS speed param) vs intelligibility."""
+    jobs = list(jobs_for(eco, ALL_LANGS, a.n, voices="first"))
+    for sp in (0.7, 0.85, 1.0, 1.25, 1.5, 2.0):
+        run(eco, jobs, RES / "e3_speed.jsonl", condition=f"speed{sp}", speed=sp)
+
+
+def exp_autolang(eco, a):
+    """E4: forced language vs ASR auto language detection."""
+    jobs = list(jobs_for(eco, ALL_LANGS, a.n, voices="first"))
+    out = RES / "e4_autolang.jsonl"
+    run(eco, jobs, out, condition="forced", force_lang=True)
+    run(eco, jobs, out, condition="auto", force_lang=False)
+
+
+def exp_int4(eco, a):
+    """E5: int8 (default) vs int4 TTS weights."""
+    jobs = list(jobs_for(eco, ALL_LANGS, a.n, voices="first"))
+    out = RES / "e5_weights.jsonl"
+    run(eco, jobs, out, condition="int8")
+    eco4 = Eco(tts_weights="int4")
+    eco4.__dict__["asr"] = eco.asr  # share the loaded ASR
+    run(eco4, jobs, out, condition="int4")
+
+
+EXPS = {k[4:]: v for k, v in globals().items() if k.startswith("exp_")}
+
+if __name__ == "__main__":
+    p = argparse.ArgumentParser()
+    p.add_argument("exp", choices=sorted(EXPS))
+    p.add_argument("--n", type=int, default=40)
+    args = p.parse_args()
+    EXPS[args.exp](Eco(), args)
