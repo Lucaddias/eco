@@ -3,7 +3,7 @@
 set -e
 cd "$(dirname "$0")/.."
 PY=${PY:-.venv/bin/python}
-for e in "stress" "context --n 30"; do
+for e in "stress" "context --n 30" "sizes --n 30" "minilangs --n 30"; do
   echo "=== $e $(date)"; $PY -u scripts/run_experiments.py $e 2>&1 | grep --line-buffered -E "^\[|Error|Traceback|line [0-9]"
 done
 echo "=== done $(date)"

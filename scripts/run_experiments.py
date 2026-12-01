@@ -107,6 +107,34 @@ def exp_context(eco, a):
         context=lambda lang, text: ", ".join(proper_nouns(text)))
 
 
+def _with_tts(eco: Eco, repo: str) -> Eco:
+    e = Eco(tts_repo=repo)
+    e.__dict__["asr"] = eco.asr  # share the loaded ASR
+    return e
+
+
+def exp_sizes(eco, a):
+    """E8: Pico (7M) vs Nano (17M) vs Mini (82M), first 2 voices of each of the 8 languages."""
+    from eco.engine import TTS_MODELS
+
+    out = RES / "e8_sizes.jsonl"
+    for name, (repo, _) in TTS_MODELS.items():
+        e = _with_tts(eco, repo)
+        jobs = [(lang, v, i, s) for lang in ALL_LANGS for v in e.voices[lang][:2]
+                for i, s in enumerate(load_flores(lang, n=a.n))]
+        run(e, jobs, out, condition=name)
+
+
+def exp_minilangs(eco, a):
+    """E9: the 7 extra languages of Kitten-TTS 2 Mini that the ASR also supports."""
+    from eco.engine import MINI_EXTRA_LANGS, TTS_MODELS
+
+    e = _with_tts(eco, TTS_MODELS["mini"][0])
+    jobs = [(lang, v, i, s) for lang in MINI_EXTRA_LANGS for v in e.voices[lang][:2]
+            for i, s in enumerate(load_flores(lang, n=a.n))]
+    run(e, jobs, RES / "e9_minilangs.jsonl", condition="mini")
+
+
 EXPS = {k[4:]: v for k, v in globals().items() if k.startswith("exp_")}
 
 if __name__ == "__main__":

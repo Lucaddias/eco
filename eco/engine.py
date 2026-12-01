@@ -24,11 +24,22 @@ SAMPLE_RATE = 24_000
 # Languages both models support (TTS: en de es it pt ru hi fr; ASR: en fr de es it nl pl pt ru).
 COMMON_LANGS = ["en", "de", "es", "it", "pt", "ru", "fr"]
 ALL_LANGS = COMMON_LANGS + ["hi"]  # ASR lists Hindi too, but its model card does not advertise it
-ISO3 = {"en": "eng", "de": "deu", "es": "spa", "it": "ita", "pt": "por", "ru": "rus", "fr": "fra", "hi": "hin"}
+# Extra languages only Kitten-TTS 2 Mini speaks (and the ASR understands). ja/ko are scored by CER.
+MINI_EXTRA_LANGS = ["da", "fi", "ja", "ko", "nl", "sv", "tr"]
+NO_SPACE_LANGS = {"ja", "ko"}  # word error rate is not meaningful; use CER  (ko does use spaces, but
+#                               its eojeol "words" are long agglutinated units, so CER is the fairer metric)
+ISO3 = {"en": "eng", "de": "deu", "es": "spa", "it": "ita", "pt": "por", "ru": "rus", "fr": "fra", "hi": "hin",
+        "da": "dan", "fi": "fin", "ja": "jpn", "ko": "kor", "nl": "nld", "sv": "swe", "tr": "tur"}
+TTS_MODELS = {  # name -> (repo, parameters per language model, as published by KittenML)
+    "pico": ("KittenML/kitten-tts-2-pico", "7M"),
+    "nano": ("KittenML/kitten-tts-2-nano", "17M"),
+    "mini": ("KittenML/kitten-tts-2-mini", "82M"),
+}
 # Names the ASR expects for its `language=` argument.
 ASR_LANG_NAME = {
     "en": "English", "de": "German", "es": "Spanish", "it": "Italian",
     "pt": "Portuguese", "ru": "Russian", "fr": "French", "hi": "Hindi", "nl": "Dutch", "pl": "Polish",
+    "da": "Danish", "fi": "Finnish", "ja": "Japanese", "ko": "Korean", "sv": "Swedish", "tr": "Turkish",
 }
 
 
@@ -54,7 +65,9 @@ class Timed:
 class Eco:
     """Facade over the two tiny models. Models load on first use."""
 
-    def __init__(self, tts_weights: str | None = None, asr_device: str | None = None):
+    def __init__(self, tts_weights: str | None = None, asr_device: str | None = None,
+                 tts_repo: str = TTS_REPO):
+        self.tts_repo = tts_repo
         self.tts_weights = tts_weights  # None (int8 default) | "int4" | ...
         self.asr_device = asr_device or _default_device()
 
@@ -64,7 +77,7 @@ class Eco:
         from kittenml import KittenTTS
 
         kw = {"weights": self.tts_weights} if self.tts_weights else {}
-        return KittenTTS(TTS_REPO, **kw)
+        return KittenTTS(self.tts_repo, **kw)
 
     @cached_property
     def asr(self):

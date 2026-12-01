@@ -20,6 +20,7 @@ from dataclasses import dataclass, field
 _NUM2WORDS_LANG = {
     "en": "en", "de": "de", "es": "es", "it": "it", "pt": "pt_BR",
     "ru": "ru", "fr": "fr", "hi": None, "nl": "nl", "pl": "pl",
+    "da": "da", "fi": "fi", "sv": "sv", "tr": "tr", "ja": "ja", "ko": "ko",
 }
 
 _NUM_RE = re.compile(r"\d+(?:[.,]\d+)?")
