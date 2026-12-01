@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+scratch/
+results/audio/
+*.wav
+!docs/samples/*.wav
+.DS_Store

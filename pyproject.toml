@@ -1,0 +1,18 @@
+[project]
+name = "eco"
+version = "0.1.0"
+description = "Eco: speech round-trip lab with tiny on-device models (Kitten-TTS 2 Nano + Kitten-ASR Tiny)"
+requires-python = ">=3.10"
+dependencies = [
+  "kittenml==0.9.9",
+  "transformers>=4.55,<5",   # 5.x breaks Kitten-ASR (KeyError 'default' in ROPE_INIT_FUNCTIONS)
+  "soundfile",
+  "numpy",
+]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["models: tests that download and run the real models (slow)"]
