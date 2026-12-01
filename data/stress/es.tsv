@@ -1,0 +1,43 @@
+category	written	spoken
+plain	El tren sale del andén norte todas las mañanas.	el tren sale del andén norte todas las mañanas
+plain	Ella pintó la cerca vieja de un verde muy vivo.	ella pintó la cerca vieja de un verde muy vivo
+plain	Debemos regar las plantas antes de que haga demasiado calor.	debemos regar las plantas antes de que haga demasiado calor
+cardinal	Hay 47 sillas en la sala.	hay cuarenta y siete sillas en la sala
+cardinal	La biblioteca tiene 3.250 libros.	la biblioteca tiene tres mil doscientos cincuenta libros
+cardinal	Corrió 12 vueltas alrededor del parque.	corrió doce vueltas alrededor del parque
+year	El puente se terminó en 1998.	el puente se terminó en mil novecientos noventa y ocho
+year	Ella nació en 2004.	ella nació en dos mil cuatro
+year	La empresa se fundó en 1876.	la empresa se fundó en mil ochocientos setenta y seis
+date	La reunión es el 3 de marzo.	la reunión es el tres de marzo
+date	Su cumpleaños es el 12/05/2001.	su cumpleaños es el doce de mayo de dos mil uno
+date	El festival empieza el 21 de julio.	el festival empieza el veintiuno de julio
+currency	La entrada cuesta 25 €.	la entrada cuesta veinticinco euros
+currency	Recaudaron 1,5 millones de dólares.	recaudaron uno coma cinco millones de dólares
+currency	El almuerzo costó 8,50 €.	el almuerzo costó ocho euros con cincuenta
+percent	Las ventas crecieron un 15% el año pasado.	las ventas crecieron un quince por ciento el año pasado
+percent	Solo el 3,7% de los votantes estuvo de acuerdo.	solo el tres coma siete por ciento de los votantes estuvo de acuerdo
+percent	La batería está al 80%.	la batería está al ochenta por ciento
+time	La tienda abre a las 9:30.	la tienda abre a las nueve y media|la tienda abre a las nueve treinta
+time	La cena es a las 19 h.	la cena es a las diecinueve horas
+time	El vuelo aterriza a las 14:45.	el vuelo aterriza a las catorce cuarenta y cinco|el vuelo aterriza a las catorce y cuarenta y cinco|el vuelo aterriza a las tres menos cuarto
+abbrev	El Dr. García vive en la Avda. Mayor.	el doctor garcía vive en la avenida mayor
+abbrev	La Sra. López llegó a las 6.	la señora lópez llegó a las seis
+abbrev	Trae bolígrafos, papel, etc.	trae bolígrafos papel etcétera
+acronym	La NASA lanzó un nuevo cohete.	la nasa lanzó un nuevo cohete
+acronym	El FMI publicó su informe.	el f m i publicó su informe
+acronym	Ella trabaja en la ONU en Ginebra.	ella trabaja en la onu en ginebra
+ordinal	Llegó en 3.º lugar en la carrera.	llegó en tercer lugar en la carrera
+ordinal	Estamos en el siglo XXI.	estamos en el siglo veintiuno
+ordinal	Toma la 2.ª calle a la izquierda.	toma la segunda calle a la izquierda
+decimal	El bebé pesa 3,2 kilos.	el bebé pesa tres coma dos kilos
+decimal	Pi vale aproximadamente 3,14.	pi vale aproximadamente tres coma catorce
+decimal	La prueba tardó 0,5 segundos.	la prueba tardó cero coma cinco segundos
+phone	Llámame al 555-0142.	llámame al cinco cinco cinco cero uno cuatro dos
+phone	El código postal es 28013.	el código postal es dos ocho cero uno tres|el código postal es veintiocho mil trece
+phone	Llama al 112 en caso de emergencia.	llama al uno uno dos en caso de emergencia|llama al ciento doce en caso de emergencia
+web	Escríbeme a ana@ejemplo.com.	escríbeme a ana arroba ejemplo punto com
+web	Visita www.ejemplo.org para más detalles.	visita w w w punto ejemplo punto org para más detalles
+web	Usa la etiqueta #felicidad.	usa la etiqueta hashtag felicidad
+names	Siobhan conoció a Joaquín en Cracovia.	siobhan conoció a joaquín en cracovia
+names	Nguyen y Xiaoling volaron a Reikiavik.	nguyen y xiaoling volaron a reikiavik
+names	Chaikovski y Dvořák escribieron sinfonías.	chaikovski y dvorak escribieron sinfonías

@@ -89,7 +89,7 @@ def run(
     condition: str = "clean",
     degrade: Degrade | None = None,
     force_lang: bool = True,
-    context: Callable[[str], str] | None = None,
+    context: Callable[[str, str], str] | None = None,  # (lang, text) -> context
     speed: float = 1.0,
     batch: int = 8,
     log: Callable[[str], None] = print,
@@ -117,7 +117,7 @@ def run(
                     if degrade is not None:
                         a = degrade(a, SAMPLE_RATE)
                     audios.append(a)
-                ctx = context(lang) if context else ""
+                ctx = [context(lang, j[3]) for j in chunk] if context else ""
                 t = time.perf_counter()
                 hyps = eco.hear(audios, lang=lang if force_lang else None, context=ctx)
                 asr_sec = (time.perf_counter() - t) / len(chunk)

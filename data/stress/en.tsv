@@ -1,0 +1,43 @@
+category	written	spoken
+plain	The train leaves from the north platform every morning.	the train leaves from the north platform every morning
+plain	She painted the old fence a bright shade of green.	she painted the old fence a bright shade of green
+plain	We should water the plants before it gets too hot.	we should water the plants before it gets too hot
+cardinal	There are 47 chairs in the hall.	there are forty seven chairs in the hall
+cardinal	The library owns 3,250 books.	the library owns three thousand two hundred fifty books|the library owns three thousand two hundred and fifty books
+cardinal	He ran 12 laps around the park.	he ran twelve laps around the park
+year	The bridge was finished in 1998.	the bridge was finished in nineteen ninety eight
+year	She was born in 2004.	she was born in two thousand four|she was born in two thousand and four
+year	The company was founded in 1876.	the company was founded in eighteen seventy six|the company was founded in eighteen seventy-six
+date	The meeting is on March 3rd.	the meeting is on march third
+date	Her birthday is on 12/05/2001.	her birthday is on december fifth two thousand one|her birthday is on the twelfth of may two thousand one|her birthday is on december fifth two thousand and one
+date	The festival starts on July 21.	the festival starts on july twenty first
+currency	The ticket costs $25.	the ticket costs twenty five dollars
+currency	They raised €1.5 million.	they raised one point five million euros
+currency	Lunch was £8.50.	lunch was eight pounds fifty
+percent	Sales grew by 15% last year.	sales grew by fifteen percent last year
+percent	Only 3.7% of voters agreed.	only three point seven percent of voters agreed
+percent	The battery is at 80%.	the battery is at eighty percent
+time	The shop opens at 9:30.	the shop opens at nine thirty
+time	Dinner is at 7 pm.	dinner is at seven pm
+time	The flight lands at 14:45.	the flight lands at fourteen forty five|the flight lands at two forty five|the flight lands at fourteen forty five pm
+abbrev	Dr. Smith lives on Baker St.	doctor smith lives on baker street
+abbrev	Mr. Jones arrived at 6 a.m.	mister jones arrived at six am
+abbrev	Bring pens, paper, etc.	bring pens paper et cetera
+acronym	NASA launched a new rocket.	nasa launched a new rocket
+acronym	The FBI opened an investigation.	the f b i opened an investigation
+acronym	She works for the UN in Geneva.	she works for the u n in geneva
+ordinal	He finished 3rd in the race.	he finished third in the race
+ordinal	This is the 21st century.	this is the twenty first century
+ordinal	Take the 2nd street on the left.	take the second street on the left
+decimal	The baby weighs 3.2 kilograms.	the baby weighs three point two kilograms
+decimal	Pi is roughly 3.14.	pi is roughly three point one four
+decimal	The test took 0.5 seconds.	the test took zero point five seconds
+phone	Call me at 555-0142.	call me at five five five zero one four two
+phone	The code is 90210.	the code is nine zero two one zero|the code is ninety thousand two hundred ten
+phone	Dial 911 in an emergency.	dial nine one one in an emergency|dial nine eleven in an emergency
+web	Email me at ana@example.com.	email me at ana at example dot com
+web	Visit www.example.org for details.	visit w w w dot example dot org for details
+web	Use the hashtag #blessed.	use the hashtag hashtag blessed
+names	Siobhan met Joaquín in Kraków.	siobhan met joaquin in krakow
+names	Nguyen and Xiaoling flew to Reykjavík.	nguyen and xiaoling flew to reykjavik
+names	Tchaikovsky and Dvořák wrote symphonies.	tchaikovsky and dvorak wrote symphonies

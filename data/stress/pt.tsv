@@ -1,0 +1,43 @@
+category	written	spoken
+plain	O trem sai da plataforma norte todas as manhãs.	o trem sai da plataforma norte todas as manhãs
+plain	Ela pintou a cerca velha de um verde bem forte.	ela pintou a cerca velha de um verde bem forte
+plain	Precisamos regar as plantas antes que fique quente demais.	precisamos regar as plantas antes que fique quente demais
+cardinal	Há 47 cadeiras no salão.	há quarenta e sete cadeiras no salão
+cardinal	A biblioteca tem 3.250 livros.	a biblioteca tem três mil duzentos e cinquenta livros
+cardinal	Ele deu 12 voltas no parque.	ele deu doze voltas no parque
+year	A ponte foi concluída em 1998.	a ponte foi concluída em mil novecentos e noventa e oito
+year	Ela nasceu em 2004.	ela nasceu em dois mil e quatro
+year	A empresa foi fundada em 1876.	a empresa foi fundada em mil oitocentos e setenta e seis
+date	A reunião é no dia 3 de março.	a reunião é no dia três de março
+date	O aniversário dela é em 12/05/2001.	o aniversário dela é em doze de maio de dois mil e um
+date	O festival começa em 21 de julho.	o festival começa em vinte e um de julho
+currency	O ingresso custa R$ 25.	o ingresso custa vinte e cinco reais
+currency	Eles arrecadaram € 1,5 milhão.	eles arrecadaram um vírgula cinco milhão de euros
+currency	O almoço custou R$ 8,50.	o almoço custou oito reais e cinquenta centavos
+percent	As vendas cresceram 15% no ano passado.	as vendas cresceram quinze por cento no ano passado
+percent	Só 3,7% dos eleitores concordaram.	só três vírgula sete por cento dos eleitores concordaram
+percent	A bateria está em 80%.	a bateria está em oitenta por cento
+time	A loja abre às 9h30.	a loja abre às nove e meia|a loja abre às nove e trinta|a loja abre às nove horas e trinta minutos
+time	O jantar é às 19h.	o jantar é às dezenove horas|o jantar é às dezenove
+time	O voo pousa às 14:45.	o voo pousa às quatorze e quarenta e cinco|o voo pousa às catorze e quarenta e cinco|o voo pousa às quatorze horas e quarenta e cinco minutos
+abbrev	O Dr. Silva mora na Av. Paulista.	o doutor silva mora na avenida paulista
+abbrev	A Sra. Costa chegou às 6h.	a senhora costa chegou às seis horas
+abbrev	Traga canetas, papel etc.	traga canetas papel etcetera
+acronym	A NASA lançou um novo foguete.	a nasa lançou um novo foguete
+acronym	O IBGE divulgou os dados.	o i b g e divulgou os dados
+acronym	Ela trabalha na ONU em Genebra.	ela trabalha na onu em genebra
+ordinal	Ele chegou em 3º lugar na corrida.	ele chegou em terceiro lugar na corrida
+ordinal	Estamos no século XXI.	estamos no século vinte e um|estamos no século vinte e um
+ordinal	Pegue a 2ª rua à esquerda.	pegue a segunda rua à esquerda
+decimal	O bebê pesa 3,2 quilos.	o bebê pesa três vírgula dois quilos
+decimal	Pi vale aproximadamente 3,14.	pi vale aproximadamente três vírgula catorze|pi vale aproximadamente três vírgula quatorze|pi vale aproximadamente três vírgula um quatro
+decimal	O teste levou 0,5 segundo.	o teste levou zero vírgula cinco segundo
+phone	Me ligue no 3456-0142.	me ligue no três quatro cinco seis zero um quatro dois
+phone	O CEP é 20271-110.	o cep é vinte mil duzentos e setenta e um cento e dez|o cep é dois zero dois sete um um um zero
+phone	Ligue 190 em caso de emergência.	ligue cento e noventa em caso de emergência|ligue um nove zero em caso de emergência
+web	Mande um e-mail para ana@exemplo.com.	mande um e-mail para ana arroba exemplo ponto com
+web	Acesse www.exemplo.org para detalhes.	acesse w w w ponto exemplo ponto org para detalhes
+web	Use a hashtag #gratidão.	use a hashtag hashtag gratidão
+names	Siobhan conheceu Joaquín em Cracóvia.	siobhan conheceu joaquín em cracóvia
+names	Nguyen e Xiaoling voaram para Reykjavík.	nguyen e xiaoling voaram para reykjavik
+names	Tchaikovsky e Dvořák escreveram sinfonias.	tchaikovsky e dvorak escreveram sinfonias

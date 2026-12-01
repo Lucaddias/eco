@@ -87,6 +87,26 @@ def exp_int4(eco, a):
     run(eco4, jobs, out, condition="int4")
 
 
+def exp_stress(eco, a):
+    """E6: text-normalization stress test, every voice of en/pt/es."""
+    from eco.stress import load_stress, stress_langs
+
+    jobs = [(lang, v, i, it.written) for lang in stress_langs()
+            for v in eco.voices[lang] for i, it in enumerate(load_stress(lang))]
+    run(eco, jobs, RES / "e6_stress.jsonl", condition="stress")
+
+
+def exp_context(eco, a):
+    """E7: ASR context biasing with the proper nouns of each sentence."""
+    from eco.names import proper_nouns
+
+    jobs = list(jobs_for(eco, ALL_LANGS, a.n, voices="first"))
+    out = RES / "e7_context.jsonl"
+    run(eco, jobs, out, condition="nocontext")
+    run(eco, jobs, out, condition="names",
+        context=lambda lang, text: ", ".join(proper_nouns(text)))
+
+
 EXPS = {k[4:]: v for k, v in globals().items() if k.startswith("exp_")}
 
 if __name__ == "__main__":
