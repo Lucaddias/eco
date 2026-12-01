@@ -1,0 +1,144 @@
+# Decisões de projeto
+
+Cada decisão traz o contexto, a escolha, as alternativas descartadas e o motivo.
+Ordem aproximadamente cronológica. A linha do tempo completa está em [DIARIO.md](DIARIO.md).
+
+---
+
+## D1 · O projeto: um laboratório de "ida e volta" de fala
+
+**Contexto.** O pedido era um projeto com modelos de IA *pequenos*, tomando como exemplo os da Stellon Labs (KittenML). A Stellon publica dois tipos de modelo minúsculo: TTS (texto→fala) e ASR (fala→texto).
+
+**Escolha.** Ligar um no outro: texto → **Kitten‑TTS 2 Nano** → áudio → **Kitten‑ASR Tiny** → texto, e medir a diferença. A máquina vira o próprio juiz. Em cima disso, um app de treino de pronúncia que usa a mesma régua com a voz humana.
+
+**Alternativas descartadas.**
+- *Só um app de TTS bonito*: seria uma demo, sem nada a aprender ou medir.
+- *Assistente de voz completo (ASR → LLM → TTS)*: o LLM dominaria o tamanho e a latência, e o foco deixaria de ser os modelos minúsculos.
+- *Benchmark com áudio humano (FLEURS/Common Voice)*: avalia só o ASR. A ida e volta avalia os dois e cria um juiz automático para o TTS, que costuma depender de ouvintes humanos (MOS).
+
+**Por quê.** Rende resultado mensurável (WER/CER por idioma, voz, ruído, velocidade, tamanho do modelo) e produto utilizável. Tudo roda offline num notebook.
+
+---
+
+## D2 · `transformers<5`
+
+**Contexto.** O `kittenml` 0.9.9 declara `transformers>=4.55`. O resolvedor instalou a 5.25, e o ASR quebrou ao carregar com `KeyError: 'default'` em `ROPE_INIT_FUNCTIONS`: a 5.x removeu a entrada `"default"` do dicionário de RoPE.
+
+**Escolha.** Fixar `transformers>=4.55,<5` (testado com 4.57.6).
+
+**Alternativas descartadas.** *Corrigir o código do kittenml localmente*: frágil, quebraria a cada atualização. *Esperar uma correção upstream*: bloqueante.
+
+---
+
+## D3 · Corpus: FLORES‑101 (frases paralelas)
+
+**Escolha.** Usar os splits `devtest` (avaliação) e `dev` (frases de treino do app) do FLORES‑101, **as mesmas 1.012 frases traduzidas para todos os idiomas**.
+
+**Alternativas descartadas.**
+- *Tatoeba*: frases curtas e simples demais, nem sempre paralelas entre os 8 idiomas e com qualidade irregular.
+- *FLORES+ / `facebook/flores` no Hugging Face*: exigem login (dataset "gated"). O espelho `gsarti/flores_101` depende de script. Baixamos o tarball oficial direto.
+- *Frases escritas por mim*: viés de autor e não comparáveis entre idiomas.
+
+**Por quê.** Frases paralelas tornam a comparação entre idiomas justa: o conteúdo é o mesmo, só a língua muda. Licença CC BY‑SA 4.0 permite redistribuir.
+
+**Efeito colateral conhecido.** O FLORES vem de notícias e da Wikipédia, cheio de nomes próprios (Siminoff, Danius, Ehud Ur). Em vez de esconder isso, medimos separadamente (ver D9).
+
+---
+
+## D4 · Métrica: WER/CER sobre a forma *falada*
+
+**Escolha.** Normalizar a referência e a hipótese do mesmo jeito: NFKC, minúsculas, sem pontuação, apóstrofos colados ("l'homme" = "lhomme"), `ё→е` em russo, siglas com ponto juntadas ("U.S." = "US") e **números por extenso** via `num2words` ("4" e "four" são iguais).
+
+**Alternativas descartadas.**
+- *Comparar o texto cru*: "4‑month‑old" vs "four month old" contaria como erro do sistema, quando é só formatação.
+- *`jiwer`*: implementamos Levenshtein com backtrace (~40 linhas) porque precisamos do alinhamento palavra a palavra para o diff colorido do app, e isso evita uma dependência.
+- *Normalizador do Whisper*: é focado em inglês, e precisávamos de 15 idiomas.
+
+**Limitação documentada.** Anos são expandidos como cardinais ("1990" → "one thousand nine hundred ninety"), e o ASR pode escrever "nineteen ninety". O E6 trata isso aceitando várias formas faladas.
+
+**Métrica agregada.** WER de *corpus* (soma dos erros / soma das palavras), não a média das WER por frase, que superestima o peso de frases curtas. Intervalos de confiança de 95% por *bootstrap* sobre frases (1.000 reamostragens).
+
+---
+
+## D5 · Hindi: o ASR escreve em alfabeto latino
+
+**Descoberta.** Mesmo com `language="Hindi"` forçado, o Kitten‑ASR Tiny transcreve Hindi em **romanização informal** ("Unho ne kaha, ki ab hamare pas…"), e não em Devanágari. Comparando os sistemas de escrita diretamente, o WER fica em ~103%, o que mede ortografia, não inteligibilidade.
+
+**Escolha.** Um transliterador Devanágari→latim próprio (`eco/translit.py`) com apagamento do schwa final e nasalização final omitida. Depois, uma "chave frouxa" que funde variações de grafia comuns (aa/a, ee/i, w/v, aspiradas). Relatamos o Hindi **separado**, com WER/CER romanizados e o aviso de que são aproximações.
+
+**Alternativas descartadas.**
+- *Excluir o Hindi*: perderia um achado real sobre o comportamento do ASR.
+- *Pacote `indic_transliteration`*: produz romanização acadêmica (IAST/ITRANS), que não casa com o "Hinglish" do ASR, e seriam mais dependências.
+- *Somar o Hindi à média geral*: misturaria métricas incomparáveis.
+
+---
+
+## D6 · Execução: ASR em MPS com lote de 8, TTS em CPU (ONNX)
+
+**Medição** (80 s de áudio, M‑series): ASR em CPU 16,6 s sequencial / 17,8 s em lote. Em **MPS, 9,8 s / 8,1 s**. O TTS Nano em ONNX/CPU gera 4 s de áudio em 0,26 s depois do aquecimento (a primeira chamada leva ~13 s).
+
+**Escolha.** MPS automático quando disponível e lote de 8 no benchmark.
+
+---
+
+## D7 · Benchmark retomável em JSONL
+
+**Escolha.** Um registro por linha (idioma, voz, frase, condição, ref, hyp, contagens, tempos), com `flush` a cada lote e chaves já feitas puladas ao reiniciar.
+
+**Por quê.** As rodadas levam horas e a máquina é compartilhada. Interromper (o que aconteceu, ver DIARIO) não pode custar o trabalho feito. Guardar `ref` e `hyp` permite **recalcular as métricas** quando a normalização melhora, sem rodar os modelos de novo (`summarize.py` recalcula em memória).
+
+**Cuidado aprendido.** Nunca reescrever um JSONL que ainda recebe append: o processo continua escrevendo no inode antigo e as linhas se perdem. Por isso o `rescore` em disco é separado do `summarize`.
+
+---
+
+## D8 · `.venv` fora do iCloud (`.venv.nosync`)
+
+**Contexto.** A pasta Documents é sincronizada com o iCloud Drive. Com o venv (~1 GB) lá dentro, o `fileproviderd` chegou a 118% de CPU e o benchmark caiu para ~10 frases/min.
+
+**Escolha.** Renomear para `.venv.nosync` (o macOS não sincroniza nomes com esse sufixo) e manter um symlink `.venv`. Também está no `.gitignore`.
+
+---
+
+## D9 · Separar erros em "nomes próprios" e "o resto"
+
+**Escolha.** Heurística transparente: um token com inicial maiúscula fora do início de frase é nome (siglas também). Erros (substituições e deleções) são atribuídos à classe da palavra de referência.
+
+**Alternativa descartada.** *NER com spaCy*: o pacote vem como dependência do kittenml, mas exigiria modelos por idioma (mais downloads) e não existe para todos os 15 idiomas. A heurística erra pouco nos idiomas com caixa e não se aplica ao Hindi (sem caixa), que fica de fora.
+
+---
+
+## D10 · Teste de estresse com frases autorais e várias formas faladas (E6)
+
+**Escolha.** 42 frases por idioma (en/pt/es), escritas para o projeto, em 14 categorias (números, anos, datas, moeda, %, horas, abreviações, siglas, ordinais, decimais, telefones, web, nomes estrangeiros, frases simples de controle). Cada uma traz uma ou mais formas faladas aceitas, e o erro é o **mínimo** entre a forma escrita e as faladas.
+
+**Por quê.** Separar "o TTS leu errado" de "o ASR escreveu diferente". "R$ 25" pode voltar como "25 reais" ou "vinte e cinco reais", e as duas formas estão certas.
+
+**Limitação.** Só 3 idiomas, porque não confio na minha escrita de russo, hindi etc. para gerar formas faladas corretas.
+
+---
+
+## D11 · App sem framework (stdlib `http.server` + JS puro)
+
+**Escolha.** `ThreadingHTTPServer` com um lock nas inferências, front‑end em HTML/CSS/JS sem dependências e áudio gravado no navegador a 16 kHz e enviado como WAV.
+
+**Alternativas descartadas.**
+- *FastAPI/Gradio*: mais dependências e menos controle do visual.
+- *Enviar WebM/Opus do MediaRecorder*: exigiria ffmpeg no servidor. Codificar WAV no navegador tem ~15 linhas.
+
+**Segurança.** Escuta só em `127.0.0.1`. Valida idioma, voz, velocidade e tamanho do texto/upload, e bloqueia path traversal. O áudio nunca sai da máquina.
+
+---
+
+## D12 · Comparar tamanhos: Pico (7M) × Nano (17M) × Mini (82M)
+
+**Contexto.** Durante o trabalho descobrimos que as variantes Pico e Mini também carregam pelo `kittenml`. O Mini fala 16 idiomas (118 vozes).
+
+**Escolha.** E8 com as mesmas frases e as 2 primeiras vozes de cada idioma nos três tamanhos, e E9 com os 7 idiomas extras do Mini que o ASR também entende. Japonês e coreano são medidos por **CER**: o japonês não separa palavras por espaço, e as "palavras" do coreano (eojeol) são unidades aglutinadas longas.
+
+---
+
+## D13 · Documentação e commits desde o início
+
+**Pedido do Luca.** Documentar para publicar no GitHub e commitar cedo, porque o ambiente pode ser temporário.
+
+**Escolha.** Um commit por etapa, desde o esqueleto. Os resultados brutos (`results/*.jsonl`) também vão para o repositório, porque são a evidência das métricas e permitem recalcular tudo sem os modelos.

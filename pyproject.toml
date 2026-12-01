@@ -16,3 +16,4 @@ dev = ["pytest"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 markers = ["models: tests that download and run the real models (slow)"]
+addopts = "-m 'not models'"
