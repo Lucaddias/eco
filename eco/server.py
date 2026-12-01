@@ -173,7 +173,10 @@ class Handler(BaseHTTPRequestHandler):
                 if lang not in ALL_LANGS:
                     return self._err("unsupported language")
                 ref = q.get("ref", "")
-                audio, sr = sf.read(io.BytesIO(self._body()), dtype="float32", always_2d=True)
+                try:
+                    audio, sr = sf.read(io.BytesIO(self._body()), dtype="float32", always_2d=True)
+                except sf.LibsndfileError as e:
+                    raise ValueError(f"could not decode audio (send WAV): {e}") from e
                 audio = audio.mean(axis=1)
                 if len(audio) < sr * 0.3:
                     return self._err("recording too short")
