@@ -1,0 +1,91 @@
+# Diário de experimentos
+
+Linha do tempo do projeto, **incluindo o que deu errado**. Horários no fuso de Brasília (UTC−3).
+As decisões que saíram daqui estão justificadas em [DECISOES.md](DECISOES.md); os números finais, em [RESULTADOS.md](RESULTADOS.md).
+
+Máquina: Mac Apple Silicon (arm64), 24 GB de RAM, macOS 27.2. Python 3.12 (uv), `kittenml` 0.9.9, PyTorch 2.15, onnxruntime 1.32.
+
+---
+
+## 2026‑12‑01
+
+### 19:36 · Ponto de partida
+Pedido: "um projeto com IA pequena, usando como exemplo os modelos da Stellon Labs". Pesquisa no site: a Stellon Labs é o laboratório por trás da marca **KittenML**. Modelos públicos no Hugging Face: Kitten‑TTS 2 (1,7B, licença comunitária restritiva), **Nano (17M, Apache‑2.0)**, Mini (82M), Pico (7M) e **Kitten‑ASR Tiny (~470M)**.
+Ideia escolhida: ligar TTS→ASR e usar a ida e volta como juiz automático (D1).
+
+### 19:40 · Primeiro contato, primeira falha
+- `uv venv --python 3.12` + `uv pip install kittenml` → instalou `transformers` 5.25.
+- TTS Nano funcionou na primeira tentativa.
+- ✗ **ASR quebrou ao carregar**: `KeyError: 'default'` em `ROPE_INIT_FUNCTIONS`, porque a transformers 5.x mudou a API de RoPE.
+- ✓ `transformers<5` (4.57.6) resolveu. A frase "Hello there, this is a quick test of a tiny speech model." voltou **idêntica**. (D2)
+
+### 19:44 · Velocidade
+- TTS: a 1ª chamada leva **13–15 s** (carrega o fonemizador e aquece o ONNX). Depois, **0,26 s para 4 s de áudio** (RTF ≈ 0,065, ~15× mais rápido que tempo real).
+- ASR (80 s de áudio, 8 frases): CPU 16,6 s sequencial / 17,8 s em lote. MPS 9,8 s / **8,1 s em lote**. O lote ajuda no MPS e atrapalha na CPU. (D6)
+- Primeiro achado qualitativo: "4‑month‑old" voltou como **"form‑unthold"**.
+
+### 19:46 · Corpus
+- ✗ `openlanguagedata/flores_plus` e `facebook/flores`: exigem login no HF.
+- ✗ `gsarti/flores_101`: só um script que aponta para o tarball oficial.
+- ✓ Tarball oficial do FLORES‑101 (13 MB), copiados 8 idiomas. (D3)
+
+### 19:47 · Métricas
+WER/CER com normalização multilíngue e números por extenso, 21 testes. Um teste documenta a limitação dos anos ("1990" ≠ "nineteen ninety").
+
+### 19:48 · Piloto: 10 frases × 1 voz × 8 idiomas
+| Idioma | WER |
+|---|---|
+| en | 5,8% |
+| fr, pt | 9,2% |
+| es | 9,9% |
+| it | 10,3% |
+| de | 13,7% |
+| ru | 18,0% |
+| **hi** | **103%** ✗ |
+
+- Os erros se concentram em **nomes próprios**: "Ehud Ur" → "Eudur", "Siminoff" → "Simonov", "Danius" → "Daniels".
+- ✗ **Hindi a 103%**. Investigando: o ASR responde "Unho ne kaha, ki ap hamare pas char mahine…", ou seja, Hindi **romanizado**, mesmo com o idioma forçado. O conteúdo estava quase todo certo.
+- ✓ Transliterador Devanágari→latim + chave frouxa (D5).
+  - ✗ O primeiro teste falhou: "हैं" virava "hen" e o ASR escreve "hai". A nasal final é nasalização da vogal, que a romanização informal omite. Corrigido.
+  - Resultado: Hindi com **CER romanizada ≈ 18,6%**, um número que conta uma história bem diferente de "103%".
+
+### 19:49 · Disparo de todos os experimentos (E1–E5) em segundo plano
+
+### 19:52 · ✗ Lentidão e conflito de porta
+- O benchmark rodava a **~10 frases/min**, 3× mais lento que o piloto.
+- Diagnóstico com `ps`: (1) **outras duas sessões do Claude** rodando benchmarks de fala na mesma máquina (projetos vizinhos) e disputando a GPU; (2) **`fileproviderd` do iCloud a 118% de CPU**, sincronizando o `.venv` de 1 GB dentro de Documents.
+- ✓ Interrompi o run (nada se perdeu, o JSONL é retomável), movi para `.venv.nosync` com symlink (D8) e reiniciei: ~18–23 frases/min, variando com a carga das outras sessões.
+- ✗ O preview do app abriu o servidor de *outra* sessão: a `launch.json` da pasta‑mãe é compartilhada e a porta 8765 estava ocupada. ✓ Acrescentei uma configuração própria na porta 8790, sem mexer na existente.
+
+### 19:55 · App Eco Coach funcionando
+Treino de pronúncia, Estúdio de eco e Resultados. Testado no navegador embutido: "Dr. Ehud Ur said the 4‑month‑old mice…" volta como "Dr. Ahud Ur said the form‑unthled mice…", com o diff palavra a palavra mostrando exatamente onde o eco se distorce.
+- Melhoria: o Estúdio chamava o TTS duas vezes (`/roundtrip` + `/speak`). Agora o roundtrip devolve o áudio em base64.
+
+### 19:57 · E6 e E7 desenhados
+- E6: 126 frases autorais (en/pt/es) de estresse de normalização, com várias formas faladas aceitas (D10).
+- E7: o ASR aceita `context`. Passar os nomes próprios da frase corrige os nomes?
+
+### 19:59 · ✗ Artefatos de normalização descobertos nos dados parciais
+A tabela de "trocas mais frequentes" mostrou `one → eleven` (15×) e `us → s` (6×). Os dois casos eram **erros da minha métrica, não do sistema**:
+- "802.11n" virava "oitocentos e dois *vírgula um um*", e o ASR escreveu "802‑11N", que está certo.
+- A referência tem "US" e o ASR escreveu "U.S.".
+- ✓ Regras para identificadores pontuados (com cuidado para "2.4Ghz" continuar sendo decimal; há teste para isso) e siglas com ponto.
+- ✓ `summarize.py` passou a **recalcular as métricas em memória** a partir de ref/hyp.
+  - ✗ Quase usei o `rescore` em disco no arquivo que o benchmark ainda escrevia, o que perderia linhas (D7). Ficou registrado.
+
+### 20:02 · Descoberta: Pico e Mini também funcionam
+O cache do HF tinha Mini e Pico (baixados por outra sessão). Os três carregam pelo mesmo SDK:
+
+| Modelo | Vozes | Idiomas | Tempo p/ ~4 s de áudio |
+|---|---|---|---|
+| Pico (7M) | 30 | 8 | 0,13 s |
+| Nano (17M) | 37 | 8 | 0,25 s |
+| Mini (82M) | 118 | 16 | 2,05 s* |
+
+\*medido com a GPU/CPU disputada.
+Nasceram o E8 (tamanho × inteligibilidade) e o E9 (7 idiomas extras do Mini). (D12)
+
+### 20:04 · Testes
+93 testes: 86 rápidos (sem modelos; API HTTP com modelo falso) + 7 de integração com os modelos reais, todos passando. Um dos de integração documenta o achado do Hindi romanizado.
+
+<!-- continua -->
