@@ -8,7 +8,7 @@ Eco liga dois modelos minúsculos da [Stellon Labs / KittenML](https://stellonla
 
 ## O que tem aqui
 
-- **Benchmark retomável** (`scripts/run_experiments.py`) com 11 experimentos sobre o FLORES‑101 (frases paralelas em 15 idiomas):
+- **Benchmark retomável** (`scripts/run_experiments.py`) com 12 experimentos, a maioria sobre o FLORES‑101 (frases paralelas em 15 idiomas):
   - E1: idiomas × 37 vozes
   - E2: ruído branco, babble e canal telefônico
   - E3: velocidade da fala
@@ -20,10 +20,12 @@ Eco liga dois modelos minúsculos da [Stellon Labs / KittenML](https://stellonla
   - E9: os idiomas extras do Mini
   - E10: TTS lendo a forma falada ideal (isola o front-end de texto)
   - E11: avaliação do `eco lint` contra o gabarito
-- **App Eco Coach** (`python -m eco serve` → http://127.0.0.1:8790), com três abas:
+  - E12: nomes estrangeiros, grafia fonética × contexto do ASR
+- **App Eco Coach** (`python -m eco serve` → http://127.0.0.1:8790), com quatro abas:
   - Treino de pronúncia: diff colorido palavra a palavra e clique na palavra para ouvi‑la devagar;
   - Estúdio: descobre o que confunde a máquina e qual voz é mais clara;
-  - Resultados: gráficos dos experimentos.
+  - Resultados: gráficos dos experimentos;
+  - Sobre: como funciona e o que fica no seu computador.
 - **CLI**: `python -m eco echo "texto" --lang pt --all-voices`.
 - **`eco lint`** (CLI e botão "Sugerir reescrita" no Estúdio): acha palavras que o TTS embaralha e testa reescritas (moeda, números, símbolos, siglas), ficando com a que volta melhor. Exemplo: "O ingresso custa R$ 25." (19% WER) → "O ingresso custa vinte e cinco reais." (0%). Avaliado contra o gabarito (E11): melhora 11 de 126 frases difíceis, não piora nenhuma e empata com o melhor possível (WER 12,3% → 10,8%).
 - **Nomes para o ASR** (Estúdio): um campo opcional que passa os nomes da frase ao reconhecedor como contexto. Exemplo: "Wojciech moved from Gdańsk to Worcester." volta com WER 50% sem os nomes e 17% com eles. Na CLI: `python -m eco echo "…" --names "Wojciech, Gdańsk"` ou `--auto-names` (pega as palavras com maiúscula; a primeira da frase conta se nunca aparece em minúscula no FLORES daquele idioma; no máximo 5 nomes, porque com listas longas o ASR às vezes copia o contexto como transcrição).
@@ -44,12 +46,11 @@ Ida e volta TTS Nano → ASR Tiny, as mesmas 30 frases do FLORES‑101 em cada i
 - **Nomes próprios causam ~60% dos erros** em inglês e português: um nome erra 8–9× mais que uma palavra comum, que fica em 1,7% (en) e 3,6% (pt).
 - **A voz quase não importa**: melhor e pior voz de um idioma diferem 1,0–1,2×.
 - **Italiano: 14% das trocas são só de consoante dobrada** (atleti → attleti), em palavras comuns. É hipótese: o TTS não marca bem a geminação.
-- **O ASR escreve Hindi em alfabeto latino**, mesmo com `language="Hindi"`. Uma transliteração própria permite medir mesmo assim.
 - **Ruído**: ruído branco a 10 dB custa só +5 pontos de WER e o canal telefônico de 8 kHz não custa nada. Já três vozes concorrentes a 5 dB fazem o ASR transcrever quem não devia e, às vezes, **entrar em loop** ("uma cidade que não tem uma cidade que não tem...").
 - **Velocidade**: até 1,25× o WER não muda; a 1,5× ele dobra ou triplica.
 - **Tamanho**: o Mini (82M) não é mais inteligível que o Nano (17M), e o Pico (7M) fica a 1 ponto. Pesos int4 (metade do tamanho) também não custam nada.
 - **Front‑end de texto**: dar ao TTS o texto já verbalizado derruba o erro em moeda (português 31% → 5%) e em abreviações (30% → 1%). Nomes estrangeiros não melhoram (46–67%), e soletrar siglas piora.
-- **Idiomas fora do núcleo**: o ASR escreve japonês, coreano e Hindi em alfabeto latino. Comparando pela romanização, o CER fica em 37–40%; holandês 20% de WER, nórdicos 38–54%.
+- **O ASR escreve Hindi, japonês e coreano em alfabeto latino**, mesmo com o idioma informado. Comparando por uma romanização própria, o CER fica em 23% (Hindi) e 37–40% (coreano, japonês); holandês 20% de WER, nórdicos 38–54%.
 - **Contexto**: passar ao ASR os nomes da frase reduz o erro nos nomes (português 42% → 25%) sem piorar o resto. Com nomes estrangeiros difíceis, os acertos sobem de 10–16% para 32–40%. Já escrever o nome "como se fala" para o TTS ("Shivawn"), sozinho, piora: o ASR escreve o que ouve (E12).
 - O TTS Nano gera fala **~13–15× mais rápido que tempo real** na CPU.
 
@@ -57,7 +58,7 @@ Ida e volta TTS Nano → ASR Tiny, as mesmas 30 frases do FLORES‑101 em cada i
 
 ```bash
 uv venv --python 3.12 .venv && uv pip install --python .venv/bin/python -e ".[dev]"
-.venv/bin/python -m pytest              # 134 testes rápidos (sem baixar modelos)
+.venv/bin/python -m pytest              # 143 testes rápidos (sem baixar modelos)
 .venv/bin/python -m eco serve           # app
 ./scripts/run_everything.sh             # todos os experimentos (horas; retomável)
 .venv/bin/python scripts/summarize.py --write-docs
