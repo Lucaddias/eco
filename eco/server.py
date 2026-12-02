@@ -113,23 +113,33 @@ class Handler(BaseHTTPRequestHandler):
         self._json({"error": msg}, code)
 
     def _body(self) -> bytes:
-        n = int(self.headers.get("Content-Length") or 0)
+        try:
+            n = int(self.headers.get("Content-Length") or 0)
+        except ValueError:
+            raise ValueError("bad Content-Length") from None
+        if n < 0:  # rfile.read(-1) would block until the client hangs up
+            raise ValueError("bad Content-Length")
         if n > MAX_UPLOAD:
             raise ValueError("upload too large")
         return self.rfile.read(n)
 
     def _params(self) -> dict:
         data = json.loads(self._body() or b"{}")
+        if not isinstance(data, dict):
+            raise ValueError("body must be a JSON object")
         text = str(data.get("text", "")).strip()
         lang = data.get("lang", "en")
-        if lang not in ALL_LANGS:
+        if not isinstance(lang, str) or lang not in ALL_LANGS:
             raise ValueError(f"unsupported language {lang!r}")
         if not text or len(text) > MAX_TEXT:
             raise ValueError(f"text must have 1..{MAX_TEXT} characters")
         voice = data.get("voice") or _eco.voices[lang][0]
-        if voice not in _eco.voices[lang]:
+        if not isinstance(voice, str) or voice not in _eco.voices[lang]:
             raise ValueError(f"voice {voice!r} not available for {lang}")
-        speed = float(data.get("speed", 1.0))
+        try:
+            speed = float(data.get("speed", 1.0))
+        except TypeError:
+            raise ValueError("speed must be a number") from None
         if not 0.5 <= speed <= 2.0:
             raise ValueError("speed must be in [0.5, 2.0]")
         context = str(data.get("context", "")).strip()

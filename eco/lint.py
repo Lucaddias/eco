@@ -46,13 +46,25 @@ _OF = {"en": "", "pt": " de", "es": " de"}
 _N2W = {"en": "en", "pt": "pt_BR", "es": "es"}
 
 
-def _parse_amount(num: str, lang: str) -> tuple[int, int, str]:
-    """Return (integer part, cents, fraction digits as written) for "1,250.50" / "1.250,50"."""
+def _parse_amount(num: str, lang: str) -> tuple[int, int, str] | None:
+    """Return (integer part, cents, fraction digits as written) for "1,250.50" / "1.250,50".
+
+    The language's convention wins, but a lone "other" separator is understood too:
+    "2.5" in Portuguese is 2,5 and "1.250" in English is 1250 (three digits after it).
+    Returns None when the amount is ambiguous, so the caller leaves it as written.
+    """
     dec, thou = (".", ",") if lang == "en" else (",", ".")
-    num = num.replace(thou, "") if re.search(rf"\{thou}\d{{3}}(?!\d)", num) else num
+    if dec not in num and thou in num and not re.fullmatch(rf"\d{{1,3}}(\{thou}\d{{3}})+", num):
+        dec, thou = thou, dec  # "2.5" written the English way in pt, "2,5" in en
+    if re.fullmatch(rf"\d{{1,3}}(\{dec}\d{{3}})+", num) and thou not in num:
+        num = num.replace(dec, "")  # "1.250" in en: European thousands, not cents
+    if re.search(rf"\{thou}\d{{3}}(?!\d)", num):
+        num = num.replace(thou, "")
     whole, _, frac = num.partition(dec)
+    if not whole.isdigit() or (frac and not frac.isdigit()):
+        return None
     cents = int((frac + "00")[:2]) if frac else 0
-    return int(whole or 0), cents, frac
+    return int(whole), cents, frac
 
 
 def _words(n: int | float, lang: str) -> str:
@@ -77,13 +89,19 @@ def rewrite_currency(text: str, lang: str) -> str:
         n = m.group("n1") or m.group("n2")
         sc = m.group("sc1") or m.group("sc2")
         sing, plur, csing, cplur = table[sym]
-        whole, cents, frac = _parse_amount(n, lang)
+        parsed = _parse_amount(n, lang)
+        if parsed is None:
+            return m.group(0)
+        whole, cents, frac = parsed
         if sc:  # "1,5 milhão de euros": read the number as a decimal, then the scale
             value = float(f"{whole}.{frac}") if frac else whole
             return f"{_words(value, lang)} {sc}{_OF[lang]} {plur}"
+        cent_words = f"{_words(cents, lang)} {csing if cents == 1 else cplur}"
+        if whole == 0 and cents:  # "$0.99" -> "ninety-nine cents", not "zero dollars and ..."
+            return cent_words
         out = f"{_words(whole, lang)} {sing if whole == 1 else plur}"
         if cents:
-            out += f"{_AND[lang]}{_words(cents, lang)} {csing if cents == 1 else cplur}"
+            out += f"{_AND[lang]}{cent_words}"
         return out
 
     return re.sub(r"\s+", " ", pat.sub(repl, text)).strip()
@@ -104,14 +122,15 @@ def canonical_money(text: str, lang: str) -> str:
 
 
 def _tidy(text: str) -> str:
-    return re.sub(r"\s+([.,;:!?])", r"\1", re.sub(r"\s+", " ", text)).strip()
+    text = re.sub(r"\s+([.,;:!?])", r"\1", re.sub(r"\s+", " ", text))
+    return re.sub(r"(?<!\.)\.\.(?!\.)", ".", text).strip()  # "O. K.." -> "O. K." (keeps "...")
 
 
 # Numbers whose cardinal reading would change the meaning; never spelled out as cardinals.
 # Found by E11: "3rd" -> "three rd", "14:45" -> "catorce: cuarenta y cinco",
 # "3456-0142" -> "três mil ... - cento e quarenta e dois", "90210" -> "noventa mil ...".
 _NOT_CARDINAL = [
-    r"\d+[^\W\d_]+",              # ordinals and units glued to the number: 3rd, 2º, 6h, 5km
+    r"\d+(?:[.,]\d+)*[^\W\d_]+",  # ordinals and units glued to the number: 3rd, 2º, 6h, 2.4GHz, 1,5km
     r"\d{1,2}[:h]\d{2}\b",         # times: 14:45, 6h30
     r"\d+(?:[-–/]\d+)+",          # phones, postcodes, dates: 3456-0142, 20271-110, 25/12
     r"(?<![\d.,])\d{5,}(?!\d|[.,]\d)",  # long digit runs are codes, not quantities: 90210

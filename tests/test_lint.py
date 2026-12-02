@@ -143,3 +143,32 @@ def test_numbers_rewrite_still_spells_quantities():
 
 def test_roman_numerals_are_not_acronyms():
     assert rewrite_acronyms("Estamos no século XXI e a ONU", "pt") == "Estamos no século XXI e a O. N. U."
+
+
+@pytest.mark.parametrize("lang,text,expected", [
+    ("en", "Wi-Fi at 2.4GHz and 1.5km away.", "Wi-Fi at 2.4GHz and 1.5km away."),  # numbers rule
+    ("pt", "Fica a 1,5km daqui.", "Fica a 1,5km daqui."),
+])
+def test_numbers_rewrite_keeps_decimals_with_units(lang, text, expected):
+    assert rewrite_numbers(text, lang) == expected
+
+
+@pytest.mark.parametrize("lang,text,expected", [
+    ("pt", "Custou US$ 2.5 bilhões.", "Custou dois vírgula cinco bilhões de dólares."),  # used to raise
+    ("en", "It cost $2,5 million.", "It cost two point five million dollars."),
+    ("en", "It cost $1.250.", "It cost one thousand, two hundred and fifty dollars."),  # not cents
+    ("en", "It cost $0.99.", "It cost ninety-nine cents."),
+    ("pt", "Custa R$ 0,50.", "Custa cinquenta centavos."),
+    ("pt", "Custa R$ 1.250,50.", "Custa mil, duzentos e cinquenta reais e cinquenta centavos."),
+])
+def test_currency_edge_cases(lang, text, expected):
+    assert rewrite_currency(text, lang) == expected
+
+
+def test_compact_money_with_foreign_separator_does_not_crash():
+    assert best_wer(["custou dois reais e cinquenta centavos"], "custou 2.5 reais", "pt") == 0
+
+
+def test_acronym_at_sentence_end_has_single_period():
+    c = candidates("I said OK. NASA.", "en")
+    assert ".." not in c["siglas"]

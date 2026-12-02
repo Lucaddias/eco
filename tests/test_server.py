@@ -183,3 +183,19 @@ def test_roundtrip_caps_names_at_five(base):
     r = json.loads(body)
     assert code == 200 and server._eco.context == "A1, B2, C3, D4, E5"
     assert r["context_dropped"] == ["F6", "G7"]
+
+
+@pytest.mark.parametrize("body", [b"[]", b'"x"', b'{"text": "hi", "speed": [1]}', b'{"text": "hi", "lang": ["en"]}',
+                                  b'{"text": "hi", "voice": ["Eleanor"]}'])
+def test_bad_json_shapes_are_400(base, body):
+    assert req(base, "/api/speak", body)[0] == 400
+
+
+def test_negative_content_length_is_rejected(base):
+    import http.client
+    host, port = base.split("//")[1].split(":")
+    c = http.client.HTTPConnection(host, int(port), timeout=5)
+    c.putrequest("POST", "/api/speak")
+    c.putheader("Content-Length", "-1")
+    c.endheaders()
+    assert c.getresponse().status == 400  # used to block until the client hung up

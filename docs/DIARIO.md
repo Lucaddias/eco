@@ -191,4 +191,12 @@ Conferi o caminho inverso: os `pkill` que eu rodei usavam `scripts/run_all.sh` e
 ### 12:00 · Treino sem nomes por padrão
 - Nomes são ~60% dos erros do próprio ASR (E1), então o aluno perdia pontos em nomes que nem a máquina acerta. O Treino agora sorteia frases sem nomes próprios (há 50–260 por nível em cada idioma), com uma caixa "com nomes próprios". O alemão não é filtrado, porque a heurística marca todo substantivo.
 
+### 12:30 · Revisão de código do pacote `eco/`
+Uma revisão linha a linha achou 7 problemas, todos corrigidos e cobertos por teste:
+- ✗ O guarda‑corpo do D16 deixava "2.4GHz" virar "two .4GHz": protegia só os dígitos colados à unidade. Agora protege o número inteiro.
+- ✗ "US$ 2.5 bilhões" (ponto decimal num texto em português) **derrubava** o `eco lint` com ValueError, e o mesmo valia para uma transcrição do ASR como "custou 2.5 reais". Agora um separador isolado do "outro" padrão é entendido, e valores ambíguos ficam como estão.
+- ✗ "$1.250" era lido como "one dollar and twenty-five cents"; "$0.99" como "zero dollars and ninety-nine cents"; siglas no fim da frase ganhavam "..".
+- ✗ No servidor, um Content-Length negativo prendia a thread, e corpos JSON fora do formato davam 500 em vez de 400.
+- Nenhuma frase do conjunto de estresse muda de candidato com as correções, então os números do E11 continuam valendo.
+
 <!-- continua -->
