@@ -58,7 +58,7 @@ Ida e volta TTS Nano → ASR Tiny, as mesmas 30 frases do FLORES‑101 em cada i
 
 ```bash
 uv venv --python 3.12 .venv && uv pip install --python .venv/bin/python -e ".[dev]"
-.venv/bin/python -m pytest              # 143 testes rápidos (sem baixar modelos)
+.venv/bin/python -m pytest              # 160 testes rápidos (sem baixar modelos)
 .venv/bin/eco serve                     # app (ou: python -m eco serve)
 .venv/bin/eco echo "O ingresso custa R$ 25." --lang pt --all-voices
 ./scripts/run_everything.sh             # todos os experimentos (horas; retomável)

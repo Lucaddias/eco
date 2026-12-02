@@ -46,12 +46,12 @@ function showTab(id) {
 
 /* ---------------------------------------------------------- selectors */
 function fillLang(sel, val) {
-  sel.innerHTML = INFO.langs.map((l) => `<option value="${l}">${LANG_NAMES[l] || l}</option>`).join("");
+  sel.innerHTML = INFO.langs.map((l) => `<option value="${esc(l)}">${esc(LANG_NAMES[l] || l)}</option>`).join("");
   sel.value = val;
 }
 function fillVoice(sel, lang, val) {
   const vs = INFO.voices[lang] || [];
-  sel.innerHTML = vs.map((v) => `<option>${v}</option>`).join("");
+  sel.innerHTML = vs.map((v) => `<option>${esc(v)}</option>`).join("");
   if (vs.includes(val)) sel.value = val;
 }
 function bindSpeed(input, out) {
@@ -210,7 +210,7 @@ function renderHistory() {
     <div><b>${h.filter((x) => new Date(x.t).toDateString() === today).length}</b><small>hoje</small></div>
     <div><b>${avg}</b><small>média (últimas 20)</small></div>
     <div><b>${streak}</b><small>dias seguidos</small></div>`;
-  $("#c-history").innerHTML = h.slice(0, 30).map((x) => `<li><b>${x.pts}</b><span class="lang">${x.lang}</span><span class="txt">${esc(x.text)}</span></li>`).join("") || `<li class="muted">Grave sua primeira frase.</li>`;
+  $("#c-history").innerHTML = h.slice(0, 30).map((x) => `<li><b>${esc(x.pts)}</b><span class="lang">${esc(x.lang)}</span><span class="txt">${esc(x.text)}</span></li>`).join("") || `<li class="muted">Grave sua primeira frase.</li>`;
 }
 $("#c-clear").addEventListener("click", () => { if (confirm("Apagar o histórico deste navegador?")) { store.set("history", []); renderHistory(); } });
 
