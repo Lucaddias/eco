@@ -165,3 +165,7 @@ footer { text-align: center; color: var(--muted); font-size: 12px; padding: 0 16
   nav button { padding: 7px 10px; }
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+.ctx { display: flex; flex-direction: column; gap: 4px; margin-top: 10px; font-size: 0.9rem; }
+.ctx small { color: var(--muted); font-weight: 400; }
+.ctx input { font: inherit; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); }

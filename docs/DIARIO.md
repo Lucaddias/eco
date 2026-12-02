@@ -176,4 +176,7 @@ Conferi o caminho inverso: os `pkill` que eu rodei usavam `scripts/run_all.sh` e
 - ✓ O contexto do ASR com os nomes multiplica os acertos por 2–3.
 - ✓ Escolher entre original e fonética frase a frase, ambas com contexto, reduz o WER 5–6 pontos em inglês e português. A escolha foi validada com vozes separadas, porque a primeira conta, com as mesmas vozes, era otimista.
 
+### 09:30 · Contexto de nomes no Estúdio
+- O achado do E12 virou recurso no app: campo "Nomes para o ASR". Conferido no navegador: "Wojciech… Gdańsk… Worcester" passou de WER 50% para 17%.
+
 <!-- continua -->

@@ -225,11 +225,11 @@ const EXAMPLES = {
   ru: "Доктор Иванов заплатил 25 евро 3 марта.",
   hi: "डॉक्टर शर्मा ने 3 मार्च को 25 रुपये दिए।",
 };
-const S = { lang: $("#s-lang"), voice: $("#s-voice"), speed: $("#s-speed"), text: $("#s-text"), status: $("#s-status") };
+const S = { lang: $("#s-lang"), voice: $("#s-voice"), speed: $("#s-speed"), text: $("#s-text"), ctx: $("#s-ctx"), status: $("#s-status") };
 $("#s-go").addEventListener("click", async (e) => {
   const b = e.currentTarget; b.disabled = true; S.status.textContent = "sintetizando e transcrevendo…";
   try {
-    const body = { text: S.text.value, lang: S.lang.value, voice: S.voice.value, speed: +S.speed.value };
+    const body = { text: S.text.value, lang: S.lang.value, voice: S.voice.value, speed: +S.speed.value, context: S.ctx.value.trim() };
     const r = await (await postJSON("/api/roundtrip", body)).json();
     $("#s-audio").src = "data:audio/wav;base64," + r.audio_b64;
     $("#s-heard").textContent = r.hyp;

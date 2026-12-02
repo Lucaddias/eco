@@ -25,6 +25,7 @@ class FakeEco:
         return (0.1 * np.sin(np.arange(n) / 10)).astype(np.float32)
 
     def hear(self, audio, sr=24000, lang=None, context=""):
+        self.context = context
         if isinstance(audio, list):
             return [self.heard if i == 0 else "the bat sat" for i in range(len(audio))]
         return self.heard
@@ -157,3 +158,10 @@ def test_compare_flags_decoder_loop():
     ref = "Embora uma vacina pareça reduzir a mortalidade"
     assert server.compare(ref, "uma cidade que não tem " * 15, "pt")["runaway"]
     assert not server.compare(ref, ref, "pt")["runaway"]
+
+
+def test_roundtrip_passes_names_to_asr(base):
+    code, _, _ = req(base, "/api/roundtrip", {"text": "the cat sat", "lang": "en", "context": "Siobhan, Joaquín"})
+    assert code == 200 and server._eco.context == "Siobhan, Joaquín"
+    code, _, body = req(base, "/api/roundtrip", {"text": "the cat sat", "lang": "en", "context": "x" * 201})
+    assert code == 400 and b"context" in body

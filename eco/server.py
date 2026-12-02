@@ -7,7 +7,8 @@ Endpoints (JSON unless noted):
     GET  /api/sentence?lang=pt&level=1   random practice sentence (FLORES dev split)
     POST /api/speak     {text, lang, voice, speed}       -> audio/wav
     POST /api/hear?lang=pt&ref=...  (body: audio/wav)    -> {hyp, wer, cer, diff}
-    POST /api/roundtrip {text, lang, voice, speed}       -> {hyp, wer, cer, diff}
+    POST /api/roundtrip {text, lang, voice, speed, context?} -> {hyp, wer, cer, diff}
+                                         (context: names the ASR should expect, E7/E12)
     POST /api/bestvoice {text, lang}                     -> ranking of voices by round-trip error
     GET  /api/results                    experiment summary (results/summary.json)
 Everything runs on this machine; nothing is sent anywhere.
@@ -33,6 +34,7 @@ from .metrics import cer, is_runaway, normalize, wer, word_diff
 
 WEB = ROOT / "web"
 MAX_TEXT = 600          # characters per synthesis request
+MAX_CONTEXT = 200       # a short list of names, not a document
 MAX_UPLOAD = 8_000_000  # bytes (~ 4 min of 16 kHz mono 16-bit WAV)
 
 _eco = Eco()
@@ -120,7 +122,10 @@ class Handler(BaseHTTPRequestHandler):
         speed = float(data.get("speed", 1.0))
         if not 0.5 <= speed <= 2.0:
             raise ValueError("speed must be in [0.5, 2.0]")
-        return {"text": text, "lang": lang, "voice": voice, "speed": speed}
+        context = str(data.get("context", "")).strip()
+        if len(context) > MAX_CONTEXT:
+            raise ValueError(f"context must have at most {MAX_CONTEXT} characters")
+        return {"text": text, "lang": lang, "voice": voice, "speed": speed, "context": context}
 
     # ------------------------------------------------------------ routes
     def do_GET(self):
@@ -193,7 +198,7 @@ class Handler(BaseHTTPRequestHandler):
                     t = time.perf_counter()
                     audio = _eco.speak(p["text"], voice=p["voice"], lang=p["lang"], speed=p["speed"])
                     tts = time.perf_counter() - t
-                    hyp = _eco.hear(audio, lang=p["lang"])
+                    hyp = _eco.hear(audio, lang=p["lang"], context=p["context"])
                     asr = time.perf_counter() - t - tts
                 res = compare(p["text"], hyp, p["lang"])
                 res.update(tts_sec=tts, asr_sec=asr, audio_sec=len(audio) / SAMPLE_RATE, voice=p["voice"],

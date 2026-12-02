@@ -26,6 +26,7 @@ Eco liga dois modelos minúsculos da [Stellon Labs / KittenML](https://stellonla
   - Resultados: gráficos dos experimentos.
 - **CLI**: `python -m eco echo "texto" --lang pt --all-voices`.
 - **`eco lint`** (CLI e botão "Sugerir reescrita" no Estúdio): acha palavras que o TTS embaralha e testa reescritas (moeda, números, símbolos, siglas), ficando com a que volta melhor. Exemplo: "O ingresso custa R$ 25." (19% WER) → "O ingresso custa vinte e cinco reais." (0%). Avaliado contra o gabarito (E11): melhora 11 de 126 frases difíceis, não piora nenhuma e empata com o melhor possível (WER 12,3% → 10,8%).
+- **Nomes para o ASR** (Estúdio): um campo opcional que passa os nomes da frase ao reconhecedor como contexto. Exemplo: "Wojciech moved from Gdańsk to Worcester." volta com WER 50% sem os nomes e 17% com eles.
 
 ## Achados principais
 
