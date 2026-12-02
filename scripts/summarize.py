@@ -106,7 +106,9 @@ def main(write_docs: bool):
         # names vs other words
         cls = defaultdict(Counter)
         for x in e1:
-            if x["lang"] == "hi":
+            # Hindi has no letter case; German capitalizes every noun, so the heuristic would
+            # count ~30% of German words as "names" (see DECISOES D9).
+            if x["lang"] in ("hi", "de"):
                 continue
             c = class_errors(x["ref"], x["hyp"], x["lang"])
             cls[x["lang"]].update(c)
@@ -122,9 +124,38 @@ def main(write_docs: bool):
         S["tables"].append({"title": "Nomes próprios vs. demais palavras (E1)",
                             "cols": ["Idioma", "% de nomes", "Erro em nomes", "Erro no resto", "Razão", "Fatia dos erros"],
                             "rows": rows_c,
-                            "note": "Taxa de substituição+deleção por palavra de referência. Nome = palavra com inicial maiúscula fora do início da frase."})
+                            "note": "Taxa de substituição+deleção por palavra de referência. Nome = palavra com inicial maiúscula fora do início da frase. Alemão excluído (todo substantivo é maiúsculo); Hindi excluído (sem caixa)."})
         md.append("\n### E1 · Nomes próprios vs. demais palavras\n")
         md.append(md_table(["Idioma", "% de palavras que são nomes", "Erro em nomes", "Erro no resto", "Razão", "Fatia de todos os erros"], rows_c))
+        md.append("\nAlemão fica de fora: todo substantivo alemão é maiúsculo, e a heurística contaria ~30% das palavras como nomes.")
+
+        # accent-only substitutions
+        import unicodedata
+        from eco.metrics import align as _align
+
+        def _strip(w):
+            return "".join(ch for ch in unicodedata.normalize("NFKD", w) if not unicodedata.combining(ch))
+        acc_rows = []
+        for lang in COMMON_LANGS:
+            xs = [x for x in e1 if x["lang"] == lang]
+            subs = acc = gem = words = errs = 0
+            for x in xs:
+                a = _align(normalize(x["ref"], lang).split(), normalize(x["hyp"], lang).split())
+                words += a.ref_len
+                errs += a.errors
+                for op, r_, h_ in a.ops:
+                    if op == "S":
+                        subs += 1
+                        acc += _strip(r_) == _strip(h_)
+                        gem += r_ != h_ and re.sub(r"(.)\1", r"\1", r_) == re.sub(r"(.)\1", r"\1", h_)
+            if xs:
+                acc_rows.append([LANG[lang], subs, pct(acc / max(subs, 1), 0), pct(gem / max(subs, 1), 0),
+                                 pct(errs / words), pct((errs - acc) / words)])
+        S["tables"].append({"title": "Trocas só de acento ou de consoante dobrada (E1)",
+                            "cols": ["Idioma", "Trocas", "Só acento", "Só dobra", "WER", "WER sem acentos"],
+                            "rows": acc_rows, "note": "Ex.: indicara→indicará; atleti→attleti. Acento e geminação podem mudar o sentido, então seguem contando como erro no WER principal."})
+        md.append("\n### E1 · Trocas que diferem só no acento ou numa consoante dobrada\n")
+        md.append(md_table(["Idioma", "Trocas", "Só acento (% das trocas)", "Só consoante dobrada (%)", "WER", "WER ignorando acentos"], acc_rows))
 
         # most frequent confusions
         conf = Counter()

@@ -1,11 +1,19 @@
-Gerado em 2026-12-01 por `scripts/summarize.py`. 396 idas e voltas. 1.1 h de fala sintetizada. WER médio em 7 idiomas (áudio limpo): 8.9%. TTS 11× mais rápido que tempo real.
+Gerado em 2026-12-01 por `scripts/summarize.py`. 1.110 idas e voltas. 3.4 h de fala sintetizada. WER médio em 7 idiomas (áudio limpo): 10.7%. TTS 13× mais rápido que tempo real.
 
 ### E1 · Inteligibilidade de ida e volta por idioma (todas as vozes)
 
 | Idioma | Frases | WER | IC 95% | CER | Sub/Del/Ins | Frases perfeitas | TTS RTF | ASR RTF |
 |---|---|---|---|---|---|---|---|---|
 | Inglês | 300 | 4.0% | 3.5%–4.5% | 1.2% | 3.3% / 0.3% / 0.3% | 38% | 0.091 | 0.248 |
-| Alemão | 96 | 13.9% | 12.5%–15.2% | 3.1% | 11.8% / 1.2% / 0.9% | 10% | 0.088 | 1.102 |
+| Espanhol | 120 | 6.8% | 5.9%–7.8% | 2.0% | 5.9% / 0.6% / 0.3% | 15% | 0.095 | 0.123 |
+| Português | 120 | 8.0% | 7.0%–9.1% | 2.2% | 6.7% / 0.6% / 0.6% | 21% | 0.055 | 0.096 |
+| Francês | 90 | 8.5% | 7.1%–10.1% | 2.5% | 7.1% / 0.7% / 0.7% | 21% | 0.062 | 0.116 |
+| Italiano | 120 | 12.5% | 11.3%–13.8% | 2.8% | 9.9% / 1.4% / 1.2% | 7% | 0.060 | 0.107 |
+| Alemão | 120 | 14.1% | 12.8%–15.4% | 3.2% | 11.8% / 1.4% / 0.9% | 9% | 0.089 | 0.911 |
+| Russo | 120 | 20.7% | 18.2%–23.3% | 7.5% | 17.3% / 2.2% / 1.2% | 1% | 0.056 | 0.125 |
+| Hindi | 120 | 101.4% | 100.8%–102.0% | 90.7% | 93.6% / 6.1% / 1.8% | 0% | 0.070 | 0.184 |
+
+Hindi, comparação romanizada aproximada: WER 60.0%, CER 22.6% (o ASR escreve Hindi em alfabeto latino; ver DECISOES.md).
 
 ### E1 · Ranking de vozes (mesmas frases dentro de cada idioma)
 
@@ -21,10 +29,33 @@ Gerado em 2026-12-01 por `scripts/summarize.py`. 396 idas e voltas. 1.1 h de fal
 | Inglês | Max | 30 | 4.1% | 1.1% | 37% |
 | Inglês | Edith | 30 | 4.3% | 1.3% | 37% |
 | Inglês | Serena | 30 | 4.4% | 1.5% | 37% |
-| Alemão | Paul | 6 | 11.2% | 2.8% | 0% |
 | Alemão | Mia | 30 | 13.8% | 3.1% | 10% |
 | Alemão | Lukas | 30 | 14.2% | 3.1% | 17% |
+| Alemão | Paul | 30 | 14.2% | 3.5% | 3% |
 | Alemão | Anna | 30 | 14.3% | 3.0% | 7% |
+| Espanhol | Elena | 30 | 6.5% | 1.9% | 20% |
+| Espanhol | Mateo | 30 | 6.5% | 1.9% | 17% |
+| Espanhol | Sofia | 30 | 6.9% | 2.1% | 17% |
+| Espanhol | Pablo | 30 | 7.2% | 2.2% | 7% |
+| Italiano | Francesca | 30 | 12.1% | 2.6% | 7% |
+| Italiano | Davide | 30 | 12.5% | 2.6% | 7% |
+| Italiano | Giorgio | 30 | 12.7% | 3.0% | 7% |
+| Italiano | Alessandro | 30 | 12.9% | 3.0% | 7% |
+| Português | Larissa | 30 | 7.9% | 2.0% | 20% |
+| Português | Caio | 30 | 8.0% | 2.1% | 20% |
+| Português | Juliana | 30 | 8.0% | 2.5% | 20% |
+| Português | Gustavo | 30 | 8.1% | 2.2% | 23% |
+| Russo | Olga | 30 | 18.5% | 6.5% | 0% |
+| Russo | Tatiana | 30 | 18.9% | 6.4% | 0% |
+| Russo | Alexei | 30 | 21.0% | 7.9% | 3% |
+| Russo | Sergei | 30 | 24.4% | 9.2% | 0% |
+| Francês | Juliette | 30 | 8.1% | 2.4% | 20% |
+| Francês | Gabriel | 30 | 8.2% | 2.4% | 23% |
+| Francês | Nicolas | 30 | 9.2% | 2.8% | 20% |
+| Hindi | Vikram | 30 | 61.4% | 26.3% | 0% |
+| Hindi | Priya | 30 | 61.3% | 21.9% | 0% |
+| Hindi | Arjun | 30 | 58.5% | 22.1% | 0% |
+| Hindi | Ananya | 30 | 58.8% | 20.0% | 0% |
 
 (Hindi: métricas romanizadas.)
 
@@ -32,15 +63,39 @@ Gerado em 2026-12-01 por `scripts/summarize.py`. 396 idas e voltas. 1.1 h de fal
 
 | Idioma | Melhor voz | Pior voz | Razão |
 |---|---|---|---|
-| Alemão | Paul (11.2%) | Anna (14.3%) | 1.3× |
+| Alemão | Mia (13.8%) | Anna (14.3%) | 1.0× |
 | Inglês | Danny (3.6%) | Serena (4.4%) | 1.2× |
+| Espanhol | Elena (6.5%) | Pablo (7.2%) | 1.1× |
+| Francês | Juliette (8.1%) | Nicolas (9.2%) | 1.1× |
+| Hindi | Arjun (58.5%) | Vikram (61.4%) | 1.0× |
+| Italiano | Francesca (12.1%) | Alessandro (12.9%) | 1.1× |
+| Português | Larissa (7.9%) | Gustavo (8.1%) | 1.0× |
+| Russo | Olga (18.5%) | Sergei (24.4%) | 1.3× |
 
 ### E1 · Nomes próprios vs. demais palavras
 
 | Idioma | % de palavras que são nomes | Erro em nomes | Erro no resto | Razão | Fatia de todos os erros |
 |---|---|---|---|---|---|
 | Inglês | 16.2% | 13.6% | 1.7% | 7.9× | 60.3% |
-| Alemão | 31.5% | 27.9% | 6.1% | 4.6× | 67.8% |
+| Espanhol | 10.2% | 30.5% | 3.8% | 8.1× | 47.8% |
+| Italiano | 9.8% | 30.0% | 9.3% | 3.2× | 26.2% |
+| Português | 13.1% | 32.5% | 3.6% | 9.0× | 57.6% |
+| Russo | 11.8% | 55.0% | 14.7% | 3.7× | 33.3% |
+| Francês | 9.3% | 34.5% | 5.1% | 6.8× | 41.0% |
+
+Alemão fica de fora: todo substantivo alemão é maiúsculo, e a heurística contaria ~30% das palavras como nomes.
+
+### E1 · Trocas que diferem só no acento ou numa consoante dobrada
+
+| Idioma | Trocas | Só acento (% das trocas) | Só consoante dobrada (%) | WER | WER ignorando acentos |
+|---|---|---|---|---|---|
+| Inglês | 258 | 3% | 8% | 4.0% | 3.9% |
+| Alemão | 370 | 2% | 6% | 14.1% | 13.8% |
+| Espanhol | 224 | 16% | 0% | 6.8% | 5.8% |
+| Italiano | 343 | 3% | 14% | 12.5% | 12.3% |
+| Português | 233 | 11% | 4% | 8.0% | 7.2% |
+| Russo | 527 | 0% | 2% | 20.7% | 20.7% |
+| Francês | 202 | 2% | 2% | 8.5% | 8.4% |
 
 ### E1 · Trocas mais frequentes (referência → ouvido)
 
@@ -48,6 +103,10 @@ Gerado em 2026-12-01 por `scripts/summarize.py`. 396 idas e voltas. 1.1 h de fal
 |---|---|---|---|
 | Inglês | siminoff | simonov | 29 |
 | Inglês | zmapp | zmap | 20 |
+| Alemão | während | wehrend | 12 |
+| Português | comitê | comité | 12 |
+| Russo | симинофф | симинов | 12 |
+| Italiano | atleti | attleti | 11 |
 | Inglês | sara | sarah | 10 |
 | Inglês | danius | danias | 10 |
 | Inglês | sveriges | svarias | 10 |
@@ -57,7 +116,9 @@ Gerado em 2026-12-01 por `scripts/summarize.py`. 396 idas e voltas. 1.1 h de fal
 | Inglês | danius | dania | 9 |
 | Inglês | nassar | nasser | 9 |
 | Inglês | erdoğan | erdogan | 9 |
-| Inglês | decertification | certification | 9 |
-| Alemão | während | wehrend | 9 |
-| Inglês | ehud | ahud | 8 |
-| Inglês | thought | throughout | 8 |
+
+### E2 · Robustez a ruído (WER, primeira voz de cada idioma)
+
+| Condição | Inglês | Alemão | Espanhol | Média (7) | Hindi (CER rom.) |
+|---|---|---|---|---|---|
+| clean | 3.8% | 14.1% | 9.8% | 9.2% | – |
