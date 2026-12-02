@@ -126,3 +126,63 @@ def loose_key(text: str) -> str:
 
 def romanize_hindi(text: str) -> str:
     return devanagari_to_latin(text)
+
+
+# --------------------------------------------------------------- Korean / Japanese
+# Kitten-ASR Tiny also writes Korean and Japanese speech in Latin letters (E9):
+# "Warewarega kattei siego..." for 我々が飼っている生後... We romanize the reference
+# and compare space-free loose keys (word boundaries in romaji are arbitrary).
+
+_KO_INI = ["g", "kk", "n", "d", "tt", "r", "m", "b", "pp", "s", "ss", "", "j", "jj", "ch", "k", "t", "p", "h"]
+_KO_MED = ["a", "ae", "ya", "yae", "eo", "e", "yeo", "ye", "o", "wa", "wae", "oe", "yo", "u", "wo", "we", "wi",
+           "yu", "eu", "ui", "i"]
+_KO_FIN = ["", "k", "k", "k", "n", "n", "n", "t", "l", "k", "m", "l", "l", "l", "p", "l", "m", "p", "p", "t", "t",
+           "ng", "t", "t", "k", "t", "p", "t"]
+
+
+def hangul_to_latin(text: str) -> str:
+    """Revised Romanization, syllable by syllable (no cross-syllable sound changes)."""
+    out = []
+    for ch in text:
+        c = ord(ch) - 0xAC00
+        if 0 <= c < 11172:
+            out.append(_KO_INI[c // 588] + _KO_MED[(c % 588) // 28] + _KO_FIN[c % 28])
+        else:
+            out.append(ch)
+    return "".join(out)
+
+
+def romanize_korean(text: str) -> str:
+    from num2words import num2words
+
+    text = re.sub(r"\d+", lambda m: num2words(int(m.group(0)), lang="ko"), text)
+    return hangul_to_latin(text)
+
+
+def romanize_japanese(text: str) -> str | None:
+    """Kanji/kana -> reading (pyopenjtalk) -> romaji (jaconv). None if the optional
+    `ja` extra is not installed."""
+    try:
+        import jaconv
+        import pyopenjtalk
+    except ImportError:
+        return None
+    kana = pyopenjtalk.g2p(text, kana=True)
+    return jaconv.kana2alphabet(jaconv.kata2hira(kana)).replace("-", "")
+
+
+def rom_key(text: str, lang: str) -> str | None:
+    """Space-free loose key of a ko/ja reference or a Latin hypothesis."""
+    if re.search(r"[가-힣]", text):
+        text = romanize_korean(text)
+    elif re.search(r"[぀-ヿ一-鿿]", text):
+        text = romanize_japanese(text)
+        if text is None:
+            return None
+    text = re.sub(r"[^\w]|_|\d", "", unicodedata.normalize("NFKC", text))
+    key = loose_key(text)
+    if lang == "ko":  # Korean plain stops and some vowels have no stable Latin spelling
+        for a, b in (("eu", "u"), ("eo", "o"), ("ae", "e"), ("g", "k"), ("d", "t"), ("b", "p"), ("r", "l")):
+            key = key.replace(a, b)
+        key = re.sub(r"(.)\1+", r"\1", key)
+    return key

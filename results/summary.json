@@ -542,6 +542,62 @@
    ]
   },
   {
+   "title": "eco lint avaliado contra o gabarito (E11)",
+   "cols": [
+    "Idioma",
+    "Itens",
+    "WER original",
+    "WER com lint",
+    "Melhor possível",
+    "Reescritos",
+    "Melhoraram",
+    "Pioraram"
+   ],
+   "rows": [
+    [
+     "Inglês",
+     42,
+     "8.5%",
+     "6.2%",
+     "6.2%",
+     4,
+     4,
+     0
+    ],
+    [
+     "Espanhol",
+     42,
+     "11.7%",
+     "11.0%",
+     "11.0%",
+     3,
+     3,
+     0
+    ],
+    [
+     "Português",
+     15,
+     "8.7%",
+     "4.2%",
+     "4.2%",
+     3,
+     3,
+     0
+    ],
+    [
+     "Total",
+     99,
+     "9.9%",
+     "7.9%",
+     "7.9%",
+     10,
+     10,
+     0
+    ]
+   ],
+   "note": "O linter escolhe sem ver o gabarito; a avaliação usa as formas faladas de referência do E6. 3 vozes."
+  },
+  {
    "title": "Viés de contexto com nomes próprios (E7)",
    "cols": [
     "Idioma",
@@ -561,15 +617,6 @@
      "10.5%",
      "1.6%",
      "1.4%"
-    ],
-    [
-     "Alemão",
-     "14.1%",
-     "13.2%",
-     "28.7%",
-     "24.6%",
-     "6.5%",
-     "7.2%"
     ],
     [
      "Espanhol",
@@ -697,9 +744,23 @@
     "Frases",
     "WER",
     "CER",
-    "Perfeitas"
+    "Frases perfeitas"
    ],
    "rows": [
+    [
+     "Holandês",
+     40,
+     "20.2%",
+     "6.1%",
+     "2%"
+    ],
+    [
+     "Sueco",
+     40,
+     "38.2%",
+     "12.7%",
+     "0%"
+    ],
     [
      "Finlandês",
      40,
@@ -715,14 +776,28 @@
      "0%"
     ],
     [
-     "Japonês",
-     24,
+     "Turco",
+     40,
+     "99.1%",
+     "29.7%",
+     "0%"
+    ],
+    [
+     "Coreano (rom.)",
+     40,
      "–",
-     "207.3%",
+     "37.3%",
+     "0%"
+    ],
+    [
+     "Japonês (rom.)",
+     40,
+     "–",
+     "40.2%",
      "0%"
     ]
    ],
-   "note": "Japonês e coreano: só CER (sem espaços / palavras aglutinadas)."
+   "note": "Japonês e coreano: o ASR escreve em alfabeto latino; CER sobre a romanização, sem espaços."
   }
  ],
  "by_lang": [
@@ -1673,9 +1748,9 @@
   ]
  },
  "kpis": {
-  "sentences": 6566,
-  "audio_hours": 19.148048611111108,
+  "sentences": 6742,
+  "audio_hours": 19.673729166666668,
   "wer_7langs": 0.10657683552438972,
-  "tts_x_realtime": 15.051103790341095
+  "tts_x_realtime": 14.180923465106718
  }
 }

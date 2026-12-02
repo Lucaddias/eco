@@ -389,14 +389,19 @@ def main(write_docs: bool):
         from eco.engine import NO_SPACE_LANGS
         LANG.update({"da": "Dinamarquês", "fi": "Finlandês", "ja": "Japonês", "ko": "Coreano",
                      "nl": "Holandês", "sv": "Sueco", "tr": "Turco"})
-        agg = sorted(aggregate(e9, ("lang",)), key=lambda r: r["cer"])
-        rows = [[LANG[r["lang"]], r["n"], "–" if r["lang"] in NO_SPACE_LANGS else pct(r["wer"]), pct(r["cer"]),
-                 pct(r["perfect"], 0)] for r in agg]
-        S["tables"].append({"title": "Idiomas extras do Kitten‑TTS 2 Mini (E9)", "cols": ["Idioma", "Frases", "WER", "CER", "Perfeitas"],
-                            "rows": rows, "note": "Japonês e coreano: só CER (sem espaços / palavras aglutinadas)."})
+        def cer9(r):  # ja/ko: the ASR writes them in Latin letters, so compare romanized
+            return r.get("cer_rom", r["cer"]) if r["lang"] in NO_SPACE_LANGS else r["cer"]
+
+        agg = sorted(aggregate(e9, ("lang",)), key=cer9)
+        rows = [[LANG[r["lang"]] + (" (rom.)" if r["lang"] in NO_SPACE_LANGS and "cer_rom" in r else ""), r["n"],
+                 "–" if r["lang"] in NO_SPACE_LANGS else pct(r["wer"]), pct(cer9(r)), pct(r["perfect"], 0)] for r in agg]
+        cols = ["Idioma", "Frases", "WER", "CER", "Frases perfeitas"]
+        S["tables"].append({"title": "Idiomas extras do Kitten‑TTS 2 Mini (E9)", "cols": cols, "rows": rows,
+                            "note": "Japonês e coreano: o ASR escreve em alfabeto latino; CER sobre a romanização, sem espaços."})
         md.append("\n### E9 · Os 7 idiomas extras do Kitten‑TTS 2 Mini\n")
-        md.append(md_table(["Idioma", "Frases", "WER", "CER", "Frases perfeitas"], rows))
-        md.append("\nJaponês e coreano: só CER (ver D12).")
+        md.append(md_table(cols, rows))
+        md.append("\nJaponês e coreano: o ASR responde em alfabeto latino, então o CER é calculado sobre a "
+                  "romanização da referência, sem espaços (aproximado; ver D18).")
 
     # ---------------------------------------------------------------- KPIs
     clean7 = [x for x in e1 if x["lang"] in COMMON_LANGS]

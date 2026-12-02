@@ -1,1 +1,26 @@
 Fetching 5 files:   0%|          | 0/5 [00:00<?, ?it/s]Fetching 5 files: 100%|██████████| 5/5 [00:00<00:00, 4989.66it/s]
+[mini] ja 8/40      29s  eta    117s
+[mini] ja 16/40      51s  eta     76s
+[mini] ja 24/40     110s  eta     73s
+[mini] ja 32/40     128s  eta     32s
+[mini] ja 40/40     189s  eta      0s
+[mini] ko 8/40      25s  eta     99s
+[mini] ko 16/40      44s  eta     66s
+[mini] ko 24/40     103s  eta     69s
+[mini] ko 32/40     120s  eta     30s
+[mini] ko 40/40     171s  eta      0s
+[mini] nl 8/40      24s  eta     98s
+[mini] nl 16/40      45s  eta     68s
+[mini] nl 24/40      74s  eta     49s
+[mini] nl 32/40      89s  eta     22s
+[mini] nl 40/40     115s  eta      0s
+[mini] sv 8/40      26s  eta    105s
+[mini] sv 16/40      53s  eta     79s
+[mini] sv 24/40      82s  eta     54s
+[mini] sv 32/40      97s  eta     24s
+[mini] sv 40/40     123s  eta      0s
+[mini] tr 8/40      20s  eta     79s
+[mini] tr 16/40      42s  eta     62s
+[mini] tr 24/40      70s  eta     46s
+[mini] tr 32/40      85s  eta     21s
+[mini] tr 40/40     115s  eta      0s

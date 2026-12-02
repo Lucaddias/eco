@@ -1,4 +1,4 @@
-Gerado em 2026-12-02 por `scripts/summarize.py`. 6.566 idas e voltas. 19.1 h de fala sintetizada. WER médio em 7 idiomas (áudio limpo): 10.7%. TTS 15× mais rápido que tempo real.
+Gerado em 2026-12-02 por `scripts/summarize.py`. 6.742 idas e voltas. 19.7 h de fala sintetizada. WER médio em 7 idiomas (áudio limpo): 10.7%. TTS 14× mais rápido que tempo real.
 
 ### E1 · Inteligibilidade de ida e volta por idioma (todas as vozes)
 
@@ -248,12 +248,39 @@ Quanto o erro cai quando o texto já chega verbalizado: o que sobra é limite da
 | Espanhol | acronym | El FMI publicó su informe. | ELFMI publicó su informe. | Sofia | 40% |
 | Português | phone | O CEP é 20271-110. | O SAP é 20.271 menos 20.10. | Gustavo | 38% |
 
+### E11 · `eco lint`: reescrita automática avaliada contra o gabarito
+
+O linter escolhe a reescrita só com o próprio critério (ida e volta); a coluna "melhor possível" é o oráculo que conhece o gabarito.
+
+| Idioma | Itens | WER original | WER com lint | Melhor possível | Reescritos | Melhoraram | Pioraram |
+|---|---|---|---|---|---|---|---|
+| Inglês | 42 | 8.5% | 6.2% | 6.2% | 4 | 4 | 0 |
+| Espanhol | 42 | 11.7% | 11.0% | 11.0% | 3 | 3 | 0 |
+| Português | 15 | 8.7% | 4.2% | 4.2% | 3 | 3 | 0 |
+| Total | 99 | 9.9% | 7.9% | 7.9% | 10 | 10 | 0 |
+
+| Categoria | WER original | WER com lint |
+|---|---|---|
+| currency | 16.0% | 1.9% |
+| web | 35.9% | 31.7% |
+| acronym | 7.4% | 5.2% |
+| phone | 5.7% | 3.6% |
+| year | 2.3% | 1.1% |
+| percent | 2.1% | 0.7% |
+| plain | 2.1% | 2.1% |
+| cardinal | 1.6% | 1.6% |
+| date | 7.1% | 7.1% |
+| time | 2.4% | 2.4% |
+| abbrev | 10.4% | 10.4% |
+| ordinal | 3.5% | 3.5% |
+| decimal | 2.4% | 2.4% |
+| names | 50.0% | 50.0% |
+
 ### E7 · Contexto do ASR com os nomes próprios da frase
 
 | Idioma | WER sem contexto | WER com nomes | Erro em nomes (sem) | Erro em nomes (com) | Erro no resto (sem) | Erro no resto (com) |
 |---|---|---|---|---|---|---|
 | Inglês | 3.8% | 2.9% | 15.8% | 10.5% | 1.6% | 1.4% |
-| Alemão | 14.1% | 13.2% | 28.7% | 24.6% | 6.5% | 7.2% |
 | Espanhol | 7.2% | 6.6% | 37.1% | 30.6% | 3.8% | 3.8% |
 | Italiano | 10.5% | 9.9% | 24.2% | 22.6% | 7.6% | 7.3% |
 | Português | 8.1% | 6.9% | 41.8% | 25.4% | 3.5% | 3.7% |
@@ -279,8 +306,12 @@ Quanto o erro cai quando o texto já chega verbalizado: o que sobra é limite da
 
 | Idioma | Frases | WER | CER | Frases perfeitas |
 |---|---|---|---|---|
+| Holandês | 40 | 20.2% | 6.1% | 2% |
+| Sueco | 40 | 38.2% | 12.7% | 0% |
 | Finlandês | 40 | 53.5% | 15.5% | 0% |
 | Dinamarquês | 40 | 47.7% | 19.9% | 0% |
-| Japonês | 24 | – | 207.3% | 0% |
+| Turco | 40 | 99.1% | 29.7% | 0% |
+| Coreano (rom.) | 40 | – | 37.3% | 0% |
+| Japonês (rom.) | 40 | – | 40.2% | 0% |
 
-Japonês e coreano: só CER (ver D12).
+Japonês e coreano: o ASR responde em alfabeto latino, então o CER é calculado sobre a romanização da referência, sem espaços (aproximado; ver D18).

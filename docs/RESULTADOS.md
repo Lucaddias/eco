@@ -121,7 +121,16 @@ O alemão fica fora desta tabela, pelo mesmo motivo do E1: todo substantivo alem
 O Mini é 5× maior e 6× mais lento que o Nano, e não é mais claro para o ASR. O Pico, com 7M, fica a 1 ponto do Nano. Ressalva: cada modelo tem vozes próprias (2 por idioma) e "inteligível para um ASR" não é "agradável para um humano". O Mini pode soar mais natural, e isso este benchmark não mede.
 No Hindi, o Pico perde mais (CER romanizado 27% contra 21% do Nano).
 
-<!-- Seções dos experimentos E9 e E11 são acrescentadas conforme terminam. -->
+## E9 · Os 7 idiomas extras do Kitten‑TTS 2 Mini (20 frases × 2 vozes)
+
+### 19. Fora do núcleo de idiomas, o par se degrada rápido
+O holandês ainda funciona (WER 20%, CER 6%). O sueco (38%), o dinamarquês (48%) e o finlandês (54%) já perdem metade das palavras, embora o CER (13–20%) mostre que a maior parte das letras chega certa: os erros são de grafia, não de som perdido.
+### 20. O ASR "translitera" o que não sabe escrever
+Assim como no Hindi, o Kitten‑ASR Tiny escreve **japonês e coreano em alfabeto latino** ("Warewarega kattei siego..." para 我々が飼っている生後...). Contra a escrita nativa, o CER passava de 160%. Com a referência romanizada (japonês via `pyopenjtalk` + `jaconv`; coreano pela decomposição do hangul) e as duas chaves sem espaços, o CER é **40% no japonês e 37% no coreano**.
+O turco mostra o mesmo fenômeno de forma mais sutil: a frase sai em grafia "inglesa" e com palavras grudadas ("diyabetik olup şimdi" → "diabetikulupshindi"). Por isso o WER é 99% e o CER 30%.
+Para usar estes idiomas de verdade, o gargalo é o ASR, não o TTS. Um ouvinte humano seria o próximo teste.
+
+<!-- Seção do experimento E11 é acrescentada quando terminar. -->
 
 ## Tabelas
 

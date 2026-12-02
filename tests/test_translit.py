@@ -46,3 +46,23 @@ def test_hindi_romanized_normalization_gives_low_wer():
     r = normalize(ref, "hi", romanize=True)
     h = normalize(hyp, "hi", romanize=True)
     assert wer(r, h, "hi", normalized=True) <= 0.3
+
+
+def test_hangul_to_latin():
+    from eco.translit import hangul_to_latin
+    assert hangul_to_latin("한국어") == "hangukeo"  # syllable by syllable, no liaison
+    assert hangul_to_latin("서울 ok") == "seoul ok"
+
+
+def test_korean_key_matches_asr_style_romanization():
+    from eco.metrics import align
+    from eco.translit import rom_key
+    ref, hyp = rom_key("당뇨병", "ko"), rom_key("tangyubang", "ko")
+    assert align(list(ref), list(hyp)).errors < len(ref) / 2  # approximate by design
+
+
+def test_japanese_romanization_optional():
+    import pytest
+    pytest.importorskip("pyopenjtalk")
+    from eco.translit import rom_key
+    assert rom_key("我々", "ja") == rom_key("Wareware", "ja")

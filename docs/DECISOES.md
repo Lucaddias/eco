@@ -187,3 +187,11 @@ Ordem aproximadamente cronológica. A linha do tempo completa está em [DIARIO.m
 **Contexto.** No E10, dar ao TTS "vinte e cinco reais" parecia pior do que dar "R$ 25" (português, moeda: 31% → 44%). As hipóteses eram perfeitas ("O ingresso custa 25 reais."): o ASR escreve dígitos, e o gabarito estrito não expandia números para não esconder erros do front‑end.
 
 **Escolha.** `gold_match` = o menor erro entre a comparação estrita e uma comparação com números e dinheiro escritos do mesmo jeito dos dois lados. Expandir sozinho também falhava ("3:30 PM" expande mal), por isso o mínimo das duas. As tabelas do E6, do E10 e do E11 usam essa regra. O E11 também guarda a nota estrita (`gold_wer_strict`).
+
+## D18 · Japonês e coreano comparados por romanização sem espaços
+
+**Contexto.** O E9 mostrou que o ASR escreve japonês e coreano em alfabeto latino. Contra a escrita nativa, o CER passava de 160% e não dizia nada.
+
+**Escolha.** Romanizar a referência (japonês: leitura em kana pelo `pyopenjtalk`, convertida pelo `jaconv`; coreano: romanização revisada sílaba a sílaba, com números escritos pelo `num2words`), juntar tudo sem espaços (a divisão de palavras em romaji é arbitrária) e comparar chaves frouxas (`loose_key`, mais g/k, d/t, b/p, r/l e eo/o no coreano). É uma aproximação, como no Hindi (D9), e por isso aparece marcada como "(rom.)".
+
+**Descartado.** WER nesses idiomas: sem espaços confiáveis, não há "palavra" para comparar.

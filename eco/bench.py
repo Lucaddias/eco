@@ -66,6 +66,12 @@ def score(ref: str, hyp: str, lang: str) -> dict:
         rr, hr = normalize(ref, lang, romanize=True), normalize(hyp, lang, romanize=True)
         d.update(rom_errors=align(rr.split(), hr.split()).errors, rom_words=len(rr.split()),
                  rom_char_errors=align(list(rr), list(hr)).errors, rom_chars=len(rr))
+    elif lang in ("ja", "ko"):  # ASR writes romaji / romanized Korean: compare letters only
+        from .translit import rom_key
+
+        rr, hr = rom_key(ref, lang), rom_key(hyp, lang)
+        if rr:
+            d.update(rom_char_errors=align(list(rr), list(hr or "")).errors, rom_chars=len(rr))
     return d
 
 
@@ -166,6 +172,7 @@ def aggregate(recs: list[dict], by: tuple[str, ...]) -> list[dict]:
         })
         if all(r.get("rom_words") for r in rs):
             rows[-1]["wer_rom"] = sum(r["rom_errors"] for r in rs) / sum(r["rom_words"] for r in rs)
+        if all(r.get("rom_chars") for r in rs):
             rows[-1]["cer_rom"] = sum(r["rom_char_errors"] for r in rs) / sum(r["rom_chars"] for r in rs)
     return rows
 
