@@ -16,7 +16,7 @@ def test_rewrite_symbols():
 
 
 def test_rewrite_acronyms():
-    assert rewrite_acronyms("The FBI and NASA", "en") == "The F. B. I. and N. A. S. A."
+    assert rewrite_acronyms("The FBI and NASA", "en") == "The F. B. I. and NASA"  # NASA is said as a word
     assert rewrite_acronyms("A normal Sentence", "en") == "A normal Sentence"
 
 
@@ -142,7 +142,7 @@ def test_numbers_rewrite_still_spells_quantities():
 
 
 def test_roman_numerals_are_not_acronyms():
-    assert rewrite_acronyms("Estamos no século XXI e a ONU", "pt") == "Estamos no século XXI e a O. N. U."
+    assert rewrite_acronyms("Estamos no século XXI e o IBGE", "pt") == "Estamos no século XXI e o I. B. G. E."
 
 
 @pytest.mark.parametrize("lang,text,expected", [
@@ -170,7 +170,7 @@ def test_compact_money_with_foreign_separator_does_not_crash():
 
 
 def test_acronym_at_sentence_end_has_single_period():
-    c = candidates("I said OK. NASA.", "en")
+    c = candidates("I said OK. FBI.", "en")
     assert ".." not in c["siglas"]
 
 
@@ -221,3 +221,18 @@ def test_stress_rewrites_never_reach_digit_soup():
         for it in load_stress(lang):
             for name, t in candidates(it.written, lang).items():
                 assert "9h trente" not in t and "347 cento" not in t, (lang, name, t)
+
+
+@pytest.mark.parametrize("word,spelled", [("NASA", False), ("ONU", False), ("UNO", False), ("ADAC", False),
+                                          ("FBI", True), ("SNCF", True), ("IBGE", True), ("TV", True)])
+def test_only_unpronounceable_acronyms_are_spelled(word, spelled):
+    assert (rewrite_acronyms(word, "it") != word) == spelled
+
+
+def test_german_number_words_are_joined_for_scoring():
+    from eco.stress import Item, _join_numbers, gold_match
+    assert _join_numbers("im saal stehen sieben und vierzig stühle".split(), "de") == \
+        ["im", "saal", "stehen", "siebenundvierzig", "stühle"]
+    assert _join_numbers("hund und katze".split(), "de") == ["hund", "und", "katze"]
+    it = Item("cardinal", "Im Saal stehen 47 Stühle.", ["im saal stehen siebenundvierzig stühle"])
+    assert gold_match(it, "Im Saal stehen sieben und vierzig Stühle.", "de")["wer"] == 0

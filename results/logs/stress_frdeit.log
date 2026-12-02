@@ -1,0 +1,126 @@
+Fetching 5 files:   0%|          | 0/5 [00:00<?, ?it/s]Fetching 5 files: 100%|██████████| 5/5 [00:00<00:00, 2196.66it/s]
+[stress] de 8/462      11s  eta    627s
+[stress] de 16/462      13s  eta    370s
+[stress] de 24/462      15s  eta    274s
+[stress] de 32/462      17s  eta    223s
+[stress] de 40/462      18s  eta    195s
+[stress] de 48/462      20s  eta    175s
+[stress] de 56/462      22s  eta    161s
+[stress] de 64/462      24s  eta    150s
+[stress] de 72/462      26s  eta    139s
+[stress] de 80/462      28s  eta    132s
+[stress] de 88/462      29s  eta    125s
+[stress] de 96/462      31s  eta    120s
+[stress] de 104/462      33s  eta    114s
+[stress] de 112/462      35s  eta    109s
+[stress] de 120/462      37s  eta    105s
+[stress] de 128/462      39s  eta    101s
+[stress] de 136/462      41s  eta     98s
+[stress] de 144/462      43s  eta     94s
+[stress] de 152/462      45s  eta     91s
+[stress] de 160/462      47s  eta     88s
+[stress] de 168/462      49s  eta     85s
+[stress] fr 176/462      52s  eta     84s
+[stress] fr 184/462      53s  eta     81s
+[stress] fr 192/462      55s  eta     78s
+[stress] fr 200/462      57s  eta     74s
+[stress] fr 208/462      59s  eta     72s
+[stress] fr 216/462      61s  eta     69s
+[stress] fr 224/462      63s  eta     67s
+[stress] fr 232/462      65s  eta     64s
+[stress] fr 240/462      66s  eta     61s
+[stress] fr 248/462      68s  eta     59s
+[stress] fr 256/462      70s  eta     56s
+[stress] fr 264/462      72s  eta     54s
+[stress] fr 272/462      74s  eta     52s
+[stress] fr 280/462      76s  eta     49s
+[stress] fr 288/462      78s  eta     47s
+[stress] fr 294/462      80s  eta     45s
+[stress] it 302/462      82s  eta     44s
+[stress] it 310/462      85s  eta     42s
+[stress] it 318/462      87s  eta     39s
+[stress] it 326/462      89s  eta     37s
+[stress] it 334/462      91s  eta     35s
+[stress] it 342/462      93s  eta     33s
+[stress] it 350/462      95s  eta     30s
+[stress] it 358/462      97s  eta     28s
+[stress] it 366/462      99s  eta     26s
+[stress] it 374/462     101s  eta     24s
+[stress] it 382/462     103s  eta     22s
+[stress] it 390/462     105s  eta     19s
+[stress] it 398/462     108s  eta     17s
+[stress] it 406/462     110s  eta     15s
+[stress] it 414/462     112s  eta     13s
+[stress] it 422/462     114s  eta     11s
+[stress] it 430/462     117s  eta      9s
+[stress] it 438/462     119s  eta      7s
+[stress] it 446/462     121s  eta      4s
+[stress] it 454/462     123s  eta      2s
+[stress] it 462/462     125s  eta      0s
+Fetching 5 files:   0%|          | 0/5 [00:00<?, ?it/s]Fetching 5 files: 100%|██████████| 5/5 [00:00<00:00, 1738.36it/s]
+[spoken] de 8/462      13s  eta    752s
+[spoken] de 16/462      15s  eta    423s
+[spoken] de 24/462      17s  eta    307s
+[spoken] de 32/462      18s  eta    246s
+[spoken] de 40/462      20s  eta    212s
+[spoken] de 48/462      22s  eta    189s
+[spoken] de 56/462      24s  eta    172s
+[spoken] de 64/462      26s  eta    159s
+[spoken] de 72/462      27s  eta    147s
+[spoken] de 80/462      29s  eta    138s
+[spoken] de 88/462      31s  eta    131s
+[spoken] de 96/462      33s  eta    124s
+[spoken] de 104/462      34s  eta    119s
+[spoken] de 112/462      36s  eta    113s
+[spoken] de 120/462      38s  eta    108s
+[spoken] de 128/462      40s  eta    104s
+[spoken] de 136/462      41s  eta     99s
+[spoken] de 144/462      43s  eta     96s
+[spoken] de 152/462      45s  eta     92s
+[spoken] de 160/462      47s  eta     88s
+[spoken] de 168/462      49s  eta     85s
+[spoken] fr 176/462      52s  eta     84s
+[spoken] fr 184/462      54s  eta     81s
+[spoken] fr 192/462      55s  eta     78s
+[spoken] fr 200/462      57s  eta     75s
+[spoken] fr 208/462      59s  eta     72s
+[spoken] fr 216/462      61s  eta     70s
+[spoken] fr 224/462      63s  eta     67s
+[spoken] fr 232/462      65s  eta     64s
+[spoken] fr 240/462      67s  eta     62s
+[spoken] fr 248/462      69s  eta     59s
+[spoken] fr 256/462      71s  eta     57s
+[spoken] fr 264/462      72s  eta     54s
+[spoken] fr 272/462      74s  eta     52s
+[spoken] fr 280/462      76s  eta     49s
+[spoken] fr 288/462      78s  eta     47s
+[spoken] fr 294/462      80s  eta     45s
+[spoken] it 302/462      83s  eta     44s
+[spoken] it 310/462      85s  eta     41s
+[spoken] it 318/462      86s  eta     39s
+[spoken] it 326/462      88s  eta     37s
+[spoken] it 334/462      90s  eta     35s
+[spoken] it 342/462      92s  eta     32s
+[spoken] it 350/462      94s  eta     30s
+[spoken] it 358/462      96s  eta     28s
+[spoken] it 366/462      98s  eta     26s
+[spoken] it 374/462     100s  eta     23s
+[spoken] it 382/462     102s  eta     21s
+[spoken] it 390/462     104s  eta     19s
+[spoken] it 398/462     106s  eta     17s
+[spoken] it 406/462     108s  eta     15s
+[spoken] it 414/462     110s  eta     13s
+[spoken] it 422/462     112s  eta     11s
+[spoken] it 430/462     114s  eta      9s
+[spoken] it 438/462     117s  eta      6s
+[spoken] it 446/462     119s  eta      4s
+[spoken] it 454/462     121s  eta      2s
+[spoken] it 462/462     123s  eta      0s
+Fetching 5 files:   0%|          | 0/5 [00:00<?, ?it/s]Fetching 5 files: 100%|██████████| 5/5 [00:00<00:00, 1524.87it/s]
+[lint] de done
+[lint] en done
+[lint] es done
+[lint] fr done
+[lint] it done
+[lint] pt done
+=== DONE Wed Dec  2 13:37:34 -03 2026

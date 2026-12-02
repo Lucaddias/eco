@@ -1,4 +1,4 @@
-Gerado em 2026-12-02 por `scripts/summarize.py`. 6.902 idas e voltas. 20.2 h de fala sintetizada. WER médio em 7 idiomas (áudio limpo): 10.7%. TTS 14× mais rápido que tempo real.
+Gerado em 2026-12-02 por `scripts/summarize.py`. 7.826 idas e voltas. 21.1 h de fala sintetizada. WER médio em 7 idiomas (áudio limpo): 10.7%. TTS 15× mais rápido que tempo real.
 
 ### E1 · Inteligibilidade de ida e volta por idioma (todas as vozes)
 
@@ -185,43 +185,43 @@ Total (7 idiomas, sem Hindi): int4 WER 10.1%, int8 WER 10.0%
 
 ### E6 · Estresse de normalização de texto: WER por categoria (todas as vozes)
 
-| Categoria | Inglês | Espanhol | Português |
-|---|---|---|---|
-| plain | 0.0% | 3.4% | 2.7% |
-| cardinal | 0.0% | 1.4% | 6.6% |
-| year | 0.0% | 9.2% | 0.0% |
-| date | 4.5% | 12.0% | 6.5% |
-| currency | 18.0% | 0.0% | 31.2% |
-| percent | 0.0% | 5.4% | 0.0% |
-| time | 0.0% | 4.8% | 15.2% |
-| abbrev | 6.2% | 13.2% | 30.4% |
-| acronym | 0.0% | 13.9% | 16.2% |
-| ordinal | 0.0% | 7.1% | 2.6% |
-| decimal | 0.0% | 5.3% | 11.2% |
-| phone | 6.4% | 6.2% | 29.3% |
-| web | 39.4% | 40.8% | 25.0% |
-| names | 49.4% | 52.9% | 67.2% |
+| Categoria | Alemão | Inglês | Espanhol | Francês | Italiano | Português |
+|---|---|---|---|---|---|---|
+| plain | 9.0% | 0.0% | 3.4% | 27.4% | 8.7% | 2.7% |
+| cardinal | 19.1% | 0.0% | 1.4% | 8.3% | 5.6% | 6.6% |
+| year | 7.0% | 0.0% | 9.2% | 5.3% | 5.9% | 0.0% |
+| date | 1.3% | 4.5% | 12.0% | 0.0% | 17.5% | 6.5% |
+| currency | 0.0% | 18.0% | 0.0% | 7.2% | 10.5% | 31.2% |
+| percent | 7.3% | 0.0% | 5.4% | 15.9% | 11.4% | 0.0% |
+| time | 3.8% | 0.0% | 4.8% | 16.7% | 17.6% | 15.2% |
+| abbrev | 25.0% | 6.2% | 13.2% | 38.9% | 20.8% | 30.4% |
+| acronym | 6.2% | 0.0% | 13.9% | 0.0% | 12.5% | 16.2% |
+| ordinal | 0.0% | 0.0% | 7.1% | 16.7% | 11.7% | 2.6% |
+| decimal | 6.8% | 0.0% | 5.3% | 16.9% | 9.1% | 11.2% |
+| phone | 13.3% | 6.4% | 6.2% | 22.4% | 19.7% | 29.3% |
+| web | 27.6% | 39.4% | 40.8% | 35.1% | 48.1% | 25.0% |
+| names | 60.3% | 49.4% | 52.9% | 40.0% | 65.3% | 67.2% |
 
 ### E10 · Mesmos itens, TTS lendo a forma falada ideal (escrito → falado)
 
 Quanto o erro cai quando o texto já chega verbalizado: o que sobra é limite da voz/ASR.
 
-| Categoria | Inglês (escrito → falado) | Espanhol (escrito → falado) | Português (escrito → falado) |
-|---|---|---|---|
-| plain | 0.0% → 0.0% | 3.4% → 5.2% | 2.7% → 3.6% |
-| cardinal | 0.0% → 0.0% | 1.4% → 0.0% | 6.6% → 5.3% |
-| year | 0.0% → 0.0% | 9.2% → 5.0% | 0.0% → 0.0% |
-| date | 4.5% → 8.7% | 12.0% → 1.0% | 6.5% → 0.0% |
-| currency | 18.0% → 0.0% | 0.0% → 2.8% | 31.2% → 5.4% |
-| percent | 0.0% → 0.0% | 5.4% → 1.1% | 0.0% → 0.0% |
-| time | 0.0% → 0.0% | 4.8% → 4.5% | 15.2% → 14.6% |
-| abbrev | 6.2% → 6.2% | 13.2% → 7.9% | 30.4% → 1.4% |
-| acronym | 0.0% → 0.0% | 13.9% → 20.8% | 16.2% → 27.5% |
-| ordinal | 0.0% → 0.0% | 7.1% → 0.0% | 2.6% → 2.6% |
-| decimal | 0.0% → 0.0% | 5.3% → 5.3% | 11.2% → 11.2% |
-| phone | 6.4% → 15.4% | 6.2% → 7.3% | 29.3% → 25.8% |
-| web | 39.4% → 12.7% | 40.8% → 32.0% | 25.0% → 19.4% |
-| names | 49.4% → 46.2% | 52.9% → 54.4% | 67.2% → 65.6% |
+| Categoria | Alemão (escrito → falado) | Inglês (escrito → falado) | Espanhol (escrito → falado) | Francês (escrito → falado) | Italiano (escrito → falado) | Português (escrito → falado) |
+|---|---|---|---|---|---|---|
+| plain | 9.0% → 11.0% | 0.0% → 0.0% | 3.4% → 5.2% | 27.4% → 26.2% | 8.7% → 5.8% | 2.7% → 3.6% |
+| cardinal | 19.1% → 26.4% | 0.0% → 0.0% | 1.4% → 0.0% | 8.3% → 8.3% | 5.6% → 5.8% | 6.6% → 5.3% |
+| year | 7.0% → 13.8% | 0.0% → 0.0% | 9.2% → 5.0% | 5.3% → 4.2% | 5.9% → 11.8% | 0.0% → 0.0% |
+| date | 1.3% → 5.3% | 4.5% → 8.7% | 12.0% → 1.0% | 0.0% → 2.8% | 17.5% → 6.2% | 6.5% → 0.0% |
+| currency | 0.0% → 0.0% | 18.0% → 0.0% | 0.0% → 2.8% | 7.2% → 4.3% | 10.5% → 4.5% | 31.2% → 5.4% |
+| percent | 7.3% → 8.6% | 0.0% → 0.0% | 5.4% → 1.1% | 15.9% → 16.4% | 11.4% → 8.0% | 0.0% → 0.0% |
+| time | 3.8% → 0.0% | 0.0% → 0.0% | 4.8% → 4.5% | 16.7% → 21.1% | 17.6% → 16.2% | 15.2% → 14.6% |
+| abbrev | 25.0% → 8.0% | 6.2% → 6.2% | 13.2% → 7.9% | 38.9% → 40.4% | 20.8% → 2.8% | 30.4% → 1.4% |
+| acronym | 6.2% → 3.8% | 0.0% → 0.0% | 13.9% → 20.8% | 0.0% → 0.0% | 12.5% → 18.8% | 16.2% → 27.5% |
+| ordinal | 0.0% → 3.1% | 0.0% → 0.0% | 7.1% → 0.0% | 16.7% → 10.0% | 11.7% → 5.0% | 2.6% → 2.6% |
+| decimal | 6.8% → 6.8% | 0.0% → 0.0% | 5.3% → 5.3% | 16.9% → 16.9% | 9.1% → 9.1% | 11.2% → 11.2% |
+| phone | 13.3% → 30.0% | 6.4% → 15.4% | 6.2% → 7.3% | 22.4% → 17.9% | 19.7% → 26.6% | 29.3% → 25.8% |
+| web | 27.6% → 19.3% | 39.4% → 12.7% | 40.8% → 32.0% | 35.1% → 22.8% | 48.1% → 42.9% | 25.0% → 19.4% |
+| names | 60.3% → 61.8% | 49.4% → 46.2% | 52.9% → 54.4% | 40.0% → 45.0% | 65.3% → 61.1% | 67.2% → 65.6% |
 
 ### E6 · Exemplos de falhas (pior voz por item)
 
@@ -229,24 +229,24 @@ Quanto o erro cai quando o texto já chega verbalizado: o que sobra é limite da
 |---|---|---|---|---|---|
 | Português | names | Siobhan conheceu Joaquín em Cracóvia. | Se o banco conheceu o joaquinho em Krakóvia. | Gustavo | 120% |
 | Português | abbrev | A Sra. Costa chegou às 6h. | Aza, conste-se boa cizara. | Gustavo | 100% |
+| Italiano | web | Usa l'hashtag #gratitudine. | Uza la staggia, cancellato, gratitudine. | Francesca | 100% |
+| Italiano | names | Čajkovskij e Dvořák scrissero sinfonie. | Kadkovski ed Borak skrissero simfonie. | Francesca | 100% |
+| Alemão | names | Siobhan hat Joaquín in Krakau kennengelernt. | Zio Pan hat Jo Akvin in Kakau kennengelearnnt. | Anna | 100% |
 | Espanhol | names | Nguyen y Xiaoling volaron a Reikiavik. | En Guyen y Seolín volaron a Rey Chabic. | Elena | 83% |
+| Francês | abbrev | M. Dupont habite av. Foch. | M du pont habitave, foche. | Juliette | 80% |
 | Inglês | names | Siobhan met Joaquín in Kraków. | Shalban met Waqine and Crocco. | Edith | 80% |
+| Italiano | acronym | Lavora all'ONU a Ginevra. | Lavora a Lono a Ginebra. | Giorgio | 75% |
+| Italiano | web | Scrivi a anna@esempio.it. | Scribi Anna Chioccola esempio 1. | Alessandro | 71% |
+| Italiano | names | Nguyen e Xiaoling sono volati a Reykjavík. | Wien Xiao Ling, sono volata a Ricciabic. | Alessandro | 71% |
 | Espanhol | web | Escríbeme a ana@ejemplo.com. | Escribe me a Ana a Roba ejemplo.com. | Pablo | 71% |
 | Inglês | currency | Lunch was £8.50. | Lunch was pounds eight point five zero. | Serena | 71% |
 | Português | web | Acesse www.exemplo.org para detalhes. | Assisse e www.exampleorg para detalhes. | Juliana | 67% |
 | Português | names | Nguyen e Xiaoling voaram para Reykjavík. | Mengieng e Xioling vouaram para Hekshavik. | Juliana | 67% |
 | Português | currency | O almoço custou R$ 8,50. | O almóso costou há de 8,50. | Caio | 67% |
 | Inglês | names | Nguyen and Xiaoling flew to Reykjavík. | Nuyen and Xiao Ling flew to Recuvic. | Iris | 67% |
+| Alemão | names | Nguyen und Xiaoling flogen nach Reykjavík. | En Guyien und Xiaoling floben nach Reichewick. | Lukas | 67% |
+| Francês | web | Envoyez un e-mail à anne@exemple.org. | Envoyez un email à AnaRobasexempleorg. | Nicolas | 62% |
 | Português | names | Tchaikovsky e Dvořák escreveram sinfonias. | Shikovsky e Vorak escreveram synfonias. | Caio | 60% |
-| Inglês | names | Tchaikovsky and Dvořák wrote symphonies. | Chakovsky and Vorik wrote synphones. | Serena | 60% |
-| Espanhol | names | Siobhan conoció a Joaquín en Cracovia. | Sioban conoció a Joaquina en Krakóvia. | Mateo | 50% |
-| Espanhol | abbrev | Trae bolígrafos, papel, etc. | Traybolígrafos, papel, etc. | Pablo | 50% |
-| Inglês | web | Visit www.example.org for details. | Visit link for details. | Vincent | 50% |
-| Inglês | web | Email me at ana@example.com. | Email me at email address. | Vincent | 50% |
-| Português | phone | Me ligue no 3456-0142. | Milig no 3.456 menos 1.42. | Larissa | 40% |
-| Espanhol | names | Chaikovski y Dvořák escribieron sinfonías. | Traykovsky y Deborak escribieron sinfonías. | Sofia | 40% |
-| Espanhol | acronym | El FMI publicó su informe. | ELFMI publicó su informe. | Sofia | 40% |
-| Português | phone | O CEP é 20271-110. | O SAP é 20.271 menos 20.10. | Gustavo | 38% |
 
 ### E11 · `eco lint`: reescrita automática avaliada contra o gabarito
 
@@ -254,27 +254,30 @@ O linter escolhe a reescrita só com o próprio critério (ida e volta); a colun
 
 | Idioma | Itens | WER original | WER com lint | Melhor possível | Reescritos | Melhoraram | Pioraram |
 |---|---|---|---|---|---|---|---|
+| Alemão | 42 | 12.3% | 11.7% | 11.7% | 1 | 1 | 0 |
 | Inglês | 42 | 8.5% | 6.5% | 6.5% | 3 | 3 | 0 |
 | Espanhol | 42 | 11.7% | 11.1% | 11.1% | 3 | 3 | 0 |
-| Português | 42 | 16.7% | 14.8% | 14.8% | 5 | 5 | 0 |
-| Total | 126 | 12.3% | 10.8% | 10.8% | 11 | 11 | 0 |
+| Francês | 42 | 17.6% | 17.2% | 17.2% | 3 | 3 | 0 |
+| Italiano | 42 | 20.2% | 19.3% | 19.1% | 3 | 3 | 0 |
+| Português | 42 | 16.7% | 14.9% | 14.9% | 4 | 4 | 0 |
+| Total | 252 | 14.5% | 13.4% | 13.4% | 17 | 17 | 0 |
 
 | Categoria | WER original | WER com lint |
 |---|---|---|
-| currency | 16.3% | 1.9% |
-| web | 31.8% | 29.0% |
-| acronym | 10.2% | 8.9% |
-| year | 2.3% | 1.1% |
-| percent | 1.4% | 0.5% |
-| phone | 12.1% | 11.3% |
-| plain | 2.1% | 2.1% |
-| cardinal | 1.6% | 1.6% |
-| date | 7.1% | 7.1% |
-| time | 5.9% | 5.9% |
-| abbrev | 17.3% | 17.3% |
-| ordinal | 2.9% | 2.9% |
-| decimal | 4.8% | 4.8% |
-| names | 56.7% | 56.7% |
+| currency | 11.5% | 2.7% |
+| year | 4.3% | 2.2% |
+| percent | 6.1% | 4.7% |
+| web | 35.7% | 34.3% |
+| phone | 14.3% | 13.8% |
+| acronym | 8.3% | 7.9% |
+| abbrev | 22.9% | 22.7% |
+| decimal | 7.9% | 7.6% |
+| plain | 8.4% | 8.4% |
+| cardinal | 5.5% | 5.5% |
+| date | 6.0% | 6.0% |
+| time | 9.2% | 9.2% |
+| ordinal | 7.5% | 7.5% |
+| names | 55.6% | 55.6% |
 
 ### E7 · Contexto do ASR com os nomes próprios da frase
 

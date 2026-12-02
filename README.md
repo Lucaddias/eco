@@ -27,7 +27,7 @@ Eco liga dois modelos minúsculos da [Stellon Labs / KittenML](https://stellonla
   - Resultados: gráficos dos experimentos;
   - Sobre: como funciona e o que fica no seu computador.
 - **CLI** `eco` (ou `python -m eco`): `eco echo "texto" --lang pt --all-voices`, `eco lint`, `eco hear`, `eco serve`.
-- **`eco lint`** (CLI e botão "Sugerir reescrita" no Estúdio): acha palavras que o TTS embaralha e testa reescritas (moeda, números, símbolos, siglas), ficando com a que volta melhor. Exemplo: "O ingresso custa R$ 25." (19% WER) → "O ingresso custa vinte e cinco reais." (0%). Avaliado contra o gabarito (E11): melhora 11 de 126 frases difíceis, não piora nenhuma e empata com o melhor possível (WER 12,3% → 10,8%).
+- **`eco lint`** (CLI e botão "Sugerir reescrita" no Estúdio): acha palavras que o TTS embaralha e testa reescritas (moeda, números, símbolos, siglas), ficando com a que volta melhor. Exemplo: "O ingresso custa R$ 25." (19% WER) → "O ingresso custa vinte e cinco reais." (0%). Avaliado contra o gabarito (E11) em seis idiomas: melhora 17 de 252 frases difíceis, não piora nenhuma e empata com o melhor possível (WER 14,5% → 13,4%).
 - **Nomes para o ASR** (Estúdio): um campo opcional que passa os nomes da frase ao reconhecedor como contexto. Exemplo: "Wojciech moved from Gdańsk to Worcester." volta com WER 50% sem os nomes e 17% com eles. Na CLI: `python -m eco echo "…" --names "Wojciech, Gdańsk"` ou `--auto-names` (pega as palavras com maiúscula; a primeira da frase conta se nunca aparece em minúscula no FLORES daquele idioma; no máximo 5 nomes, porque com listas longas o ASR às vezes copia o contexto como transcrição).
 
 ## Achados principais
@@ -49,7 +49,7 @@ Ida e volta TTS Nano → ASR Tiny, as mesmas 30 frases do FLORES‑101 em cada i
 - **Ruído**: ruído branco a 10 dB custa só +5 pontos de WER e o canal telefônico de 8 kHz não custa nada. Já três vozes concorrentes a 5 dB fazem o ASR transcrever quem não devia e, às vezes, **entrar em loop** ("uma cidade que não tem uma cidade que não tem...").
 - **Velocidade**: até 1,25× o WER não muda; a 1,5× ele dobra ou triplica.
 - **Tamanho**: o Mini (82M) não é mais inteligível que o Nano (17M), e o Pico (7M) fica a 1 ponto. Pesos int4 (metade do tamanho) também não custam nada.
-- **Front‑end de texto**: dar ao TTS o texto já verbalizado derruba o erro em moeda (português 31% → 5%) e em abreviações (30% → 1%). Nomes estrangeiros não melhoram (46–67%), e soletrar siglas piora.
+- **Front‑end de texto**: dar ao TTS o texto já verbalizado derruba o erro em moeda (português 31% → 5%) e em abreviações (português 30% → 1%, italiano 21% → 3%). Nomes estrangeiros não melhoram (40–67%), e soletrar siglas que se falam como palavra piora. O alemão é o contrário: números por extenso viram compostos longos que o TTS embaralha, e com dígitos ele erra menos.
 - **O ASR escreve Hindi, japonês e coreano em alfabeto latino**, mesmo com o idioma informado. Comparando por uma romanização própria, o CER fica em 23% (Hindi) e 37–40% (coreano, japonês); holandês 20% de WER, nórdicos 38–54%.
 - **Contexto**: passar ao ASR os nomes da frase reduz o erro nos nomes (português 42% → 25%) sem piorar o resto. Com nomes estrangeiros difíceis, os acertos sobem de 10–16% para 32–40%. Já escrever o nome "como se fala" para o TTS ("Shivawn"), sozinho, piora: o ASR escreve o que ouve (E12).
 - O TTS Nano gera fala **~13–15× mais rápido que tempo real** na CPU.
@@ -75,7 +75,7 @@ Para japonês no Kitten‑TTS 2 Mini, instale também o extra `ja`: `uv pip inst
 - **O juiz também erra.** Parte do erro medido é do ASR, não do TTS: nomes estrangeiros, sotaque de idiomas pouco treinados e, sob vozes concorrentes, loops do decodificador.
 - **Amostras pequenas fora do E1.** E2 a E9 usam 20 frases por idioma. Diferenças de 1–2 pontos ficam dentro do ruído (veja os intervalos de 95% em RESULTADOS).
 - **Hindi, japonês e coreano são aproximados.** O ASR responde em alfabeto latino, e a comparação usa uma romanização própria (D9, D18).
-- **Heurísticas declaradas.** "Nome próprio" é "palavra com maiúscula fora do início da frase" (inválida em alemão, que fica de fora), e o `eco lint` cobre só moeda, números, símbolos e siglas em en/pt/es.
+- **Heurísticas declaradas.** "Nome próprio" é "palavra com maiúscula fora do início da frase" (inválida em alemão, que fica de fora), e o `eco lint` cobre só moeda, números, símbolos e siglas, com moeda em en/pt/es/fr/de/it.
 - **Uma máquina.** As velocidades são de um Mac com Apple Silicon (TTS na CPU, ASR no MPS), dividido com outros processos durante parte dos testes.
 
 ## Ouça

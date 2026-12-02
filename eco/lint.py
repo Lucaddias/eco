@@ -203,11 +203,21 @@ def rewrite_symbols(text: str, lang: str) -> str:
     return re.sub(r"\s+", " ", text).strip()
 
 
+def _says_as_word(w: str) -> bool:
+    """Consonants and vowels alternate (NASA, ONU, ADAC): people say it as a word.
+    A consonant cluster or no vowel at all (FBI, SNCF, IBGE, TV) is spelled out. Found by E11
+    in Italian: "O. N. U." round-tripped well against itself but worse against the gold."""
+    shape = "".join("v" if c in "AEIOU" else "c" for c in w)
+    return "v" in shape and "cc" not in shape
+
+
 def rewrite_acronyms(text: str, lang: str) -> str:
     """Spell short all-caps tokens letter by letter: "FBI" -> "F. B. I."."""
     def spell(m: re.Match) -> str:
         w = m.group(1)
         if re.fullmatch(r"[IVXLCDM]+", w):  # roman numeral (século XXI), not an acronym
+            return w
+        if _says_as_word(w):  # NASA, ONU, UNO, CAP are read as words; spelling them changes them
             return w
         return " ".join(c + "." for c in w)
 

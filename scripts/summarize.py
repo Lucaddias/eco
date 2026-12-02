@@ -344,6 +344,15 @@ def main(write_docs: bool):
     # ------------------------------------------------------------ E11 lint
     e11 = _load(RES / "e11_lint.jsonl")
     if e11:
+        # rescore from the stored transcripts, so changes to `gold_match` (e.g. German
+        # number compounds, D20) apply without rerunning the models
+        from eco.stress import gold_match, load_stress
+        _items = {l: load_stress(l) for l in {x["lang"] for x in e11}}
+        for x in e11:
+            if x.get("hyps"):
+                it = _items[x["lang"]][x["idx"]]
+                x["gold_wer"] = {k: sum(gold_match(it, h, x["lang"])["wer"] for h in hs) / len(hs)
+                                 for k, hs in x["hyps"].items()}
         rows = []
         for l in sorted({x["lang"] for x in e11}) + ["total"]:
             xs = e11 if l == "total" else [x for x in e11 if x["lang"] == l]

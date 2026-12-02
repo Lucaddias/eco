@@ -13,6 +13,7 @@ alternative, so the ASR is not penalized for writing "1998" instead of
 from __future__ import annotations
 
 import csv
+import re
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -55,6 +56,41 @@ def best_match(item: Item, hyp: str, lang: str) -> dict:
     return best
 
 
+_DE_NUM = re.compile(
+    r"(?:ein|eins|zwei|drei|vier|fünf|sechs|sech|sieben|sieb|acht|neun|zehn|elf|zwölf|zwanzig|"
+    r"dreissig|zig|hundert|tausend|und|ten|sten|ter)+")
+
+
+def _join_numbers(words: list[str], lang: str) -> list[str]:
+    """German writes numbers as one word; the ASR often splits them ("sieben und vierzig").
+    Join runs of number pieces so "siebenundvierzig" is one word on both sides."""
+    if lang != "de":
+        return words
+    out: list[str] = []
+    run: list[str] = []
+
+    def flush() -> None:
+        tail = 0
+        while tail < len(run) and run[len(run) - 1 - tail] == "und":
+            tail += 1  # "drei und Katze": a trailing "und" belongs to the sentence
+        core = run[:len(run) - tail]
+        if core and core != ["und"] * len(core):
+            out.append("".join(core))
+        else:
+            tail = len(run)
+        out.extend(["und"] * tail)
+        run.clear()
+
+    for w in words:
+        if _DE_NUM.fullmatch(w) and (w != "und" or run):
+            run.append(w)
+        else:
+            flush()
+            out.append(w)
+    flush()
+    return out
+
+
 def gold_match(item: Item, hyp: str, lang: str) -> dict:
     """Like `best_match`, but a hypothesis also counts as correct if it matches an
     acceptable reading once numbers and money are written the same way on both sides.
@@ -67,9 +103,9 @@ def gold_match(item: Item, hyp: str, lang: str) -> dict:
     from .lint import canonical_money  # local import: lint depends on metrics only
 
     best = best_match(item, hyp, lang)
-    h = normalize(canonical_money(hyp, lang), lang).split()
+    h = _join_numbers(normalize(canonical_money(hyp, lang), lang).split(), lang)
     for ref in [item.written, *item.spoken]:
-        r = normalize(canonical_money(ref, lang), lang).split()
+        r = _join_numbers(normalize(canonical_money(ref, lang), lang).split(), lang)
         e = align(r, h).errors
         if e / max(len(r), 1) < best["wer"]:
             best = {"errors": e, "ref_words": len(r), "matched": ref, "wer": e / max(len(r), 1)}

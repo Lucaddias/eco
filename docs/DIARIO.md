@@ -204,4 +204,13 @@ Uma revisão linha a linha achou 7 problemas, todos corrigidos e cobertos por te
 - Todo texto do usuário e do ASR já passava por `esc()`; faltavam o idioma do histórico (vem do localStorage) e as opções dos seletores. Testado com um histórico adulterado: aparece como texto.
 - Abas com `tabpanel`, setas/Home/End e só a aba ativa no Tab; palavras da frase como botões (Enter e Espaço); status e resultado com `aria-live`; cada gráfico com um resumo em texto (`aria-label`); o diff ganhou texto oculto ("ouvido como", "faltou:", "sobrou:"), porque antes a diferença era só cor e risco.
 
+### 13:40 · `eco lint` e estresse em francês, alemão e italiano
+
+- Escrevi 42 frases de estresse para cada idioma (CC0) e as tabelas de moeda (fr/de/it), com anos alemães como ano ("neunzehnhundert…"), "ein Euro"/"un euro" e "d'euros".
+- ✗ Os guarda‑corpos estavam na ordem errada: "9h30" virava "9h trinta" (também em português, desde sempre; o E11 tinha escolhido o original, então o número não muda) e "Chiamami al 347 123 4567" tinha os dois últimos grupos por extenso. Os padrões mais específicos agora vêm primeiro.
+- Novos guarda‑corpos: datas com ponto (12.05.2001), dígitos em grupos separados por espaço, número com zero à esquerda, ordinal alemão ("am 3. März") e verbos de discar em fr/de/it.
+- ✗ Primeira rodada em seis idiomas: 19 melhoram e 1 piora ("all'ONU" → "all'O. N. U."). Nas 18 siglas, soletrar as pronunciáveis piorou 9 e melhorou 2. Regra nova (D20); refiz só os itens de sigla.
+- ✗ Alemão "sieben und vierzig" contava 3 erros: as partes de número agora são juntadas no gabarito (D20).
+- Resultado: 17 de 252 melhoram, nenhum piora, empata com o oráculo (14,5% → 13,4%).
+
 <!-- continua -->

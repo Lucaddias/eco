@@ -205,3 +205,23 @@ Ordem aproximadamente cronológica. A linha do tempo completa está em [DIARIO.m
 **Custo conhecido.** Em 200 frases do FLORES, cerca de um terço das palavras iniciais marcadas são palavras comuns que só aparecem no começo de frase ("Historians", "Asimismo", "Concordamos"). Para o contexto do ASR, o custo provável é pequeno, mas o efeito de nomes falsos no contexto não foi medido. As análises do E1 e do E7 continuam com a heurística antiga, para não mudar números já publicados.
 
 **Medido depois (E7, condição `names_auto`).** Os nomes falsos não pioraram nada visível, mas listas longas sim: com 6 ou mais nomes, o ASR às vezes copia o contexto como transcrição (alemão, 3 de 20 frases, WER 13% → 36%). Por isso o contexto automático tem no máximo 5 nomes e, no alemão, não usa a regra da palavra inicial (`eco.names.context_names`).
+
+## D20 · Siglas que se falam como palavra não são soletradas; números alemães juntados no gabarito
+**Contexto.** Ao estender o `eco lint` e o teste de estresse para francês, alemão e italiano, apareceram dois problemas:
+- o linter trocou "all'ONU" por "all'O. N. U." em italiano, e piorou contra o gabarito;
+- em alemão, "sieben und vierzig" contava 3 erros contra "siebenundvierzig".
+
+**Decisão.**
+1. `rewrite_acronyms` só soletra siglas sem vogal ou com duas consoantes seguidas (FBI, SNCF, IBGE, TV). As que alternam consoante e vogal (NASA, ONU, UNO, ADAC, CAP) são ditas como palavra e ficam como estão.
+2. `gold_match` junta, em alemão, as partes de número consecutivas ("sieben und vierzig" → "siebenundvierzig") dos dois lados. Um "und" no fim da sequência volta a ser palavra da frase.
+3. O resumo recalcula o gabarito do E11 a partir das transcrições guardadas, para mudanças de pontuação valerem sem rodar os modelos de novo.
+
+**Por quê.** Nas 18 siglas dos 6 idiomas, soletrar uma sigla pronunciável piorou em 9 e melhorou em 2. A ida e volta não serve de juiz aqui, porque mede fidelidade à reescrita (D16). A regra pela forma da sigla é simples e explica a maioria dos casos.
+
+**Alternativas descartadas.**
+- Lista de siglas por idioma: não generaliza.
+- Continuar testando cada caso pela ida e volta: é justamente o juiz que errou.
+- Juntar números no `normalize` global: mudaria o WER do E1 em alemão sem necessidade; o FLORES quase não tem números por extenso.
+
+**Custo.** O português perde a pequena melhora em "ONU" (E11 14,8% → 14,9%).
+
