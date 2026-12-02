@@ -183,4 +183,6 @@ Conferi o caminho inverso: os `pkill` que eu rodei usavam `scripts/run_all.sh` e
 - ✓ O vocabulário do FLORES acha os nomes que abrem a frase: recall de 18/28 para 28/28 no conjunto do E12.
 - ✗ No E7, o alemão foi de 13% para 36% de WER: com listas de 6 ou mais "nomes", o ASR copiava o contexto como transcrição ("Lary, Nassar, Veränderungen, Lary, Nassar..."). Limite de 5 nomes e alemão fora da regra nova: 13,4%, e os outros idiomas melhoram um pouco (8,69% → 8,50%).
 
+- O mesmo limite de 5 nomes vale agora para o campo do Estúdio (com aviso dos nomes ignorados) e para `--names` na CLI.
+
 <!-- continua -->

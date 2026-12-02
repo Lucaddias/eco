@@ -25,3 +25,8 @@ def test_asr_context():
     assert asr_context(t, None, True) == "Wojciech, Gdańsk, Worcester"
     assert asr_context(t, " Ana , ,Bia", True) == "Ana, Bia"  # explicit names win
     assert asr_context("Wojciech moved to Gdańsk.", None, True, "en") == "Wojciech, Gdańsk"
+
+
+def test_asr_context_caps_explicit_names(capsys):
+    assert asr_context("x", "a, b, c, d, e, f", False) == "a, b, c, d, e"
+    assert "5 primeiros" in capsys.readouterr().err

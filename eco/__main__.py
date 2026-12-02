@@ -21,7 +21,11 @@ def asr_context(text: str, names: str | None, auto: bool, lang: str | None = Non
     """Names the ASR should expect: given explicitly, or the capitalized non-initial
     words of the text (the E7 heuristic). In E12 this tripled correctly written names."""
     if names:
-        return ", ".join(n.strip() for n in names.split(",") if n.strip())
+        from .names import CONTEXT_LIMIT
+        given = [n.strip() for n in names.split(",") if n.strip()]
+        if len(given) > CONTEXT_LIMIT:  # long lists get copied as the transcript (D19)
+            print(f"aviso: usando só os {CONTEXT_LIMIT} primeiros nomes", file=sys.stderr)
+        return ", ".join(given[:CONTEXT_LIMIT])
     if auto:
         from .names import context_names
         return ", ".join(context_names(text, lang))

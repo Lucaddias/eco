@@ -238,6 +238,7 @@ $("#s-go").addEventListener("click", async (e) => {
       `WER ${(r.wer * 100).toFixed(1)}%`, `CER ${(r.cer * 100).toFixed(1)}%`,
       `áudio ${r.audio_sec.toFixed(1)} s`, `TTS ${(r.tts_sec * 1000).toFixed(0)} ms`, `ASR ${(r.asr_sec * 1000).toFixed(0)} ms`,
       `TTS ${(r.audio_sec / r.tts_sec).toFixed(0)}× tempo real`, r.romanized ? "Hindi: romanização aproximada" : "", r.runaway ? "⚠ ASR em loop" : "",
+      r.context_dropped && r.context_dropped.length ? `contexto: só os 5 primeiros nomes (ignorados: ${esc(r.context_dropped.join(", "))})` : "",
     ].filter(Boolean).map((m) => `<span>${m}</span>`).join("");
     $("#s-result").classList.remove("hidden");
     S.status.textContent = "";

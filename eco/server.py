@@ -31,6 +31,7 @@ import soundfile as sf
 from .bench import ROOT, load_flores
 from .engine import ALL_LANGS, ASR_LANG_NAME, SAMPLE_RATE, Eco
 from .metrics import cer, is_runaway, normalize, wer, word_diff
+from .names import CONTEXT_LIMIT
 
 WEB = ROOT / "web"
 MAX_TEXT = 600          # characters per synthesis request
@@ -125,7 +126,11 @@ class Handler(BaseHTTPRequestHandler):
         context = str(data.get("context", "")).strip()
         if len(context) > MAX_CONTEXT:
             raise ValueError(f"context must have at most {MAX_CONTEXT} characters")
-        return {"text": text, "lang": lang, "voice": voice, "speed": speed, "context": context}
+        names = [n.strip() for n in context.split(",") if n.strip()]
+        # with 6+ names the ASR sometimes copies the list as its transcript (D19)
+        context = ", ".join(names[:CONTEXT_LIMIT])
+        return {"text": text, "lang": lang, "voice": voice, "speed": speed, "context": context,
+                "context_dropped": names[CONTEXT_LIMIT:]}
 
     # ------------------------------------------------------------ routes
     def do_GET(self):
@@ -201,6 +206,7 @@ class Handler(BaseHTTPRequestHandler):
                     hyp = _eco.hear(audio, lang=p["lang"], context=p["context"])
                     asr = time.perf_counter() - t - tts
                 res = compare(p["text"], hyp, p["lang"])
+                res.update(context=p["context"], context_dropped=p["context_dropped"])
                 res.update(tts_sec=tts, asr_sec=asr, audio_sec=len(audio) / SAMPLE_RATE, voice=p["voice"],
                            audio_b64=base64.b64encode(wav_bytes(audio)).decode())
                 return self._json(res)

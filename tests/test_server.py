@@ -165,3 +165,11 @@ def test_roundtrip_passes_names_to_asr(base):
     assert code == 200 and server._eco.context == "Siobhan, Joaquín"
     code, _, body = req(base, "/api/roundtrip", {"text": "the cat sat", "lang": "en", "context": "x" * 201})
     assert code == 400 and b"context" in body
+
+
+def test_roundtrip_caps_names_at_five(base):
+    names = "A1, B2, C3, D4, E5, F6, G7"
+    code, _, body = req(base, "/api/roundtrip", {"text": "the cat sat", "lang": "en", "context": names})
+    r = json.loads(body)
+    assert code == 200 and server._eco.context == "A1, B2, C3, D4, E5"
+    assert r["context_dropped"] == ["F6", "G7"]
