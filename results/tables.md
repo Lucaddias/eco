@@ -1,4 +1,4 @@
-Gerado em 2026-12-01 por `scripts/summarize.py`. 3.378 idas e voltas. 11.2 h de fala sintetizada. WER médio em 7 idiomas (áudio limpo): 10.7%. TTS 15× mais rápido que tempo real.
+Gerado em 2026-12-02 por `scripts/summarize.py`. 6.542 idas e voltas. 19.1 h de fala sintetizada. WER médio em 7 idiomas (áudio limpo): 10.7%. TTS 15× mais rápido que tempo real.
 
 ### E1 · Inteligibilidade de ida e volta por idioma (todas as vozes)
 
@@ -160,3 +160,154 @@ Alemão fica de fora: todo substantivo alemão é maiúsculo, e a heurística co
 
 | Idioma | Forçado | Automático |
 |---|---|---|
+| Inglês | 3.8% | 3.8% |
+| Alemão | 14.1% | 14.1% |
+| Espanhol | 7.3% | 7.3% |
+| Italiano | 10.5% | 11.7% |
+| Português | 8.1% | 8.1% |
+| Russo | 19.8% | 19.6% |
+| Francês | 8.2% | 8.4% |
+| Hindi | 101.7% | 145.8% |
+
+### E5 · Pesos do TTS int8 (17,4 MB) vs. int4 (8,8 MB)
+
+| Idioma | WER int8 | WER int4 | RTF int8 | RTF int4 |
+|---|---|---|---|---|
+| Inglês | 3.8% | 4.0% | 0.040 | 0.035 |
+| Alemão | 13.9% | 16.2% | 0.031 | 0.031 |
+| Espanhol | 7.3% | 6.5% | 0.031 | 0.031 |
+| Italiano | 10.5% | 10.4% | 0.030 | 0.031 |
+| Português | 8.3% | 7.5% | 0.030 | 0.030 |
+| Russo | 19.5% | 19.6% | 0.030 | 0.031 |
+| Francês | 8.1% | 8.1% | 0.031 | 0.030 |
+
+Total: int4 WER 24.4%, int8 WER 21.8%
+
+### E6 · Estresse de normalização de texto: WER por categoria (todas as vozes)
+
+| Categoria | Inglês | Espanhol | Português |
+|---|---|---|---|
+| plain | 0.0% | 3.4% | 2.7% |
+| cardinal | 0.0% | 1.4% | 7.4% |
+| year | 0.0% | 10.9% | 0.0% |
+| date | 10.5% | 14.3% | 6.5% |
+| currency | 17.6% | 12.5% | 31.2% |
+| percent | 0.0% | 5.4% | 0.0% |
+| time | 0.0% | 14.3% | 15.6% |
+| abbrev | 6.2% | 18.4% | 30.9% |
+| acronym | 0.0% | 13.9% | 16.2% |
+| ordinal | 0.0% | 15.5% | 8.8% |
+| decimal | 0.0% | 5.9% | 13.2% |
+| phone | 24.3% | 21.9% | 68.5% |
+| web | 39.4% | 40.8% | 25.0% |
+| names | 49.4% | 52.9% | 67.2% |
+
+### E10 · Mesmos itens, TTS lendo a forma falada ideal (escrito → falado)
+
+Quanto o erro cai quando o texto já chega verbalizado: o que sobra é limite da voz/ASR.
+
+| Categoria | Inglês (escrito → falado) | Espanhol (escrito → falado) | Português (escrito → falado) |
+|---|---|---|---|
+| plain | 0.0% → 0.0% | 3.4% → 5.2% | 2.7% → 3.6% |
+| cardinal | 0.0% → 0.0% | 1.4% → 0.0% | 7.4% → 5.9% |
+| year | 0.0% → 0.0% | 10.9% → 6.2% | 0.0% → 0.0% |
+| date | 10.5% → 15.8% | 14.3% → 17.0% | 6.5% → 13.0% |
+| currency | 17.6% → 7.1% | 12.5% → 19.4% | 31.2% → 43.4% |
+| percent | 0.0% → 0.0% | 5.4% → 1.1% | 0.0% → 0.0% |
+| time | 0.0% → 0.0% | 14.3% → 13.6% | 15.6% → 28.6% |
+| abbrev | 6.2% → 6.2% | 18.4% → 13.2% | 30.9% → 6.9% |
+| acronym | 0.0% → 0.0% | 13.9% → 20.8% | 16.2% → 27.5% |
+| ordinal | 0.0% → 0.0% | 15.5% → 2.6% | 8.8% → 8.8% |
+| decimal | 0.0% → 0.0% | 5.9% → 5.9% | 13.2% → 13.2% |
+| phone | 24.3% → 19.3% | 21.9% → 17.1% | 68.5% → 54.5% |
+| web | 39.4% → 12.7% | 40.8% → 32.0% | 25.0% → 19.4% |
+| names | 49.4% → 46.2% | 52.9% → 54.4% | 67.2% → 65.6% |
+
+### E6 · Exemplos de falhas (pior voz por item)
+
+| Idioma | Categoria | Escrito | Ouvido | Voz | WER |
+|---|---|---|---|---|---|
+| Português | names | Siobhan conheceu Joaquín em Cracóvia. | Se o banco conheceu o joaquinho em Krakóvia. | Gustavo | 120% |
+| Português | abbrev | A Sra. Costa chegou às 6h. | Aza, conste-se boa cizara. | Gustavo | 100% |
+| Português | phone | Me ligue no 3456-0142. | Milig no 3.456 menos 1.42. | Larissa | 91% |
+| Espanhol | names | Nguyen y Xiaoling volaron a Reikiavik. | En Guyen y Seolín volaron a Rey Chabic. | Elena | 83% |
+| Português | phone | O CEP é 20271-110. | O SEP é 20,271 menos 10. | Caio | 82% |
+| Inglês | names | Siobhan met Joaquín in Kraków. | Shalban met Waqine and Crocco. | Edith | 80% |
+| Inglês | currency | Lunch was £8.50. | Lunch was pounds eight point five zero. | Serena | 80% |
+| Espanhol | web | Escríbeme a ana@ejemplo.com. | Escribe me a Ana a Roba ejemplo.com. | Pablo | 71% |
+| Português | web | Acesse www.exemplo.org para detalhes. | Assisse e www.exampleorg para detalhes. | Juliana | 67% |
+| Português | names | Nguyen e Xiaoling voaram para Reykjavík. | Mengieng e Xioling vouaram para Hekshavik. | Juliana | 67% |
+| Português | currency | O almoço custou R$ 8,50. | O almóso costou há de 8,50. | Caio | 67% |
+| Inglês | names | Nguyen and Xiaoling flew to Reykjavík. | Nuyen and Xiao Ling flew to Recuvic. | Iris | 67% |
+| Português | names | Tchaikovsky e Dvořák escreveram sinfonias. | Shikovsky e Vorak escreveram synfonias. | Caio | 60% |
+| Inglês | names | Tchaikovsky and Dvořák wrote symphonies. | Chakovsky and Vorik wrote synphones. | Serena | 60% |
+| Espanhol | phone | Llámame al 555-0142. | Lámame al 555-1142. | Elena | 50% |
+| Espanhol | names | Siobhan conoció a Joaquín en Cracovia. | Sioban conoció a Joaquina en Krakóvia. | Mateo | 50% |
+| Espanhol | abbrev | Trae bolígrafos, papel, etc. | Traybolígrafos, papel, etc. | Pablo | 50% |
+| Inglês | web | Visit www.example.org for details. | Visit link for details. | Vincent | 50% |
+| Inglês | web | Email me at ana@example.com. | Email me at email address. | Vincent | 50% |
+| Inglês | phone | The code is 90210. | The code is 90,210. | Vincent | 50% |
+
+### E11 · `eco lint`: reescrita automática avaliada contra o gabarito
+
+O linter escolhe a reescrita só com o próprio critério (ida e volta); a coluna "melhor possível" é o oráculo que conhece o gabarito.
+
+| Idioma | Itens | WER original | WER com lint | Melhor possível | Reescritos | Melhoraram | Pioraram |
+|---|---|---|---|---|---|---|---|
+| Inglês | 42 | 10.5% | 10.3% | 9.0% | 7 | 4 | 2 |
+| Espanhol | 42 | 16.5% | 17.0% | 15.4% | 7 | 5 | 2 |
+| Português | 42 | 20.3% | 22.0% | 20.1% | 8 | 2 | 5 |
+| Total | 126 | 15.7% | 16.4% | 14.8% | 22 | 11 | 9 |
+
+| Categoria | WER original | WER com lint |
+|---|---|---|
+| web | 31.8% | 29.0% |
+| date | 10.7% | 8.1% |
+| acronym | 10.2% | 8.1% |
+| phone | 37.0% | 35.5% |
+| year | 3.1% | 1.9% |
+| percent | 1.4% | 0.5% |
+| plain | 1.6% | 1.6% |
+| cardinal | 2.2% | 2.2% |
+| abbrev | 19.1% | 19.1% |
+| decimal | 6.3% | 6.3% |
+| names | 57.3% | 57.3% |
+| time | 9.2% | 11.4% |
+| currency | 21.5% | 25.9% |
+| ordinal | 9.0% | 23.0% |
+
+### E7 · Contexto do ASR com os nomes próprios da frase
+
+| Idioma | WER sem contexto | WER com nomes | Erro em nomes (sem) | Erro em nomes (com) | Erro no resto (sem) | Erro no resto (com) |
+|---|---|---|---|---|---|---|
+| Inglês | 3.8% | 2.9% | 15.8% | 10.5% | 1.6% | 1.4% |
+| Alemão | 14.1% | 13.2% | 28.7% | 24.6% | 6.5% | 7.2% |
+| Espanhol | 7.2% | 6.6% | 37.1% | 30.6% | 3.8% | 3.8% |
+| Italiano | 10.5% | 9.9% | 24.2% | 22.6% | 7.6% | 7.3% |
+| Português | 8.1% | 6.9% | 41.8% | 25.4% | 3.5% | 3.7% |
+| Russo | 19.6% | 18.9% | 58.2% | 50.9% | 13.7% | 13.5% |
+| Francês | 8.2% | 7.8% | 37.1% | 30.6% | 4.7% | 4.4% |
+
+### E8 · Tamanho do TTS × inteligibilidade (mesmas frases, 2 vozes por idioma)
+
+| Idioma | Pico (7M) | Nano (17M) | Mini (82M) |
+|---|---|---|---|
+| Inglês | 3.7% | 3.9% | 5.4% |
+| Alemão | 18.0% | 14.1% | 14.8% |
+| Espanhol | 8.3% | 7.1% | 8.7% |
+| Italiano | 14.0% | 10.6% | 12.1% |
+| Português | 8.0% | 8.0% | 9.8% |
+| Russo | 17.7% | 20.0% | 19.4% |
+| Francês | 9.7% | 8.6% | 9.1% |
+| Hindi (CER rom.) | 27.1% | 21.3% | 20.6% |
+| **Média (7)** | **11.4%** | **10.3%** | **11.3%** |
+| TTS RTF (menor = mais rápido) | 0.017 | 0.029 | 0.173 |
+
+### E9 · Os 7 idiomas extras do Kitten‑TTS 2 Mini
+
+| Idioma | Frases | WER | CER | Frases perfeitas |
+|---|---|---|---|---|
+| Finlandês | 40 | 53.5% | 15.5% | 0% |
+| Dinamarquês | 40 | 47.7% | 19.9% | 0% |
+
+Japonês e coreano: só CER (ver D12).
