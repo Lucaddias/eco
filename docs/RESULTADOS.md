@@ -73,7 +73,55 @@ Entre 0,7× e 1,25× o WER fica praticamente parado em todos os idiomas (inglês
 A duração também não escala linearmente: de 1,25× para 1,5× o áudio encurta 26% (10,6 s → 7,8 s), mais do que a razão nominal de 17%. Hipótese: acima de 1,25× o TTS comprime pausas e vogais de forma desproporcional.
 Desacelerar (0,7×) não ajuda o ASR, só alonga o áudio em 45%. Uso prático: para economizar tempo de escuta, 1,25× é o limite seguro.
 
-<!-- Seções dos experimentos E4–E11 são acrescentadas conforme terminam. -->
+## E4 · Idioma forçado vs. detecção automática (20 frases × 8 idiomas)
+
+### 11. Nos 7 idiomas latinos e cirílico, tanto faz
+O WER é idêntico em inglês, alemão, espanhol e português, com diferenças de 0,2 ponto em russo e francês. A exceção é o italiano (10,5% → 11,7%), onde uma frase curta foi detectada como espanhol: "Adetto di aver costruito un campanello Wi‑Fi" virou "Adentro de haber construido un campanelo WiFi".
+### 12. Em Hindi, a detecção automática se perde
+O WER romanizado dobra (63% → 117%). Sem o idioma, o ASR mistura inglês no meio da frase ("Swedish Academy made a Nobel Summit..."). Em idiomas com pouco treino, vale sempre forçar o idioma.
+
+## E5 · Pesos int4 vs. int8 do TTS (20 frases × 7 idiomas)
+
+### 13. Metade do tamanho, mesma inteligibilidade
+O total dos 7 idiomas fica em 10,0% (int8) contra 10,1% (int4), com 8,8 MB em vez de 17,4 MB. O único idioma com diferença visível é o alemão (13,9% → 16,2%), mas os intervalos de 95% se sobrepõem (10,9–17,3% contra 13,3–19,3%). A velocidade não muda (RTF ~0,03 nos dois): na CPU, o int4 economiza disco e memória, não tempo.
+
+## E6 e E10 · Frases difíceis: números, siglas, nomes (42 itens × 3 idiomas, todas as vozes)
+
+Cada item tem a forma escrita ("R$ 25") e as formas faladas aceitas ("vinte e cinco reais"). No E6 o TTS recebe a forma escrita; no E10, a falada. A diferença mostra quanto do erro é do **front‑end de texto** do TTS e quanto é limite da voz ou do ouvido.
+
+### 14. Correção de método: o gabarito aceita qualquer leitura válida
+Na primeira contagem, o E10 dizia que dar o texto já verbalizado **piorava** o português em moeda (31% → 44%). Olhando as hipóteses, o ASR ouvia perfeitamente "vinte e cinco reais" e escrevia "25 reais.", e o gabarito estrito, que não expande números, contava isso como erro. Agora uma transcrição vale se casar com a forma escrita **ou** com uma forma falada, com números e dinheiro escritos do mesmo jeito dos dois lados (`eco.stress.gold_match`). Com isso, moeda em português fica 31% → 5%.
+
+### 15. O que o front‑end de texto estraga
+Dar o texto verbalizado reduz muito o erro em:
+- **moeda**: português 31% → 5%, inglês 18% → 0% ("£8.50" era lido "pounds eight point five zero");
+- **abreviações** em português: 30% → 1% ("A Sra. Costa chegou às 6h." virou "Aza, conste-se boa cizara");
+- **endereços web** em inglês: 39% → 13%.
+
+### 16. O que não depende do texto
+- **Nomes estrangeiros** ficam em 46–67% com qualquer entrada (Siobhan, Nguyen, Dvořák, Reykjavík). É limite do par voz/ouvido, coerente com o E1.
+- **Soletrar siglas piora**: português 16% → 28%, espanhol 14% → 21%. O ASR reconhece "ONU" melhor do que "O. N. U.". O mesmo apareceu no `eco lint` com IBGE.
+- **Telefones em português** seguem ruins (29% → 26%): é a sequência longa de dígitos, não a formatação.
+
+## E7 · Contexto do ASR com os nomes da frase (20 frases × 7 idiomas)
+
+### 17. Dar os nomes ao ASR ajuda, e só nos nomes
+O `context` do Kitten‑ASR, preenchido com os nomes próprios da frase, reduz o erro **nos nomes** em todos os idiomas, sem piorar o resto (variação de ±0,7 ponto). O maior ganho é em português, de 41,8% para 25,4%. O WER total cai pouco (por exemplo, português 8,1% → 6,9% e inglês 3,8% → 2,9%), porque nomes são poucas palavras.
+O alemão fica fora desta tabela, pelo mesmo motivo do E1: todo substantivo alemão começa com maiúscula. Ressalva: aqui o contexto vem do próprio gabarito. Num uso real, viria de uma agenda, de uma lista de produtos ou do texto da tela.
+
+## E8 · Tamanho do TTS: Pico 7M, Nano 17M, Mini 82M (20 frases × 8 idiomas, 2 vozes)
+
+### 18. O modelo maior não é mais inteligível
+| Modelo | WER (7 idiomas) | IC 95% | Velocidade (RTF) |
+|---|---|---|---|
+| Pico (7M) | 11,4% | 10,1–12,2% | 0,017 |
+| Nano (17M) | 10,3% | 9,1–11,2% | 0,029 |
+| Mini (82M) | 11,3% | 10,1–12,1% | 0,173 |
+
+O Mini é 5× maior e 6× mais lento que o Nano, e não é mais claro para o ASR. O Pico, com 7M, fica a 1 ponto do Nano. Ressalva: cada modelo tem vozes próprias (2 por idioma) e "inteligível para um ASR" não é "agradável para um humano". O Mini pode soar mais natural, e isso este benchmark não mede.
+No Hindi, o Pico perde mais (CER romanizado 27% contra 21% do Nano).
+
+<!-- Seções dos experimentos E9 e E11 são acrescentadas conforme terminam. -->
 
 ## Tabelas
 

@@ -152,4 +152,15 @@ Conferi o caminho inverso: os `pkill` que eu rodei usavam `scripts/run_all.sh` e
 ### 23:20 · E3 (velocidade) terminou
 - ✓ 0,7× a 1,25× não muda o WER. ✗ A 1,5× o erro dobra ou triplica (precipício, não rampa).
 
+### 00:22 · Pipeline terminou, com um buraco
+- ✗ O E9 morreu no japonês: o front‑end do Kitten‑TTS Mini precisa de `pyopenjtalk`, `fugashi`, `unidic-lite`, `jaconv` e `mojimoji`, nenhum deles instalado pelo `kittenml`. Coreano, holandês, sueco e turco nem chegaram a rodar.
+- Correção: as dependências viraram o extra `ja` do `pyproject.toml`, e o E9 passou a pular, com aviso, um idioma cujo front‑end falha, em vez de abortar tudo.
+
+### 06:00 · Revisão dos resultados E4–E11
+- ✗ **E11: o `eco lint` piorava mais do que melhorava em português** (2 melhoraram, 5 pioraram). Abri item por item: as reescritas mudavam o sentido ("3rd" → "three rd", "XXI" → "X. X. I.", telefone lido como cardinal), e o juiz de ida e volta aceitava. Corrigido com guarda‑corpos nas regras (D16). A primeira rodada fica em `results/e11_lint_v1.jsonl`, e o E11 roda de novo.
+- ✗ **E10 parecia dizer que verbalizar moeda piora o português** (31% → 44%). Era o gabarito: o ASR escrevia "25 reais" e o gabarito estrito não aceitava. Corrigido com `gold_match` (D17): agora 31% → 5%.
+- ✗ O E4 e o E5 misturavam o Hindi em escrita devanágari na conta (WER de ~100% e 146%). Agora o E4 mostra o Hindi romanizado e o total do E5 é só dos 7 idiomas.
+- ✗ O E7 incluía o alemão na análise de nomes, o mesmo erro já corrigido no E1. Removido.
+- ✓ Achados: o modelo maior (Mini, 82M) não é mais inteligível que o Nano; int4 é de graça; o contexto com nomes reduz o erro em nomes sem piorar o resto; a detecção automática de idioma se perde em Hindi.
+
 <!-- continua -->

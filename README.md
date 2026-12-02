@@ -44,6 +44,9 @@ Ida e volta TTS Nano → ASR Tiny, as mesmas 30 frases do FLORES‑101 em cada i
 - **O ASR escreve Hindi em alfabeto latino**, mesmo com `language="Hindi"`. Uma transliteração própria permite medir mesmo assim.
 - **Ruído**: ruído branco a 10 dB custa só +5 pontos de WER e o canal telefônico de 8 kHz não custa nada. Já três vozes concorrentes a 5 dB fazem o ASR transcrever quem não devia e, às vezes, **entrar em loop** ("uma cidade que não tem uma cidade que não tem...").
 - **Velocidade**: até 1,25× o WER não muda; a 1,5× ele dobra ou triplica.
+- **Tamanho**: o Mini (82M) não é mais inteligível que o Nano (17M), e o Pico (7M) fica a 1 ponto. Pesos int4 (metade do tamanho) também não custam nada.
+- **Front‑end de texto**: dar ao TTS o texto já verbalizado derruba o erro em moeda (português 31% → 5%) e em abreviações (30% → 1%). Nomes estrangeiros não melhoram (46–67%), e soletrar siglas piora.
+- **Contexto**: passar ao ASR os nomes da frase reduz o erro nos nomes (português 42% → 25%) sem piorar o resto.
 - O TTS Nano gera fala **~13–15× mais rápido que tempo real** na CPU.
 
 ## Rodar

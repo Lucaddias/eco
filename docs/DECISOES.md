@@ -173,3 +173,17 @@ Ordem aproximadamente cronológica. A linha do tempo completa está em [DIARIO.m
 - **Verbalizador de moeda próprio**: o `num2words` não tem `to_currency` para pt_BR e lê o inteiro 25 como "zero dollars, twenty‑five cents".
 
 **Avaliação honesta (E11).** O linter escolhe sem ver o gabarito. Depois, a escolha é julgada contra as formas faladas de referência do E6, e o relatório mostra quantos itens melhoraram **e quantos pioraram**, além do "melhor possível" (oráculo).
+
+## D16 · O juiz de ida e volta precisa de guarda‑corpos
+
+**Contexto.** A primeira rodada do E11 mostrou que o `eco lint` **piorava** 9 itens de 126. Em quase todos, a reescrita mudava o sentido: "3rd" virou "three rd", "14:45" virou "catorce: cuarenta y cinco", "século XXI" virou "X. X. I." e o telefone "3456‑0142" foi lido como "três mil, quatrocentos e cinquenta e seis menos cento e quarenta e dois". O juiz aceitou tudo isso porque compara o que o ASR ouviu com o texto reescrito: mede fidelidade à reescrita, não ao sentido original.
+
+**Escolha.** As regras só propõem reescritas que preservam o sentido. Números colados a letras (ordinais, unidades), horas, números com hífen ou barra e sequências de 5 ou mais dígitos não viram cardinais, e numerais romanos não são soletrados como sigla. Cada caso virou teste.
+
+**Descartado.** Confiar só no juiz automático e deixar ele filtrar. Ele não tem como saber que "three rd" não é "third", porque o erro está antes dele.
+
+## D17 · Gabarito: vale qualquer leitura aceitável
+
+**Contexto.** No E10, dar ao TTS "vinte e cinco reais" parecia pior do que dar "R$ 25" (português, moeda: 31% → 44%). As hipóteses eram perfeitas ("O ingresso custa 25 reais."): o ASR escreve dígitos, e o gabarito estrito não expandia números para não esconder erros do front‑end.
+
+**Escolha.** `gold_match` = o menor erro entre a comparação estrita e uma comparação com números e dinheiro escritos do mesmo jeito dos dois lados. Expandir sozinho também falhava ("3:30 PM" expande mal), por isso o mínimo das duas. As tabelas do E6, do E10 e do E11 usam essa regra. O E11 também guarda a nota estrita (`gold_wer_strict`).

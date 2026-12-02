@@ -332,6 +332,8 @@ def main(write_docs: bool):
     if e7:
         rows = []
         for l in COMMON_LANGS:
+            if l == "de":  # every German noun is capitalized: the name heuristic doesn't apply
+                continue
             per = {}
             for cond in ("nocontext", "names"):
                 xs = [x for x in e7 if x["lang"] == l and x["condition"] == cond]
