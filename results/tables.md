@@ -256,25 +256,25 @@ O linter escolhe a reescrita só com o próprio critério (ida e volta); a colun
 |---|---|---|---|---|---|---|---|
 | Inglês | 42 | 8.5% | 6.2% | 6.2% | 4 | 4 | 0 |
 | Espanhol | 42 | 11.7% | 11.0% | 11.0% | 3 | 3 | 0 |
-| Português | 15 | 8.7% | 4.2% | 4.2% | 3 | 3 | 0 |
-| Total | 99 | 9.9% | 7.9% | 7.9% | 10 | 10 | 0 |
+| Português | 42 | 16.7% | 14.8% | 14.8% | 5 | 5 | 0 |
+| Total | 126 | 12.3% | 10.6% | 10.6% | 12 | 12 | 0 |
 
 | Categoria | WER original | WER com lint |
 |---|---|---|
 | currency | 16.0% | 1.9% |
-| web | 35.9% | 31.7% |
-| acronym | 7.4% | 5.2% |
-| phone | 5.7% | 3.6% |
+| web | 31.8% | 29.0% |
+| acronym | 10.2% | 8.1% |
+| phone | 12.1% | 10.2% |
 | year | 2.3% | 1.1% |
-| percent | 2.1% | 0.7% |
+| percent | 1.4% | 0.5% |
 | plain | 2.1% | 2.1% |
 | cardinal | 1.6% | 1.6% |
 | date | 7.1% | 7.1% |
-| time | 2.4% | 2.4% |
-| abbrev | 10.4% | 10.4% |
-| ordinal | 3.5% | 3.5% |
-| decimal | 2.4% | 2.4% |
-| names | 50.0% | 50.0% |
+| time | 5.9% | 5.9% |
+| abbrev | 17.3% | 17.3% |
+| ordinal | 2.9% | 2.9% |
+| decimal | 4.8% | 4.8% |
+| names | 56.7% | 56.7% |
 
 ### E7 · Contexto do ASR com os nomes próprios da frase
 

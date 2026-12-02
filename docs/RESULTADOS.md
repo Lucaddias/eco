@@ -130,12 +130,31 @@ Assim como no Hindi, o Kitten‑ASR Tiny escreve **japonês e coreano em alfabet
 O turco mostra o mesmo fenômeno de forma mais sutil: a frase sai em grafia "inglesa" e com palavras grudadas ("diyabetik olup şimdi" → "diabetikulupshindi"). Por isso o WER é 99% e o CER 30%.
 Para usar estes idiomas de verdade, o gargalo é o ASR, não o TTS. Um ouvinte humano seria o próximo teste.
 
-<!-- Seção do experimento E11 é acrescentada quando terminar. -->
+## E11 · `eco lint`: reescrita automática (42 itens × 3 idiomas, 3 vozes)
+
+O linter escolhe a reescrita só pela ida e volta, sem ver o gabarito. Depois, cada escolha é julgada contra as formas faladas do E6 (`gold_match`).
+
+### 21. Primeira versão: piorava tanto quanto melhorava
+Na rodada 1 (`results/e11_lint_v1.jsonl`), 11 itens melhoraram e 9 pioraram, e o português ficou pior no total. As reescritas que pioravam mudavam o sentido ("3rd" → "three rd", "século XXI" → "X. X. I.", "14:45" → "catorce: cuarenta y cinco"), e o juiz de ida e volta as aceitava porque o ASR ouvia exatamente o texto reescrito (D16).
+
+### 22. Com guarda‑corpos: 12 melhoram, 0 pioram, empata com o oráculo
+| Idioma | WER original | WER com lint | Melhor possível |
+|---|---|---|---|
+| Inglês | 8,5% | 6,2% | 6,2% |
+| Espanhol | 11,7% | 11,0% | 11,0% |
+| Português | 16,7% | 14,8% | 14,8% |
+| **Total** | **12,3%** | **10,6%** | **10,6%** |
+
+O ganho está quase todo em **moeda** (16% → 2%): "R$ 25" → "vinte e cinco reais", "£8.50" → "eight pounds and fifty pence". O resto vem de ano, porcentagem, e‑mail e siglas curtas. Nomes (57%) não mudam: nenhuma reescrita de texto conserta um nome que o par voz/ouvido não conhece.
+Duas ressalvas honestas:
+- "911" virou "nine hundred and eleven". O ASR entendeu melhor e o gabarito melhorou (21% → 8%), mas a leitura certa é "nine one one". A regra de 5 ou mais dígitos não pega números de emergência de 3 dígitos.
+- Soletrar siglas ajudou aqui com FMI e ONU, mas atrapalhou no E10 e com IBGE. Por isso a regra é testar cada caso, não aplicar sempre.
+
 
 ## Tabelas
 
 <!-- AUTO:BEGIN -->
-Gerado em 2026-12-02 por `scripts/summarize.py`. 6.542 idas e voltas. 19.1 h de fala sintetizada. WER médio em 7 idiomas (áudio limpo): 10.7%. TTS 15× mais rápido que tempo real.
+Gerado em 2026-12-02 por `scripts/summarize.py`. 6.742 idas e voltas. 19.7 h de fala sintetizada. WER médio em 7 idiomas (áudio limpo): 10.7%. TTS 14× mais rápido que tempo real.
 
 ### E1 · Inteligibilidade de ida e volta por idioma (todas as vozes)
 
@@ -304,7 +323,7 @@ Alemão fica de fora: todo substantivo alemão é maiúsculo, e a heurística co
 | Português | 8.1% | 8.1% |
 | Russo | 19.8% | 19.6% |
 | Francês | 8.2% | 8.4% |
-| Hindi | 101.7% | 145.8% |
+| Hindi (WER rom.) | 63.1% | 116.9% |
 
 ### E5 · Pesos do TTS int8 (17,4 MB) vs. int4 (8,8 MB)
 
@@ -318,24 +337,24 @@ Alemão fica de fora: todo substantivo alemão é maiúsculo, e a heurística co
 | Russo | 19.5% | 19.6% | 0.030 | 0.031 |
 | Francês | 8.1% | 8.1% | 0.031 | 0.030 |
 
-Total: int4 WER 24.4%, int8 WER 21.8%
+Total (7 idiomas, sem Hindi): int4 WER 10.1%, int8 WER 10.0%
 
 ### E6 · Estresse de normalização de texto: WER por categoria (todas as vozes)
 
 | Categoria | Inglês | Espanhol | Português |
 |---|---|---|---|
 | plain | 0.0% | 3.4% | 2.7% |
-| cardinal | 0.0% | 1.4% | 7.4% |
-| year | 0.0% | 10.9% | 0.0% |
-| date | 10.5% | 14.3% | 6.5% |
-| currency | 17.6% | 12.5% | 31.2% |
+| cardinal | 0.0% | 1.4% | 6.6% |
+| year | 0.0% | 9.2% | 0.0% |
+| date | 4.5% | 12.0% | 6.5% |
+| currency | 18.0% | 0.0% | 31.2% |
 | percent | 0.0% | 5.4% | 0.0% |
-| time | 0.0% | 14.3% | 15.6% |
-| abbrev | 6.2% | 18.4% | 30.9% |
+| time | 0.0% | 4.8% | 15.2% |
+| abbrev | 6.2% | 13.2% | 30.4% |
 | acronym | 0.0% | 13.9% | 16.2% |
-| ordinal | 0.0% | 15.5% | 8.8% |
-| decimal | 0.0% | 5.9% | 13.2% |
-| phone | 24.3% | 21.9% | 68.5% |
+| ordinal | 0.0% | 7.1% | 2.6% |
+| decimal | 0.0% | 5.3% | 11.2% |
+| phone | 6.4% | 6.2% | 29.3% |
 | web | 39.4% | 40.8% | 25.0% |
 | names | 49.4% | 52.9% | 67.2% |
 
@@ -346,17 +365,17 @@ Quanto o erro cai quando o texto já chega verbalizado: o que sobra é limite da
 | Categoria | Inglês (escrito → falado) | Espanhol (escrito → falado) | Português (escrito → falado) |
 |---|---|---|---|
 | plain | 0.0% → 0.0% | 3.4% → 5.2% | 2.7% → 3.6% |
-| cardinal | 0.0% → 0.0% | 1.4% → 0.0% | 7.4% → 5.9% |
-| year | 0.0% → 0.0% | 10.9% → 6.2% | 0.0% → 0.0% |
-| date | 10.5% → 15.8% | 14.3% → 17.0% | 6.5% → 13.0% |
-| currency | 17.6% → 7.1% | 12.5% → 19.4% | 31.2% → 43.4% |
+| cardinal | 0.0% → 0.0% | 1.4% → 0.0% | 6.6% → 5.3% |
+| year | 0.0% → 0.0% | 9.2% → 5.0% | 0.0% → 0.0% |
+| date | 4.5% → 8.7% | 12.0% → 1.0% | 6.5% → 0.0% |
+| currency | 18.0% → 0.0% | 0.0% → 2.8% | 31.2% → 5.4% |
 | percent | 0.0% → 0.0% | 5.4% → 1.1% | 0.0% → 0.0% |
-| time | 0.0% → 0.0% | 14.3% → 13.6% | 15.6% → 28.6% |
-| abbrev | 6.2% → 6.2% | 18.4% → 13.2% | 30.9% → 6.9% |
+| time | 0.0% → 0.0% | 4.8% → 4.5% | 15.2% → 14.6% |
+| abbrev | 6.2% → 6.2% | 13.2% → 7.9% | 30.4% → 1.4% |
 | acronym | 0.0% → 0.0% | 13.9% → 20.8% | 16.2% → 27.5% |
-| ordinal | 0.0% → 0.0% | 15.5% → 2.6% | 8.8% → 8.8% |
-| decimal | 0.0% → 0.0% | 5.9% → 5.9% | 13.2% → 13.2% |
-| phone | 24.3% → 19.3% | 21.9% → 17.1% | 68.5% → 54.5% |
+| ordinal | 0.0% → 0.0% | 7.1% → 0.0% | 2.6% → 2.6% |
+| decimal | 0.0% → 0.0% | 5.3% → 5.3% | 11.2% → 11.2% |
+| phone | 6.4% → 15.4% | 6.2% → 7.3% | 29.3% → 25.8% |
 | web | 39.4% → 12.7% | 40.8% → 32.0% | 25.0% → 19.4% |
 | names | 49.4% → 46.2% | 52.9% → 54.4% | 67.2% → 65.6% |
 
@@ -366,24 +385,24 @@ Quanto o erro cai quando o texto já chega verbalizado: o que sobra é limite da
 |---|---|---|---|---|---|
 | Português | names | Siobhan conheceu Joaquín em Cracóvia. | Se o banco conheceu o joaquinho em Krakóvia. | Gustavo | 120% |
 | Português | abbrev | A Sra. Costa chegou às 6h. | Aza, conste-se boa cizara. | Gustavo | 100% |
-| Português | phone | Me ligue no 3456-0142. | Milig no 3.456 menos 1.42. | Larissa | 91% |
 | Espanhol | names | Nguyen y Xiaoling volaron a Reikiavik. | En Guyen y Seolín volaron a Rey Chabic. | Elena | 83% |
-| Português | phone | O CEP é 20271-110. | O SEP é 20,271 menos 10. | Caio | 82% |
 | Inglês | names | Siobhan met Joaquín in Kraków. | Shalban met Waqine and Crocco. | Edith | 80% |
-| Inglês | currency | Lunch was £8.50. | Lunch was pounds eight point five zero. | Serena | 80% |
 | Espanhol | web | Escríbeme a ana@ejemplo.com. | Escribe me a Ana a Roba ejemplo.com. | Pablo | 71% |
+| Inglês | currency | Lunch was £8.50. | Lunch was pounds eight point five zero. | Serena | 71% |
 | Português | web | Acesse www.exemplo.org para detalhes. | Assisse e www.exampleorg para detalhes. | Juliana | 67% |
 | Português | names | Nguyen e Xiaoling voaram para Reykjavík. | Mengieng e Xioling vouaram para Hekshavik. | Juliana | 67% |
 | Português | currency | O almoço custou R$ 8,50. | O almóso costou há de 8,50. | Caio | 67% |
 | Inglês | names | Nguyen and Xiaoling flew to Reykjavík. | Nuyen and Xiao Ling flew to Recuvic. | Iris | 67% |
 | Português | names | Tchaikovsky e Dvořák escreveram sinfonias. | Shikovsky e Vorak escreveram synfonias. | Caio | 60% |
 | Inglês | names | Tchaikovsky and Dvořák wrote symphonies. | Chakovsky and Vorik wrote synphones. | Serena | 60% |
-| Espanhol | phone | Llámame al 555-0142. | Lámame al 555-1142. | Elena | 50% |
 | Espanhol | names | Siobhan conoció a Joaquín en Cracovia. | Sioban conoció a Joaquina en Krakóvia. | Mateo | 50% |
 | Espanhol | abbrev | Trae bolígrafos, papel, etc. | Traybolígrafos, papel, etc. | Pablo | 50% |
 | Inglês | web | Visit www.example.org for details. | Visit link for details. | Vincent | 50% |
 | Inglês | web | Email me at ana@example.com. | Email me at email address. | Vincent | 50% |
-| Inglês | phone | The code is 90210. | The code is 90,210. | Vincent | 50% |
+| Português | phone | Me ligue no 3456-0142. | Milig no 3.456 menos 1.42. | Larissa | 40% |
+| Espanhol | names | Chaikovski y Dvořák escribieron sinfonías. | Traykovsky y Deborak escribieron sinfonías. | Sofia | 40% |
+| Espanhol | acronym | El FMI publicó su informe. | ELFMI publicó su informe. | Sofia | 40% |
+| Português | phone | O CEP é 20271-110. | O SAP é 20.271 menos 20.10. | Gustavo | 38% |
 
 ### E11 · `eco lint`: reescrita automática avaliada contra o gabarito
 
@@ -391,34 +410,33 @@ O linter escolhe a reescrita só com o próprio critério (ida e volta); a colun
 
 | Idioma | Itens | WER original | WER com lint | Melhor possível | Reescritos | Melhoraram | Pioraram |
 |---|---|---|---|---|---|---|---|
-| Inglês | 42 | 10.5% | 10.3% | 9.0% | 7 | 4 | 2 |
-| Espanhol | 42 | 16.5% | 17.0% | 15.4% | 7 | 5 | 2 |
-| Português | 42 | 20.3% | 22.0% | 20.1% | 8 | 2 | 5 |
-| Total | 126 | 15.7% | 16.4% | 14.8% | 22 | 11 | 9 |
+| Inglês | 42 | 8.5% | 6.2% | 6.2% | 4 | 4 | 0 |
+| Espanhol | 42 | 11.7% | 11.0% | 11.0% | 3 | 3 | 0 |
+| Português | 42 | 16.7% | 14.8% | 14.8% | 5 | 5 | 0 |
+| Total | 126 | 12.3% | 10.6% | 10.6% | 12 | 12 | 0 |
 
 | Categoria | WER original | WER com lint |
 |---|---|---|
+| currency | 16.0% | 1.9% |
 | web | 31.8% | 29.0% |
-| date | 10.7% | 8.1% |
 | acronym | 10.2% | 8.1% |
-| phone | 37.0% | 35.5% |
-| year | 3.1% | 1.9% |
+| phone | 12.1% | 10.2% |
+| year | 2.3% | 1.1% |
 | percent | 1.4% | 0.5% |
-| plain | 1.6% | 1.6% |
-| cardinal | 2.2% | 2.2% |
-| abbrev | 19.1% | 19.1% |
-| decimal | 6.3% | 6.3% |
-| names | 57.3% | 57.3% |
-| time | 9.2% | 11.4% |
-| currency | 21.5% | 25.9% |
-| ordinal | 9.0% | 23.0% |
+| plain | 2.1% | 2.1% |
+| cardinal | 1.6% | 1.6% |
+| date | 7.1% | 7.1% |
+| time | 5.9% | 5.9% |
+| abbrev | 17.3% | 17.3% |
+| ordinal | 2.9% | 2.9% |
+| decimal | 4.8% | 4.8% |
+| names | 56.7% | 56.7% |
 
 ### E7 · Contexto do ASR com os nomes próprios da frase
 
 | Idioma | WER sem contexto | WER com nomes | Erro em nomes (sem) | Erro em nomes (com) | Erro no resto (sem) | Erro no resto (com) |
 |---|---|---|---|---|---|---|
 | Inglês | 3.8% | 2.9% | 15.8% | 10.5% | 1.6% | 1.4% |
-| Alemão | 14.1% | 13.2% | 28.7% | 24.6% | 6.5% | 7.2% |
 | Espanhol | 7.2% | 6.6% | 37.1% | 30.6% | 3.8% | 3.8% |
 | Italiano | 10.5% | 9.9% | 24.2% | 22.6% | 7.6% | 7.3% |
 | Português | 8.1% | 6.9% | 41.8% | 25.4% | 3.5% | 3.7% |
@@ -444,8 +462,13 @@ O linter escolhe a reescrita só com o próprio critério (ida e volta); a colun
 
 | Idioma | Frases | WER | CER | Frases perfeitas |
 |---|---|---|---|---|
+| Holandês | 40 | 20.2% | 6.1% | 2% |
+| Sueco | 40 | 38.2% | 12.7% | 0% |
 | Finlandês | 40 | 53.5% | 15.5% | 0% |
 | Dinamarquês | 40 | 47.7% | 19.9% | 0% |
+| Turco | 40 | 99.1% | 29.7% | 0% |
+| Coreano (rom.) | 40 | – | 37.3% | 0% |
+| Japonês (rom.) | 40 | – | 40.2% | 0% |
 
-Japonês e coreano: só CER (ver D12).
+Japonês e coreano: o ASR responde em alfabeto latino, então o CER é calculado sobre a romanização da referência, sem espaços (aproximado; ver D18).
 <!-- AUTO:END -->

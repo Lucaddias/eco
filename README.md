@@ -25,7 +25,7 @@ Eco liga dois modelos minúsculos da [Stellon Labs / KittenML](https://stellonla
   - Estúdio: descobre o que confunde a máquina e qual voz é mais clara;
   - Resultados: gráficos dos experimentos.
 - **CLI**: `python -m eco echo "texto" --lang pt --all-voices`.
-- **`eco lint`** (CLI e botão "Sugerir reescrita" no Estúdio): acha palavras que o TTS embaralha e testa reescritas (moeda, números, símbolos, siglas), ficando com a que volta melhor. Exemplo: "O ingresso custa R$ 25." (19% WER) → "O ingresso custa vinte e cinco reais." (0%).
+- **`eco lint`** (CLI e botão "Sugerir reescrita" no Estúdio): acha palavras que o TTS embaralha e testa reescritas (moeda, números, símbolos, siglas), ficando com a que volta melhor. Exemplo: "O ingresso custa R$ 25." (19% WER) → "O ingresso custa vinte e cinco reais." (0%). Avaliado contra o gabarito (E11): melhora 12 de 126 frases difíceis, não piora nenhuma e empata com o melhor possível (WER 12,3% → 10,6%).
 
 ## Achados principais
 
@@ -46,6 +46,7 @@ Ida e volta TTS Nano → ASR Tiny, as mesmas 30 frases do FLORES‑101 em cada i
 - **Velocidade**: até 1,25× o WER não muda; a 1,5× ele dobra ou triplica.
 - **Tamanho**: o Mini (82M) não é mais inteligível que o Nano (17M), e o Pico (7M) fica a 1 ponto. Pesos int4 (metade do tamanho) também não custam nada.
 - **Front‑end de texto**: dar ao TTS o texto já verbalizado derruba o erro em moeda (português 31% → 5%) e em abreviações (30% → 1%). Nomes estrangeiros não melhoram (46–67%), e soletrar siglas piora.
+- **Idiomas fora do núcleo**: o ASR escreve japonês, coreano e Hindi em alfabeto latino. Comparando pela romanização, o CER fica em 37–40%; holandês 20% de WER, nórdicos 38–54%.
 - **Contexto**: passar ao ASR os nomes da frase reduz o erro nos nomes (português 42% → 25%) sem piorar o resto.
 - O TTS Nano gera fala **~13–15× mais rápido que tempo real** na CPU.
 

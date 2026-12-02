@@ -163,4 +163,8 @@ Conferi o caminho inverso: os `pkill` que eu rodei usavam `scripts/run_all.sh` e
 - ✗ O E7 incluía o alemão na análise de nomes, o mesmo erro já corrigido no E1. Removido.
 - ✓ Achados: o modelo maior (Mini, 82M) não é mais inteligível que o Nano; int4 é de graça; o contexto com nomes reduz o erro em nomes sem piorar o resto; a detecção automática de idioma se perde em Hindi.
 
+### 07:10 · E9 e E11 refeitos
+- ✓ E9 com os 7 idiomas. ✗ O CER do japonês (234%) e do coreano (163%) não fazia sentido: o ASR escreve os dois em alfabeto latino, como no Hindi. Com romanização da referência, fica em 40% e 37% (D18).
+- ✓ **E11 rodada 2: 12 melhoram, 0 pioram**, e o `eco lint` empata com o oráculo (10,6%). A rodada 1 tinha 11 melhoras e 9 pioras.
+
 <!-- continua -->
