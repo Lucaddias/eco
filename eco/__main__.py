@@ -4,6 +4,7 @@
     python -m eco say "Olá, mundo" --lang pt --out ola.wav
     python -m eco echo "Dr. Ehud Ur said the 4-month-old mice..." --lang en
     python -m eco echo "..." --lang en --all-voices
+    python -m eco echo "Wojciech moved from Gdańsk to Worcester." --auto-names
     python -m eco hear gravacao.wav --lang pt [--ref "texto esperado"]
     python -m eco serve
 """
@@ -14,6 +15,17 @@ import sys
 
 COLORS = {"=": "\033[32m", "S": "\033[31m", "D": "\033[90m\033[9m", "I": "\033[34m"}
 RESET = "\033[0m"
+
+
+def asr_context(text: str, names: str | None, auto: bool) -> str:
+    """Names the ASR should expect: given explicitly, or the capitalized non-initial
+    words of the text (the E7 heuristic). In E12 this tripled correctly written names."""
+    if names:
+        return ", ".join(n.strip() for n in names.split(",") if n.strip())
+    if auto:
+        from .names import proper_nouns
+        return ", ".join(dict.fromkeys(proper_nouns(text)))
+    return ""
 
 
 def color_diff(diff: list[dict], use_color: bool) -> str:
@@ -45,6 +57,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("text"); p.add_argument("--lang", default="en"); p.add_argument("--voice")
     p.add_argument("--speed", type=float, default=1.0)
     p.add_argument("--all-voices", action="store_true", help="rank every voice of the language")
+    p.add_argument("--names", help='names the ASR should expect, comma-separated ("Wojciech, Gdańsk")')
+    p.add_argument("--auto-names", action="store_true", help="take the names from the text (capitalized words; the first word of a sentence is skipped)")
 
     p = sub.add_parser("hear", help="transcribe an audio file")
     p.add_argument("path"); p.add_argument("--lang"); p.add_argument("--ref", help="expected text, to score")
@@ -91,7 +105,10 @@ def main(argv: list[str] | None = None) -> int:
     if a.cmd == "echo":
         voices = eco.voices[a.lang] if a.all_voices else [a.voice or eco.voices[a.lang][0]]
         audios = [eco.speak(a.text, voice=v, lang=a.lang, speed=a.speed) for v in voices]
-        hyps = eco.hear(audios, lang=a.lang)
+        ctx = asr_context(a.text, a.names, a.auto_names)
+        if ctx:
+            print(f"contexto do ASR: {ctx}")
+        hyps = eco.hear(audios, lang=a.lang, context=ctx)
         rows = sorted(zip(voices, hyps, strict=True), key=lambda vh: wer(a.text, vh[1], a.lang))
         for v, h in rows:
             print(f"{v:<12} WER {100 * wer(a.text, h, a.lang):5.1f}%  CER {100 * cer(a.text, h, a.lang):5.1f}%")

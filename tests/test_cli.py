@@ -1,7 +1,7 @@
 """Tests for the command-line interface helpers (no models)."""
 import pytest
 
-from eco.__main__ import color_diff, main
+from eco.__main__ import asr_context, color_diff, main
 
 
 def test_color_diff_plain():
@@ -17,3 +17,10 @@ def test_color_diff_has_ansi():
 def test_requires_subcommand():
     with pytest.raises(SystemExit):
         main([])
+
+
+def test_asr_context():
+    t = "Ontem Wojciech foi de Gdańsk a Worcester com Wojciech."
+    assert asr_context(t, None, False) == ""
+    assert asr_context(t, None, True) == "Wojciech, Gdańsk, Worcester"
+    assert asr_context(t, " Ana , ,Bia", True) == "Ana, Bia"  # explicit names win
