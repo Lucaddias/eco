@@ -75,7 +75,7 @@ Para japonês no Kitten‑TTS 2 Mini, instale também o extra `ja`: `uv pip inst
 
 ## Ouça
 
-Amostras com o que o ASR ouviu de cada uma: [docs/samples](docs/samples/README.md). Por exemplo, só o Nano transforma "4‑month‑old" em "form‑unthled"; Pico e Mini acertam.
+Amostras com o que o ASR ouviu de cada uma: [docs/samples](docs/samples/README.md). Por exemplo, só o Nano transforma "4‑month‑old" em "form‑unthled"; Pico e Mini acertam. E "O almoço custou R$ 8,50." volta como "…a hardware 8,50", enquanto a versão por extenso volta certa.
 
 ## Documentação
 
