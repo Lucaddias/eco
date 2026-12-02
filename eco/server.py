@@ -21,9 +21,7 @@ import json
 import random
 import threading
 import time
-from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
 import numpy as np
@@ -207,7 +205,7 @@ class Handler(BaseHTTPRequestHandler):
                     audios = [_eco.speak(p["text"], voice=v, lang=p["lang"]) for v in voices]
                     hyps = _eco.hear(audios, lang=p["lang"])
                 ranking = []
-                for v, h in zip(voices, hyps):
+                for v, h in zip(voices, hyps, strict=True):
                     c = compare(p["text"], h, p["lang"])
                     ranking.append({"voice": v, "hyp": h, "wer": c["wer"], "cer": c["cer"]})
                 ranking.sort(key=lambda r: (r["wer"], r["cer"]))

@@ -10,7 +10,7 @@ import time
 from collections import defaultdict
 from dataclasses import asdict, dataclass
 from pathlib import Path
-from typing import Callable, Iterable
+from collections.abc import Callable, Iterable
 
 import numpy as np
 
@@ -121,7 +121,7 @@ def run(
                 t = time.perf_counter()
                 hyps = eco.hear(audios, lang=lang if force_lang else None, context=ctx)
                 asr_sec = (time.perf_counter() - t) / len(chunk)
-                for (l, voice, idx, text), a, ts, hyp in zip(chunk, audios, tts_secs, hyps):
+                for (l, voice, idx, text), a, ts, hyp in zip(chunk, audios, tts_secs, hyps, strict=True):
                     rec = Record(lang=l, voice=voice, idx=idx, condition=condition, ref=text,
                                  hyp=hyp, audio_sec=len(a) / SAMPLE_RATE, tts_sec=ts,
                                  asr_sec=asr_sec, **score(text, hyp, l))
@@ -152,7 +152,7 @@ def aggregate(recs: list[dict], by: tuple[str, ...]) -> list[dict]:
         chars = sum(r["ref_chars"] for r in rs) or 1
         audio = sum(r["audio_sec"] for r in rs)
         rows.append({
-            **dict(zip(by, key)),
+            **dict(zip(by, key, strict=True)),
             "n": len(rs),
             "wer": sum(r["errors"] for r in rs) / words,
             "cer": sum(r["char_errors"] for r in rs) / chars,

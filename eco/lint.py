@@ -175,7 +175,7 @@ def risky_words(text: str, hyps: list[str], lang: str, threshold: float = 0.5) -
             if op in ("S", "D"):
                 fails[i] += 1
             i += 1
-    return [w for w, f in zip(ref, fails) if hyps and f / len(hyps) >= threshold]
+    return [w for w, f in zip(ref, fails, strict=True) if hyps and f / len(hyps) >= threshold]
 
 
 @dataclass

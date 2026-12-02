@@ -92,7 +92,7 @@ def main(argv: list[str] | None = None) -> int:
         voices = eco.voices[a.lang] if a.all_voices else [a.voice or eco.voices[a.lang][0]]
         audios = [eco.speak(a.text, voice=v, lang=a.lang, speed=a.speed) for v in voices]
         hyps = eco.hear(audios, lang=a.lang)
-        rows = sorted(zip(voices, hyps), key=lambda vh: wer(a.text, vh[1], a.lang))
+        rows = sorted(zip(voices, hyps, strict=True), key=lambda vh: wer(a.text, vh[1], a.lang))
         for v, h in rows:
             print(f"{v:<12} WER {100 * wer(a.text, h, a.lang):5.1f}%  CER {100 * cer(a.text, h, a.lang):5.1f}%")
             print("  " + color_diff(word_diff(a.text, h, a.lang), tty))
