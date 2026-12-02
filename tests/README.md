@@ -20,7 +20,8 @@ Os testes ficam em dois grupos:
 # instalar (uma vez)
 uv venv --python 3.12 .venv && uv pip install --python .venv/bin/python -e ".[dev]"
 
-# testes rápidos (padrão): pulam os que precisam dos modelos
+# testes rápidos (padrão): pulam os que precisam dos modelos.
+# Só eles: pip install numpy scipy soundfile num2words pytest  (sem torch; é o que o CI usa)
 .venv/bin/python -m pytest
 
 # incluir a integração com os modelos reais

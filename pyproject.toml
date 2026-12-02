@@ -12,6 +12,8 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest", "ruff"]
+# light set for the fast test suite (no torch / kittenml), used by CI
+test = ["numpy", "scipy", "soundfile", "num2words", "pytest", "ruff"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

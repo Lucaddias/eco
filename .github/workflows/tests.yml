@@ -1,0 +1,26 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  fast:
+    # Fast suite only: no models, no torch. Model tests run locally with `pytest -m models`.
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.10", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install light dependencies
+        run: |
+          sudo apt-get update && sudo apt-get install -y libsndfile1
+          pip install numpy scipy soundfile num2words pytest ruff
+      - name: Lint
+        run: ruff check eco scripts tests
+      - name: Tests
+        run: python -m pytest -q
