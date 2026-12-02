@@ -126,6 +126,9 @@ def test_greedy_combines_helpful_rewrites():
     ("pt", "Me ligue no 3456-0142."),
     ("pt", "O CEP é 20271-110."),
     ("en", "The code is 90210."),
+    ("en", "Dial 911 in an emergency."),
+    ("pt", "Em caso de emergência, disque 190."),
+    ("es", "En una emergencia, llame al 112."),
 ])
 def test_numbers_rewrite_keeps_non_cardinals(lang, text):
     # found by E11: spelling these out as cardinals changes the meaning

@@ -137,19 +137,17 @@ O linter escolhe a reescrita só pela ida e volta, sem ver o gabarito. Depois, c
 ### 21. Primeira versão: piorava tanto quanto melhorava
 Na rodada 1 (`results/e11_lint_v1.jsonl`), 11 itens melhoraram e 9 pioraram, e o português ficou pior no total. As reescritas que pioravam mudavam o sentido ("3rd" → "three rd", "século XXI" → "X. X. I.", "14:45" → "catorce: cuarenta y cinco"), e o juiz de ida e volta as aceitava porque o ASR ouvia exatamente o texto reescrito (D16).
 
-### 22. Com guarda‑corpos: 12 melhoram, 0 pioram, empata com o oráculo
+### 22. Com guarda‑corpos: 11 melhoram, 0 pioram, empata com o oráculo
 | Idioma | WER original | WER com lint | Melhor possível |
 |---|---|---|---|
-| Inglês | 8,5% | 6,2% | 6,2% |
-| Espanhol | 11,7% | 11,0% | 11,0% |
+| Inglês | 8,5% | 6,5% | 6,5% |
+| Espanhol | 11,7% | 11,1% | 11,1% |
 | Português | 16,7% | 14,8% | 14,8% |
-| **Total** | **12,3%** | **10,6%** | **10,6%** |
+| **Total** | **12,3%** | **10,8%** | **10,8%** |
 
 O ganho está quase todo em **moeda** (16% → 2%): "R$ 25" → "vinte e cinco reais", "£8.50" → "eight pounds and fifty pence". O resto vem de ano, porcentagem, e‑mail e siglas curtas. Nomes (57%) não mudam: nenhuma reescrita de texto conserta um nome que o par voz/ouvido não conhece.
-Duas ressalvas honestas:
-- "911" virou "nine hundred and eleven". O ASR entendeu melhor e o gabarito melhorou (21% → 8%), mas a leitura certa é "nine one one". A regra de 5 ou mais dígitos não pega números de emergência de 3 dígitos.
-- Soletrar siglas ajudou aqui com FMI e ONU, mas atrapalhou no E10 e com IBGE. Por isso a regra é testar cada caso, não aplicar sempre.
-
+Histórico: a rodada 2 (`results/e11_lint_v2.jsonl`) tinha 12 melhoras porque reescrevia "Dial 911" como "nine hundred and eleven". O ASR entendia melhor, mas a leitura certa é "nine one one". Números logo depois de "dial/disque/llame al" passaram a ficar como estão, e esta rodada 3 perde esse item de propósito.
+Soletrar siglas ajudou aqui com FMI e ONU, mas atrapalhou no E10 e com IBGE. Por isso a regra é testar cada caso, não aplicar sempre.
 
 ## Tabelas
 
@@ -410,19 +408,19 @@ O linter escolhe a reescrita só com o próprio critério (ida e volta); a colun
 
 | Idioma | Itens | WER original | WER com lint | Melhor possível | Reescritos | Melhoraram | Pioraram |
 |---|---|---|---|---|---|---|---|
-| Inglês | 42 | 8.5% | 6.2% | 6.2% | 4 | 4 | 0 |
-| Espanhol | 42 | 11.7% | 11.0% | 11.0% | 3 | 3 | 0 |
+| Inglês | 42 | 8.5% | 6.5% | 6.5% | 3 | 3 | 0 |
+| Espanhol | 42 | 11.7% | 11.1% | 11.1% | 3 | 3 | 0 |
 | Português | 42 | 16.7% | 14.8% | 14.8% | 5 | 5 | 0 |
-| Total | 126 | 12.3% | 10.6% | 10.6% | 12 | 12 | 0 |
+| Total | 126 | 12.3% | 10.8% | 10.8% | 11 | 11 | 0 |
 
 | Categoria | WER original | WER com lint |
 |---|---|---|
-| currency | 16.0% | 1.9% |
+| currency | 16.3% | 1.9% |
 | web | 31.8% | 29.0% |
-| acronym | 10.2% | 8.1% |
-| phone | 12.1% | 10.2% |
+| acronym | 10.2% | 8.9% |
 | year | 2.3% | 1.1% |
 | percent | 1.4% | 0.5% |
+| phone | 12.1% | 11.3% |
 | plain | 2.1% | 2.1% |
 | cardinal | 1.6% | 1.6% |
 | date | 7.1% | 7.1% |

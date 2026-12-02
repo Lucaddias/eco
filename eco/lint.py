@@ -115,6 +115,9 @@ _NOT_CARDINAL = [
     r"\d{1,2}[:h]\d{2}\b",         # times: 14:45, 6h30
     r"\d+(?:[-–/]\d+)+",          # phones, postcodes, dates: 3456-0142, 20271-110, 25/12
     r"(?<![\d.,])\d{5,}(?!\d|[.,]\d)",  # long digit runs are codes, not quantities: 90210
+    # a number right after "dial/call/ligue/llame..." is read digit by digit: "Dial 911"
+    r"(?i:(?<=\bdial )|(?<=\bcall )|(?<=\bligue )|(?<=\bligue para o )|(?<=\bdisque )|(?<=\bmarque )"
+    r"|(?<=\bllame al )|(?<=\bllama al )|(?<=\bmarca el ))\d+",
 ]
 
 

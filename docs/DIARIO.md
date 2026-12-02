@@ -167,4 +167,8 @@ Conferi o caminho inverso: os `pkill` que eu rodei usavam `scripts/run_all.sh` e
 - ✓ E9 com os 7 idiomas. ✗ O CER do japonês (234%) e do coreano (163%) não fazia sentido: o ASR escreve os dois em alfabeto latino, como no Hindi. Com romanização da referência, fica em 40% e 37% (D18).
 - ✓ **E11 rodada 2: 12 melhoram, 0 pioram**, e o `eco lint` empata com o oráculo (10,6%). A rodada 1 tinha 11 melhoras e 9 pioras.
 
+### 08:00 · E11 rodada 3
+- "Dial 911" virava "nine hundred and eleven" e contava como melhora. Números de discagem agora ficam como estão. A rodada 3 tem 11 melhoras, 0 pioras e WER 10,8%, ainda empatando com o oráculo. Prefiro um ponto a menos e a leitura certa.
+- README ganhou a seção "Limitações".
+
 <!-- continua -->

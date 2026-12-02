@@ -25,7 +25,7 @@ Eco liga dois modelos minúsculos da [Stellon Labs / KittenML](https://stellonla
   - Estúdio: descobre o que confunde a máquina e qual voz é mais clara;
   - Resultados: gráficos dos experimentos.
 - **CLI**: `python -m eco echo "texto" --lang pt --all-voices`.
-- **`eco lint`** (CLI e botão "Sugerir reescrita" no Estúdio): acha palavras que o TTS embaralha e testa reescritas (moeda, números, símbolos, siglas), ficando com a que volta melhor. Exemplo: "O ingresso custa R$ 25." (19% WER) → "O ingresso custa vinte e cinco reais." (0%). Avaliado contra o gabarito (E11): melhora 12 de 126 frases difíceis, não piora nenhuma e empata com o melhor possível (WER 12,3% → 10,6%).
+- **`eco lint`** (CLI e botão "Sugerir reescrita" no Estúdio): acha palavras que o TTS embaralha e testa reescritas (moeda, números, símbolos, siglas), ficando com a que volta melhor. Exemplo: "O ingresso custa R$ 25." (19% WER) → "O ingresso custa vinte e cinco reais." (0%). Avaliado contra o gabarito (E11): melhora 11 de 126 frases difíceis, não piora nenhuma e empata com o melhor possível (WER 12,3% → 10,8%).
 
 ## Achados principais
 
@@ -54,13 +54,24 @@ Ida e volta TTS Nano → ASR Tiny, as mesmas 30 frases do FLORES‑101 em cada i
 
 ```bash
 uv venv --python 3.12 .venv && uv pip install --python .venv/bin/python -e ".[dev]"
-.venv/bin/python -m pytest              # 115 testes rápidos
+.venv/bin/python -m pytest              # 134 testes rápidos (sem baixar modelos)
 .venv/bin/python -m eco serve           # app
 ./scripts/run_everything.sh             # todos os experimentos (horas; retomável)
 .venv/bin/python scripts/summarize.py --write-docs
 ```
 
+Para japonês no Kitten‑TTS 2 Mini, instale também o extra `ja`: `uv pip install --python .venv/bin/python -e ".[ja]"`.
+
 `transformers<5` é obrigatório (a 5.x quebra o ASR; ver D2). No macOS, dentro de pasta sincronizada pelo iCloud, use `.venv.nosync` (D8).
+
+## Limitações
+
+- **"Inteligível para um ASR" não é "agradável para um humano".** Todas as notas vêm de um único reconhecedor (Kitten‑ASR Tiny). Uma voz que soa natural pode errar mais aqui, e vice‑versa. Não há ouvintes humanos no benchmark.
+- **O juiz também erra.** Parte do erro medido é do ASR, não do TTS: nomes estrangeiros, sotaque de idiomas pouco treinados e, sob vozes concorrentes, loops do decodificador.
+- **Amostras pequenas fora do E1.** E2 a E9 usam 20 frases por idioma. Diferenças de 1–2 pontos ficam dentro do ruído (veja os intervalos de 95% em RESULTADOS).
+- **Hindi, japonês e coreano são aproximados.** O ASR responde em alfabeto latino, e a comparação usa uma romanização própria (D9, D18).
+- **Heurísticas declaradas.** "Nome próprio" é "palavra com maiúscula fora do início da frase" (inválida em alemão, que fica de fora), e o `eco lint` cobre só moeda, números, símbolos e siglas em en/pt/es.
+- **Uma máquina.** As velocidades são de um Mac com Apple Silicon (TTS na CPU, ASR no MPS), dividido com outros processos durante parte dos testes.
 
 ## Ouça
 

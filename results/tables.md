@@ -254,19 +254,19 @@ O linter escolhe a reescrita só com o próprio critério (ida e volta); a colun
 
 | Idioma | Itens | WER original | WER com lint | Melhor possível | Reescritos | Melhoraram | Pioraram |
 |---|---|---|---|---|---|---|---|
-| Inglês | 42 | 8.5% | 6.2% | 6.2% | 4 | 4 | 0 |
-| Espanhol | 42 | 11.7% | 11.0% | 11.0% | 3 | 3 | 0 |
+| Inglês | 42 | 8.5% | 6.5% | 6.5% | 3 | 3 | 0 |
+| Espanhol | 42 | 11.7% | 11.1% | 11.1% | 3 | 3 | 0 |
 | Português | 42 | 16.7% | 14.8% | 14.8% | 5 | 5 | 0 |
-| Total | 126 | 12.3% | 10.6% | 10.6% | 12 | 12 | 0 |
+| Total | 126 | 12.3% | 10.8% | 10.8% | 11 | 11 | 0 |
 
 | Categoria | WER original | WER com lint |
 |---|---|---|
-| currency | 16.0% | 1.9% |
+| currency | 16.3% | 1.9% |
 | web | 31.8% | 29.0% |
-| acronym | 10.2% | 8.1% |
-| phone | 12.1% | 10.2% |
+| acronym | 10.2% | 8.9% |
 | year | 2.3% | 1.1% |
 | percent | 1.4% | 0.5% |
+| phone | 12.1% | 11.3% |
 | plain | 2.1% | 2.1% |
 | cardinal | 1.6% | 1.6% |
 | date | 7.1% | 7.1% |
