@@ -37,3 +37,12 @@ def test_best_match_picks_alternative():
 def test_best_match_counts_errors():
     it = Item("acronym", "The FBI came.", ["the f b i came"])
     assert best_match(it, "the effbee eye came", "en")["errors"] > 0
+
+
+def test_gold_match_accepts_digits_for_spoken_money():
+    from eco.stress import best_match, gold_match, load_stress
+    it = next(i for i in load_stress("pt") if i.written == "O ingresso custa R$ 25.")
+    hyp = "O ingresso custa 25 reais."
+    assert best_match(it, hyp, "pt")["wer"] > 0
+    assert gold_match(it, hyp, "pt")["wer"] == 0
+    assert gold_match(it, it.spoken[0], "pt")["wer"] == 0

@@ -107,20 +107,33 @@ def _tidy(text: str) -> str:
     return re.sub(r"\s+([.,;:!?])", r"\1", re.sub(r"\s+", " ", text)).strip()
 
 
+# Numbers whose cardinal reading would change the meaning; never spelled out as cardinals.
+# Found by E11: "3rd" -> "three rd", "14:45" -> "catorce: cuarenta y cinco",
+# "3456-0142" -> "três mil ... - cento e quarenta e dois", "90210" -> "noventa mil ...".
+_NOT_CARDINAL = [
+    r"\d+[^\W\d_]+",              # ordinals and units glued to the number: 3rd, 2º, 6h, 5km
+    r"\d{1,2}[:h]\d{2}\b",         # times: 14:45, 6h30
+    r"\d+(?:[-–/]\d+)+",          # phones, postcodes, dates: 3456-0142, 20271-110, 25/12
+    r"(?<![\d.,])\d{5,}(?!\d|[.,]\d)",  # long digit runs are codes, not quantities: 90210
+]
+
+
 def rewrite_numbers(text: str, lang: str) -> str:
-    """Spell out numbers, except money amounts (left to `rewrite_currency`)."""
+    """Spell out plain quantities. Money (left to `rewrite_currency`), ordinals,
+    times, phone numbers and codes are kept as written."""
+    keep = list(_NOT_CARDINAL)
     table = CURRENCY.get(lang, {})
     if table:
         syms = "|".join(re.escape(k) for k in sorted(table, key=len, reverse=True))
-        money = re.compile(rf"(?:{syms})\s?\d[\d.,]*\d?|\d[\d.,]*\s?(?:{syms})(?!\w)")
-        parts, last = [], 0
-        for m in money.finditer(text):
-            parts.append(_expand_numbers(text[last:m.start()], lang))
-            parts.append(m.group(0))
-            last = m.end()
-        parts.append(_expand_numbers(text[last:], lang))
-        return re.sub(r"\s+", " ", "".join(parts)).strip()
-    return re.sub(r"\s+", " ", _expand_numbers(text, lang)).strip()
+        keep.append(rf"(?:{syms})\s?\d[\d.,]*\d?|\d[\d.,]*\s?(?:{syms})(?!\w)")
+    protect = re.compile("|".join(f"(?:{k})" for k in keep))
+    parts, last = [], 0
+    for m in protect.finditer(text):
+        parts.append(_expand_numbers(text[last:m.start()], lang))
+        parts.append(m.group(0))
+        last = m.end()
+    parts.append(_expand_numbers(text[last:], lang))
+    return re.sub(r"\s+", " ", "".join(parts)).strip()
 
 
 def rewrite_symbols(text: str, lang: str) -> str:
@@ -131,7 +144,13 @@ def rewrite_symbols(text: str, lang: str) -> str:
 
 def rewrite_acronyms(text: str, lang: str) -> str:
     """Spell short all-caps tokens letter by letter: "FBI" -> "F. B. I."."""
-    return _ACRONYM.sub(lambda m: " ".join(c + "." for c in m.group(1)), text)
+    def spell(m: re.Match) -> str:
+        w = m.group(1)
+        if re.fullmatch(r"[IVXLCDM]+", w):  # roman numeral (século XXI), not an acronym
+            return w
+        return " ".join(c + "." for c in w)
+
+    return _ACRONYM.sub(spell, text)
 
 
 REWRITES = {"moeda": rewrite_currency, "números": rewrite_numbers,

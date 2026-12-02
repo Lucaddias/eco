@@ -226,7 +226,9 @@ def main(write_docs: bool):
         agg = aggregate(e4, ("lang", "condition"))
         v = {(r["lang"], r["condition"]): r for r in agg}
         rows = [[LANG[l], pct(v[(l, "forced")]["wer"]), pct(v[(l, "auto")]["wer"])]
-                for l in COMMON_LANGS + ["hi"] if (l, "forced") in v and (l, "auto") in v]
+                for l in COMMON_LANGS if (l, "forced") in v and (l, "auto") in v]
+        if ("hi", "forced") in v and ("hi", "auto") in v and "wer_rom" in v[("hi", "forced")]:
+            rows.append(["Hindi (WER rom.)", pct(v[("hi", "forced")]["wer_rom"]), pct(v[("hi", "auto")]["wer_rom"])])
         S["tables"].append({"title": "Idioma forçado vs. detecção automática (E4)", "cols": ["Idioma", "Forçado", "Automático"], "rows": rows})
         md.append("\n### E4 · Idioma forçado vs. detecção automática no ASR (WER)\n")
         md.append(md_table(["Idioma", "Forçado", "Automático"], rows))
@@ -239,25 +241,25 @@ def main(write_docs: bool):
         rows = [[LANG[l], pct(v[(l, "int8")]["wer"]), pct(v[(l, "int4")]["wer"]),
                  f"{v[(l, 'int8')]['tts_rtf']:.3f}", f"{v[(l, 'int4')]['tts_rtf']:.3f}"]
                 for l in COMMON_LANGS if (l, "int8") in v and (l, "int4") in v]
-        tot = aggregate(e5, ("condition",))
+        tot = aggregate([x for x in e5 if x["lang"] in COMMON_LANGS], ("condition",))
         S["tables"].append({"title": "Pesos do TTS: int8 vs. int4 (E5)",
                             "cols": ["Idioma", "WER int8", "WER int4", "RTF int8", "RTF int4"], "rows": rows,
                             "note": "int4 = metade do tamanho (8,8 MB vs 17,4 MB por idioma)."})
         md.append("\n### E5 · Pesos do TTS int8 (17,4 MB) vs. int4 (8,8 MB)\n")
         md.append(md_table(["Idioma", "WER int8", "WER int4", "RTF int8", "RTF int4"], rows))
-        md.append("\nTotal: " + ", ".join(f"{r['condition']} WER {pct(r['wer'])}" for r in tot))
+        md.append("\nTotal (7 idiomas, sem Hindi): " + ", ".join(f"{r['condition']} WER {pct(r['wer'])}" for r in tot))
 
     # ----------------------------------------------------------- E6 stress
     e6 = load_records(RES / "e6_stress.jsonl")
     every += e6
     if e6:
-        from eco.stress import best_match, load_stress
+        from eco.stress import gold_match, load_stress
         items = {l: load_stress(l) for l in {x["lang"] for x in e6}}
         bycat = defaultdict(lambda: [0, 0])
         worst = []
         for x in e6:
             it = items[x["lang"]][x["idx"]]
-            b = best_match(it, x["hyp"], x["lang"])
+            b = gold_match(it, x["hyp"], x["lang"])
             bycat[(it.category, x["lang"])][0] += b["errors"]
             bycat[(it.category, x["lang"])][1] += b["ref_words"]
             worst.append((b["wer"], x["lang"], it.category, it.written, x["hyp"], x["voice"]))
@@ -270,7 +272,7 @@ def main(write_docs: bool):
         gold = defaultdict(lambda: [0, 0])
         for x in e10:
             it = items[x["lang"]][x["idx"]]
-            b = best_match(it, x["hyp"], x["lang"])
+            b = gold_match(it, x["hyp"], x["lang"])
             gold[(it.category, x["lang"])][0] += b["errors"]
             gold[(it.category, x["lang"])][1] += b["ref_words"]
         if e10:

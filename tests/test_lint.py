@@ -117,3 +117,24 @@ def test_greedy_tries_fewer_candidates_than_exhaustive():
 def test_greedy_combines_helpful_rewrites():
     r = lint_sentence(CountingEco(), "I have 4 cats and 4 dogs", "en")
     assert r.best == "números" and r.improves
+
+
+@pytest.mark.parametrize("lang,text", [
+    ("en", "He finished 3rd in the race."),
+    ("pt", "A Sra. Costa chegou às 6h."),
+    ("es", "El vuelo aterriza a las 14:45."),
+    ("pt", "Me ligue no 3456-0142."),
+    ("pt", "O CEP é 20271-110."),
+    ("en", "The code is 90210."),
+])
+def test_numbers_rewrite_keeps_non_cardinals(lang, text):
+    # found by E11: spelling these out as cardinals changes the meaning
+    assert rewrite_numbers(text, lang) == text
+
+
+def test_numbers_rewrite_still_spells_quantities():
+    assert rewrite_numbers("Comprei 3 livros e 1250 folhas.", "pt") == "Comprei três livros e mil, duzentos e cinquenta folhas."
+
+
+def test_roman_numerals_are_not_acronyms():
+    assert rewrite_acronyms("Estamos no século XXI e a ONU", "pt") == "Estamos no século XXI e a O. N. U."

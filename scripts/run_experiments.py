@@ -110,7 +110,7 @@ def exp_lint(eco, a):
     judge original vs. chosen output against the gold spoken forms of the stress set."""
     import json
     from eco.lint import lint_sentence
-    from eco.stress import best_match, load_stress, stress_langs
+    from eco.stress import best_match, gold_match, load_stress, stress_langs
 
     out = RES / "e11_lint.jsonl"
     done = {(d["lang"], d["idx"]) for d in map(json.loads, out.open())} if out.exists() else set()
@@ -121,10 +121,14 @@ def exp_lint(eco, a):
                 if (lang, i) in done:
                     continue
                 r = lint_sentence(eco, it.written, lang, voices)
-                gold = {k: sum(best_match(it, h, lang)["wer"] for h in hs) / len(hs) for k, hs in r.hyps.items()}
+                # gold: closest acceptable reading; "25 reais" for "vinte e cinco reais" is correct
+                gold = {k: sum(gold_match(it, h, lang)["wer"] for h in hs) / len(hs) for k, hs in r.hyps.items()}
+                # strict (v1 of this experiment): numbers in the hypothesis are not expanded
+                strict = {k: sum(best_match(it, h, lang)["wer"] for h in hs) / len(hs) for k, hs in r.hyps.items()}
                 f.write(json.dumps({"lang": lang, "idx": i, "category": it.category, "written": it.written,
                                     "chosen": r.best, "chosen_text": r.rewrites[r.best], "lint_scores": r.scores,
-                                    "gold_wer": gold, "risky": r.risky}, ensure_ascii=False) + "\n")
+                                    "gold_wer": gold, "gold_wer_strict": strict, "risky": r.risky,
+                                    "rewrites": r.rewrites, "hyps": r.hyps}, ensure_ascii=False) + "\n")
                 f.flush()
             print(f"[lint] {lang} done", flush=True)
 
@@ -163,9 +167,14 @@ def exp_minilangs(eco, a):
     from eco.engine import MINI_EXTRA_LANGS, TTS_MODELS
 
     e = _with_tts(eco, TTS_MODELS["mini"][0])
-    jobs = [(lang, v, i, s) for lang in MINI_EXTRA_LANGS for v in e.voices[lang][:2]
-            for i, s in enumerate(load_flores(lang, n=a.n))]
-    run(e, jobs, RES / "e9_minilangs.jsonl", condition="mini")
+    for lang in MINI_EXTRA_LANGS:
+        try:  # some front-ends need optional packages (ja: pyopenjtalk); skip, don't abort
+            e.speak("1", voice=e.voices[lang][0], lang=lang)
+        except Exception as err:  # noqa: BLE001
+            print(f"[skip] {lang}: {type(err).__name__}: {err}", flush=True)
+            continue
+        jobs = [(lang, v, i, s) for v in e.voices[lang][:2] for i, s in enumerate(load_flores(lang, n=a.n))]
+        run(e, jobs, RES / "e9_minilangs.jsonl", condition="mini")
 
 
 EXPS = {k[4:]: v for k, v in globals().items() if k.startswith("exp_")}

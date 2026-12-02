@@ -12,6 +12,8 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest", "ruff"]
+# Japanese front-end of Kitten-TTS 2 Mini (misaki ja)
+ja = ["pyopenjtalk", "fugashi", "unidic-lite", "jaconv", "mojimoji"]
 # light set for the fast test suite (no torch / kittenml), used by CI
 test = ["numpy", "scipy", "soundfile", "num2words", "pytest", "ruff"]
 

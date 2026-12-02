@@ -53,3 +53,24 @@ def best_match(item: Item, hyp: str, lang: str) -> dict:
         if best is None or cand["wer"] < best["wer"]:
             best = cand
     return best
+
+
+def gold_match(item: Item, hyp: str, lang: str) -> dict:
+    """Like `best_match`, but a hypothesis also counts as correct if it matches an
+    acceptable reading once numbers and money are written the same way on both sides.
+
+    Why: the ASR often *writes* digits ("O ingresso custa 25 reais.") for a perfectly
+    spoken "vinte e cinco reais". Strict matching charged that to the TTS (E10 pt
+    currency 44% strict vs 5% here). Expanding alone is not enough either ("3:30 PM"
+    expands badly), so we take the better of the two views.
+    """
+    from .lint import canonical_money  # local import: lint depends on metrics only
+
+    best = best_match(item, hyp, lang)
+    h = normalize(canonical_money(hyp, lang), lang).split()
+    for ref in [item.written, *item.spoken]:
+        r = normalize(canonical_money(ref, lang), lang).split()
+        e = align(r, h).errors
+        if e / max(len(r), 1) < best["wer"]:
+            best = {"errors": e, "ref_words": len(r), "matched": ref, "wer": e / max(len(r), 1)}
+    return best
