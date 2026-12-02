@@ -47,3 +47,14 @@ def test_hindi_comes_back_romanized(eco):
     hyp = eco.hear(eco.speak("नमस्ते, आप कैसे हैं?", lang="hi"), lang="hi")
     latin = sum(c.isascii() and c.isalpha() for c in hyp)
     assert latin > len(hyp) * 0.5, hyp
+
+
+def test_lint_fixes_money_and_keeps_meaning(eco):
+    """Core E11 claim on real models: verbalizing money round-trips better, and
+    rewrites that would change the meaning are never proposed."""
+    from eco.lint import lint_sentence
+
+    r = lint_sentence(eco, "O ingresso custa R$ 25.", "pt", eco.voices["pt"][:2])
+    assert r.best == "moeda" and r.improves
+    r = lint_sentence(eco, "He finished 3rd in the race.", "en", eco.voices["en"][:2])
+    assert "three rd" not in " ".join(r.rewrites.values())

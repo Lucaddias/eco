@@ -12,7 +12,7 @@ Os testes ficam em dois grupos:
 | `test_server.py` | API HTTP completa (rotas, validação, path traversal, Hindi romanizado) com um **modelo falso** | não | ~3 s |
 | `test_summarize.py` | `scripts/summarize.py` de ponta a ponta sobre JSONLs sintéticos de todos os experimentos (E1–E10), mais o caso "sem resultados" | não | < 1 s |
 | `test_cli.py` | Diff colorido do terminal e o parser da CLI | não | < 1 s |
-| `test_models.py` | Integração real: TTS → ASR de ponta a ponta | **sim** (marcado `models`) | ~30 s (+ download de ~1 GB na 1ª vez) |
+| `test_models.py` | Integração real: TTS → ASR de ponta a ponta e `eco lint` com modelos (8 testes) | **sim** (marcado `models`) | ~30 s (+ download de ~1 GB na 1ª vez) |
 
 ## Como rodar
 
