@@ -88,4 +88,20 @@ Nasceram o E8 (tamanho × inteligibilidade) e o E9 (7 idiomas extras do Mini). (
 ### 20:04 · Testes
 93 testes: 86 rápidos (sem modelos; API HTTP com modelo falso) + 7 de integração com os modelos reais, todos passando. Um dos de integração documenta o achado do Hindi romanizado.
 
+### 20:05 · ✗ Pipeline morto de fora
+O shell do `run_all.sh` e o `caffeinate` foram encerrados (exit 144) sem eu ter mandado. O Python ficou órfão (pai = launchd). Causa provável: um `pkill` de outra sessão ou o próprio ambiente. ✓ Reiniciado com `nohup`, encadeando as duas baterias e o resumo (`scripts/run_everything.sh`). O JSONL retomável evitou qualquer perda.
+
+### 20:06 · CLI
+`python -m eco echo "…" --all-voices` mostrou que as **4 vozes em português** fazem "campainhas" voltar como "campanhias"/"campaninhas". Um erro igual em todas as vozes aponta para o fonemizador do TTS (o "nh" depois do ditongo), não para uma voz específica.
+
+### 21:05 · ✗ ASR 8× mais lento: swap
+O E1 caiu para ~7 frases/min. O RTF do ASR subiu de **0,26** (primeiras 100 frases) para **2,07** (últimas 100), enquanto o do TTS ficou estável (0,08).
+- Primeira suspeita: GPU disputada com a sessão vizinha (`ouvido`, 441% de CPU). ✗ **Refutada**: um processo *novo* no mesmo momento mediu RTF 0,12 no MPS (e 0,28 na CPU).
+- Causa real: **swap de 16 GB / 17 GB**. Três sessões carregando modelos de fala em 24 GB de RAM, e o processo de longa duração foi paginado para disco (RSS de 15 MB).
+- ✓ `Eco.hear` passou a chamar `torch.mps.empty_cache()` depois de cada chamada, e o processo foi reiniciado.
+- ✓ **Escopo reduzido** para caber numa máquina compartilhada: E1 com 30 frases/voz (o resumo usa as mesmas 30 em todos os idiomas, inclusive no inglês, que já tinha 50) e experimentos secundários com 20 frases.
+
+### 21:12 · Hipótese refutada: "o TTS corta o fim de frases longas"
+Uma transcrição parecia terminar cedo ("…throughout the late"). Contei os registros do E1 em que a transcrição perde 2 ou mais palavras finais: **0 de 620**. O "corte" era meu `print` truncando em 160 caracteres.
+
 <!-- continua -->
