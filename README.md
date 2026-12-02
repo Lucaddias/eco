@@ -16,6 +16,8 @@ Eco liga dois modelos minúsculos da [Stellon Labs / KittenML](https://stellonla
   - E7: viés de contexto com nomes próprios
   - E8: Pico 7M × Nano 17M × Mini 82M
   - E9: os idiomas extras do Mini
+  - E10: TTS lendo a forma falada ideal (isola o front-end de texto)
+  - E11: avaliação do `eco lint` contra o gabarito
 - **App Eco Coach** (`python -m eco serve` → http://127.0.0.1:8790), com três abas:
   - Treino de pronúncia: diff colorido palavra a palavra e clique na palavra para ouvi‑la devagar;
   - Estúdio: descobre o que confunde a máquina e qual voz é mais clara;
