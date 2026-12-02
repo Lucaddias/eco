@@ -185,4 +185,7 @@ Conferi o caminho inverso: os `pkill` que eu rodei usavam `scripts/run_all.sh` e
 
 - O mesmo limite de 5 nomes vale agora para o campo do Estúdio (com aviso dos nomes ignorados) e para `--names` na CLI.
 
+### 11:30 · `eco lint` ~40% mais rápido
+- O ASR era chamado uma vez por candidato; agora transcreve todos os candidatos × vozes num lote só por rodada. Com o modelo aquecido: 11,7 → 7,3 s, 6,5 → 3,6 s e 2,9 → 1,7 s nas três frases de teste, com as mesmas notas e a mesma escolha.
+
 <!-- continua -->

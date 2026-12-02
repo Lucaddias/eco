@@ -243,9 +243,12 @@ def lint_sentence(eco, text: str, lang: str, voices: list[str] | None = None,
     def evaluate(cands: dict[str, str]):
         res.rewrites.update(cands)
         refs = list(res.rewrites.values())
-        for name, cand in cands.items():
-            audios = [eco.speak(cand, voice=v, lang=lang) for v in voices]
-            res.hyps[name] = eco.hear(audios, lang=lang)
+        # one ASR batch for every candidate x voice: far fewer GPU round trips than one per candidate
+        names = list(cands)
+        audios = [eco.speak(cands[n], voice=v, lang=lang) for n in names for v in voices]
+        heard = eco.hear(audios, lang=lang) if audios else []
+        for k, name in enumerate(names):
+            res.hyps[name] = heard[k * len(voices):(k + 1) * len(voices)]
         # rescore everything against the (possibly grown) set of equivalent references
         for name, hyps in res.hyps.items():
             res.scores[name] = sum(best_wer(refs, h, lang) for h in hyps) / len(hyps)

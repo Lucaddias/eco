@@ -101,7 +101,8 @@ class CountingEco(FakeEco):
         self.calls = 0
 
     def hear(self, audios, lang=None):
-        self.calls += 1
+        self.calls += len(audios)  # audios transcribed (candidates x voices)
+        self.batches = getattr(self, "batches", 0) + 1
         return [a.replace("4", "for").replace("percent", "per cent") for a in audios]
 
 
@@ -110,7 +111,8 @@ def test_greedy_tries_fewer_candidates_than_exhaustive():
     g, e = CountingEco(), CountingEco()
     rg = lint_sentence(g, text, "en")
     lint_sentence(e, text, "en", exhaustive=True)
-    assert g.calls <= 6 < e.calls
+    assert g.calls <= 6 * 2 < e.calls  # FakeEco has 2 voices
+    assert g.batches <= 2 and e.batches == 1  # one ASR batch per round
     assert rg.scores[rg.best] <= rg.scores["original"]
 
 
