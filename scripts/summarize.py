@@ -57,7 +57,9 @@ def main(write_docs: bool):
     every = []
 
     # ------------------------------------------------------------ E1 voices
-    e1 = load_records(RES / "e1_voices.jsonl")
+    # E1 ran 50 sentences/voice for English before the scope cut (DIARIO 21:05); keep the
+    # parallel comparison fair by using the same first 30 sentences in every language.
+    e1 = [x for x in load_records(RES / "e1_voices.jsonl") if x["idx"] < 30]
     every += e1
     if e1:
         rows = []

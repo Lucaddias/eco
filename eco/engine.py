@@ -105,8 +105,22 @@ class Eco:
              context: str = "") -> str | list[str]:
         """Transcribe one waveform or a list of waveforms (batched)."""
         lang_name = ASR_LANG_NAME.get(lang) if lang else None
-        if isinstance(audio, list):
-            items = [(np.asarray(a, dtype=np.float32), sr) for a in audio]
-            return self.asr.transcribe(items, context=context, language=lang_name)
-        return self.asr.transcribe((np.asarray(audio, dtype=np.float32), sr),
-                                   context=context, language=lang_name)
+        try:
+            if isinstance(audio, list):
+                items = [(np.asarray(a, dtype=np.float32), sr) for a in audio]
+                return self.asr.transcribe(items, context=context, language=lang_name)
+            return self.asr.transcribe((np.asarray(audio, dtype=np.float32), sr),
+                                       context=context, language=lang_name)
+        finally:
+            self._release_cache()
+
+    def _release_cache(self) -> None:
+        """Return cached GPU memory to the OS after each call.
+
+        Without this, a multi-hour benchmark on MPS kept growing its cache until
+        macOS swapped it out and ASR slowed down 8x (docs/DIARIO.md, 21:05).
+        """
+        if self.asr_device in ("mps", "cuda"):
+            import torch
+
+            (torch.mps if self.asr_device == "mps" else torch.cuda).empty_cache()
