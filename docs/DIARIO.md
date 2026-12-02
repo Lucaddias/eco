@@ -122,4 +122,15 @@ Um linter de TTS: gera reescritas, faz a ida e volta de cada uma e recomenda a m
   - "€ 1,5 milhão": 38% → 0%.
 - E11 criado para medir o linter contra o gabarito, sem que ele veja o gabarito.
 
+### 21:35 · E1 completo (1.350 idas e voltas, 37 vozes)
+- Ranking: en 4,0% < es 6,8% < pt 8,0% < fr 8,5% < it 12,5% < de 14,1% < ru 20,7%.
+- Nomes próprios: ~60% dos erros em en/pt.
+- A voz quase não importa (1,0–1,2×), salvo no russo (1,3×).
+- ✗ **Falha da minha heurística**: o alemão aparecia com "31,5% de nomes", porque todo substantivo alemão é maiúsculo. Saiu da análise de nomes.
+- Três hipóteses testadas nos próprios dados:
+  - ✓ **Consoantes dobradas no italiano**: 14% das trocas (contra 0–8% nos outros idiomas, quase só em nomes).
+  - ✗ "ASR prefere grafia de Portugal": só comitê → comité.
+  - ✗ "O russo erra pelas terminações de caso": 26% das trocas, igual aos outros idiomas.
+- Achado extra: 16% (es) e 11% (pt) das trocas são só de acento.
+
 <!-- continua -->

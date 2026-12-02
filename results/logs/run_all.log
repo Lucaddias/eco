@@ -171,3 +171,6 @@
 [clean] de 40/160      88s  eta    263s
 [clean] es 48/160     104s  eta    243s
 [clean] es 56/160     117s  eta    217s
+[clean] es 60/160     129s  eta    215s
+[clean] it 68/160     148s  eta    200s
+[clean] it 76/160     163s  eta    180s

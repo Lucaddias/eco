@@ -119,6 +119,6 @@ Alemão fica de fora: todo substantivo alemão é maiúsculo, e a heurística co
 
 ### E2 · Robustez a ruído (WER, primeira voz de cada idioma)
 
-| Condição | Inglês | Alemão | Espanhol | Média (7) | Hindi (CER rom.) |
-|---|---|---|---|---|---|
-| clean | 3.8% | 14.1% | 9.8% | 9.2% | – |
+| Condição | Inglês | Alemão | Espanhol | Italiano | Média (7) | Hindi (CER rom.) |
+|---|---|---|---|---|---|---|
+| clean | 3.8% | 14.1% | 7.2% | 10.4% | 8.9% | – |
