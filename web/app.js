@@ -213,6 +213,16 @@ function renderHistory() {
 $("#c-clear").addEventListener("click", () => { if (confirm("Apagar o histórico deste navegador?")) { store.set("history", []); renderHistory(); } });
 
 /* ============================================================== STUDIO */
+const EXAMPLES = {
+  en: "Dr. Ehud Ur said the 4-month-old mice are no longer diabetic.",
+  pt: "O ingresso custa R$ 25 e o IBGE divulgou alta de 15%.",
+  es: "El Dr. García pagó 8,50 € por el billete del 3 de marzo.",
+  de: "Dr. Müller zahlte am 3. März 25 € für das Ticket.",
+  fr: "Le Dr Dupont a payé 25 € le 3 mars.",
+  it: "Il dottor Rossi ha pagato 25 € il 3 marzo.",
+  ru: "Доктор Иванов заплатил 25 евро 3 марта.",
+  hi: "डॉक्टर शर्मा ने 3 मार्च को 25 रुपये दिए।",
+};
 const S = { lang: $("#s-lang"), voice: $("#s-voice"), speed: $("#s-speed"), text: $("#s-text"), status: $("#s-status") };
 $("#s-go").addEventListener("click", async (e) => {
   const b = e.currentTarget; b.disabled = true; S.status.textContent = "sintetizando e transcrevendo…";
@@ -356,7 +366,12 @@ async function loadResults() {
   C.lang.addEventListener("change", () => { fillVoice(C.voice, C.lang.value); save(); newSentence(); });
   C.voice.addEventListener("change", save);
   C.level.addEventListener("change", newSentence);
-  S.lang.addEventListener("change", () => { fillVoice(S.voice, S.lang.value); save(); });
+  const isExample = () => Object.values(EXAMPLES).includes(S.text.value.trim());
+  S.lang.addEventListener("change", () => {
+    fillVoice(S.voice, S.lang.value); save();
+    if (isExample()) S.text.value = EXAMPLES[S.lang.value] || S.text.value;
+  });
+  if (isExample()) S.text.value = EXAMPLES[S.lang.value] || S.text.value;
   bindSpeed(C.speed, $("#c-speed-o")); bindSpeed(S.speed, $("#s-speed-o"));
   renderHistory();
   newSentence();

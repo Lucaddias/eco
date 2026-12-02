@@ -181,3 +181,10 @@
 [clean] ru 108/160     253s  eta    122s
 [clean] ru 116/160     272s  eta    103s
 [clean] ru 120/160     291s  eta     97s
+[clean] fr 128/160     307s  eta     77s
+[clean] fr 136/160     324s  eta     57s
+[clean] fr 140/160     338s  eta     48s
+[clean] hi 148/160     360s  eta     29s
+[clean] hi 156/160     384s  eta     10s
+[clean] hi 160/160     427s  eta      0s
+[white20] en 8/160      13s  eta    246s
