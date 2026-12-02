@@ -393,6 +393,16 @@ def main(write_docs: bool):
         md.append("\n### E7 · Contexto do ASR com os nomes próprios da frase\n")
         md.append(md_table(["Idioma", "WER sem contexto", "WER com nomes", "Erro em nomes (sem)", "Erro em nomes (com)",
                             "Erro no resto (sem)", "Erro no resto (com)"], rows))
+        # D19: the `--auto-names` context (+ sentence-initial names, capped at 5, German-safe)
+        auto = [[LANG[l]] + [pct(aggregate(xs, ("lang",))[0]["wer"]) if xs else "–"
+                             for xs in ([x for x in e7 if x["lang"] == l and x["condition"] == c]
+                                        for c in ("nocontext", "names", "names_auto"))]
+                for l in COMMON_LANGS if any(x["lang"] == l and x["condition"] == "names_auto" for x in e7)]
+        if auto:
+            cols = ["Idioma", "Sem contexto", "Nomes (heurística E1)", "Nomes automáticos (D19)"]
+            S["tables"].append({"title": "Contexto automático do --auto-names (E7, D19)", "cols": cols, "rows": auto})
+            md.append("\n#### E7 · WER com o contexto automático do `--auto-names` (D19)\n")
+            md.append(md_table(cols, auto))
 
     # ------------------------------------------------------------ E8 sizes
     e8 = load_records(RES / "e8_sizes.jsonl")

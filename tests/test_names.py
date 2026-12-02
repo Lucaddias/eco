@@ -54,3 +54,11 @@ def test_sentence_initial_names_with_vocabulary():
     assert proper_nouns("Wojciech moved from Gdańsk to Worcester.", "en") == ["Wojciech", "Gdańsk", "Worcester"]
     assert proper_nouns("The cat met Sara. Then she left.", "en") == ["Sara"]
     assert proper_nouns("Ontem Siobhan viu o Joaquín.", "pt") == ["Siobhan", "Joaquín"]
+
+
+def test_context_names_capped_and_german_safe():
+    from eco.names import context_names
+    t = "Ana viu Bia, Caio, Duda, Edu, Fábio e Gil."
+    assert len(context_names(t, "pt")) == 5
+    assert context_names("Wojciech moved to Gdańsk.", "en") == ["Wojciech", "Gdańsk"]
+    assert "Hund" not in context_names("Hund und Katze sahen Anna.", "de")  # no initial-word rule in German

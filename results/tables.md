@@ -1,4 +1,4 @@
-Gerado em 2026-12-02 por `scripts/summarize.py`. 6.742 idas e voltas. 19.7 h de fala sintetizada. WER médio em 7 idiomas (áudio limpo): 10.7%. TTS 14× mais rápido que tempo real.
+Gerado em 2026-12-02 por `scripts/summarize.py`. 6.902 idas e voltas. 20.2 h de fala sintetizada. WER médio em 7 idiomas (áudio limpo): 10.7%. TTS 14× mais rápido que tempo real.
 
 ### E1 · Inteligibilidade de ida e volta por idioma (todas as vozes)
 
@@ -286,6 +286,18 @@ O linter escolhe a reescrita só com o próprio critério (ida e volta); a colun
 | Português | 8.1% | 6.9% | 41.8% | 25.4% | 3.5% | 3.7% |
 | Russo | 19.6% | 18.9% | 58.2% | 50.9% | 13.7% | 13.5% |
 | Francês | 8.2% | 7.8% | 37.1% | 30.6% | 4.7% | 4.4% |
+
+#### E7 · WER com o contexto automático do `--auto-names` (D19)
+
+| Idioma | Sem contexto | Nomes (heurística E1) | Nomes automáticos (D19) |
+|---|---|---|---|
+| Inglês | 3.8% | 2.9% | 2.8% |
+| Alemão | 14.1% | 13.2% | 13.4% |
+| Espanhol | 7.2% | 6.6% | 6.5% |
+| Italiano | 10.5% | 9.9% | 9.6% |
+| Português | 8.1% | 6.9% | 6.4% |
+| Russo | 19.6% | 18.9% | 18.9% |
+| Francês | 8.2% | 7.8% | 7.8% |
 
 ### E8 · Tamanho do TTS × inteligibilidade (mesmas frases, 2 vozes por idioma)
 

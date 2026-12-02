@@ -1,0 +1,25 @@
+Fetching 5 files:   0%|          | 0/5 [00:00<?, ?it/s]Fetching 5 files: 100%|██████████| 5/5 [00:00<00:00, 3837.42it/s]
+[names_vocab] en 8/160      15s  eta    288s
+[names_vocab] en 16/160      23s  eta    206s
+[names_vocab] en 20/160      30s  eta    213s
+[names_vocab] de 28/160      45s  eta    214s
+[names_vocab] de 36/160      99s  eta    342s
+[names_vocab] de 40/160     108s  eta    323s
+[names_vocab] es 48/160     121s  eta    283s
+[names_vocab] es 56/160     131s  eta    243s
+[names_vocab] es 60/160     139s  eta    232s
+[names_vocab] it 68/160     156s  eta    211s
+[names_vocab] it 76/160     168s  eta    186s
+[names_vocab] it 80/160     176s  eta    176s
+[names_vocab] pt 88/160     193s  eta    158s
+[names_vocab] pt 96/160     204s  eta    136s
+[names_vocab] pt 100/160     215s  eta    129s
+[names_vocab] ru 108/160     234s  eta    113s
+[names_vocab] ru 116/160     248s  eta     94s
+[names_vocab] ru 120/160     259s  eta     86s
+[names_vocab] fr 128/160     272s  eta     68s
+[names_vocab] fr 136/160     285s  eta     50s
+[names_vocab] fr 140/160     294s  eta     42s
+[names_vocab] hi 148/160     311s  eta     25s
+[names_vocab] hi 156/160     326s  eta      8s
+[names_vocab] hi 160/160     338s  eta      0s

@@ -135,13 +135,16 @@ def exp_lint(eco, a):
 
 def exp_context(eco, a):
     """E7: ASR context biasing with the proper nouns of each sentence."""
-    from eco.names import proper_nouns
+    from eco.names import context_names, proper_nouns
 
     jobs = list(jobs_for(eco, ALL_LANGS, a.n, voices="first"))
     out = RES / "e7_context.jsonl"
     run(eco, jobs, out, condition="nocontext")
     run(eco, jobs, out, condition="names",
         context=lambda lang, text: ", ".join(proper_nouns(text)))
+    # D19: what `--auto-names` uses: + sentence-initial names, capped at 5, German-safe
+    run(eco, jobs, out, condition="names_auto",
+        context=lambda lang, text: ", ".join(context_names(text, lang)))
 
 
 def exp_respell(eco, a):

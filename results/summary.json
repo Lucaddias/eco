@@ -666,6 +666,59 @@
    ]
   },
   {
+   "title": "Contexto automático do --auto-names (E7, D19)",
+   "cols": [
+    "Idioma",
+    "Sem contexto",
+    "Nomes (heurística E1)",
+    "Nomes automáticos (D19)"
+   ],
+   "rows": [
+    [
+     "Inglês",
+     "3.8%",
+     "2.9%",
+     "2.8%"
+    ],
+    [
+     "Alemão",
+     "14.1%",
+     "13.2%",
+     "13.4%"
+    ],
+    [
+     "Espanhol",
+     "7.2%",
+     "6.6%",
+     "6.5%"
+    ],
+    [
+     "Italiano",
+     "10.5%",
+     "9.9%",
+     "9.6%"
+    ],
+    [
+     "Português",
+     "8.1%",
+     "6.9%",
+     "6.4%"
+    ],
+    [
+     "Russo",
+     "19.6%",
+     "18.9%",
+     "18.9%"
+    ],
+    [
+     "Francês",
+     "8.2%",
+     "7.8%",
+     "7.8%"
+    ]
+   ]
+  },
+  {
    "title": "Tamanho do TTS × inteligibilidade (E8)",
    "cols": [
     "Idioma",
@@ -1786,8 +1839,8 @@
   ]
  },
  "kpis": {
-  "sentences": 6742,
-  "audio_hours": 19.673729166666668,
+  "sentences": 6902,
+  "audio_hours": 20.229131944444443,
   "wer_7langs": 0.10657683552438972,
   "tts_x_realtime": 14.180923465106718
  }

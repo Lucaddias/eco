@@ -1,0 +1,25 @@
+Fetching 5 files:   0%|          | 0/5 [00:00<?, ?it/s]Fetching 5 files: 100%|██████████| 5/5 [00:00<00:00, 3528.78it/s]
+[names_auto] en 8/160      18s  eta    338s
+[names_auto] en 16/160      25s  eta    225s
+[names_auto] en 20/160      31s  eta    214s
+[names_auto] de 28/160      45s  eta    214s
+[names_auto] de 36/160      55s  eta    190s
+[names_auto] de 40/160      64s  eta    192s
+[names_auto] es 48/160      76s  eta    177s
+[names_auto] es 56/160      85s  eta    158s
+[names_auto] es 60/160      95s  eta    159s
+[names_auto] it 68/160     109s  eta    147s
+[names_auto] it 76/160     120s  eta    133s
+[names_auto] it 80/160     131s  eta    131s
+[names_auto] pt 88/160     144s  eta    118s
+[names_auto] pt 96/160     156s  eta    104s
+[names_auto] pt 100/160     166s  eta    100s
+[names_auto] ru 108/160     183s  eta     88s
+[names_auto] ru 116/160     196s  eta     74s
+[names_auto] ru 120/160     210s  eta     70s
+[names_auto] fr 128/160     221s  eta     55s
+[names_auto] fr 136/160     232s  eta     41s
+[names_auto] fr 140/160     243s  eta     35s
+[names_auto] hi 148/160     259s  eta     21s
+[names_auto] hi 156/160     272s  eta      7s
+[names_auto] hi 160/160     306s  eta      0s

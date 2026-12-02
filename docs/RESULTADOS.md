@@ -109,6 +109,10 @@ Dar o texto verbalizado reduz muito o erro em:
 O `context` do Kitten‑ASR, preenchido com os nomes próprios da frase, reduz o erro **nos nomes** em todos os idiomas, sem piorar o resto (variação de ±0,7 ponto). O maior ganho é em português, de 41,8% para 25,4%. O WER total cai pouco (por exemplo, português 8,1% → 6,9% e inglês 3,8% → 2,9%), porque nomes são poucas palavras.
 O alemão fica fora desta tabela, pelo mesmo motivo do E1: todo substantivo alemão começa com maiúscula. Ressalva: aqui o contexto vem do próprio gabarito. Num uso real, viria de uma agenda, de uma lista de produtos ou do texto da tela.
 
+### 26. Contexto automático: mais nomes ajudam, lista longa demais é copiada
+O `--auto-names` passou a incluir o nome que abre a frase (D19). No mesmo protocolo, a primeira versão melhorou ou empatou em 6 idiomas, mas **o alemão foi de 13,2% para 35,7%**. Com todo substantivo marcado como nome, o contexto virava uma lista longa, e quando ela começava com as mesmas palavras do áudio ("USA, Gymnastics, …"), o ASR **copiava a lista como transcrição** e às vezes entrava em loop. Isso só aconteceu com 6 ou mais nomes no contexto (3 de 70 frases; 0 de 210 com menos).
+Correção: no máximo 5 nomes, e sem a regra da palavra inicial no alemão. Resultado: alemão 13,4% e, nos outros 6 idiomas, WER médio de 8,69% (heurística do E1) para 8,50%. A rodada sem limite está em `results/e7_names_vocab_uncapped.jsonl`.
+
 ## E8 · Tamanho do TTS: Pico 7M, Nano 17M, Mini 82M (20 frases × 8 idiomas, 2 vozes)
 
 ### 18. O modelo maior não é mais inteligível
@@ -175,7 +179,7 @@ Ressalvas: as grafias fonéticas são minhas, sem revisão de falantes nativos, 
 ## Tabelas
 
 <!-- AUTO:BEGIN -->
-Gerado em 2026-12-02 por `scripts/summarize.py`. 6.742 idas e voltas. 19.7 h de fala sintetizada. WER médio em 7 idiomas (áudio limpo): 10.7%. TTS 14× mais rápido que tempo real.
+Gerado em 2026-12-02 por `scripts/summarize.py`. 6.902 idas e voltas. 20.2 h de fala sintetizada. WER médio em 7 idiomas (áudio limpo): 10.7%. TTS 14× mais rápido que tempo real.
 
 ### E1 · Inteligibilidade de ida e volta por idioma (todas as vozes)
 
@@ -463,6 +467,18 @@ O linter escolhe a reescrita só com o próprio critério (ida e volta); a colun
 | Português | 8.1% | 6.9% | 41.8% | 25.4% | 3.5% | 3.7% |
 | Russo | 19.6% | 18.9% | 58.2% | 50.9% | 13.7% | 13.5% |
 | Francês | 8.2% | 7.8% | 37.1% | 30.6% | 4.7% | 4.4% |
+
+#### E7 · WER com o contexto automático do `--auto-names` (D19)
+
+| Idioma | Sem contexto | Nomes (heurística E1) | Nomes automáticos (D19) |
+|---|---|---|---|
+| Inglês | 3.8% | 2.9% | 2.8% |
+| Alemão | 14.1% | 13.2% | 13.4% |
+| Espanhol | 7.2% | 6.6% | 6.5% |
+| Italiano | 10.5% | 9.9% | 9.6% |
+| Português | 8.1% | 6.9% | 6.4% |
+| Russo | 19.6% | 18.9% | 18.9% |
+| Francês | 8.2% | 7.8% | 7.8% |
 
 ### E8 · Tamanho do TTS × inteligibilidade (mesmas frases, 2 vozes por idioma)
 

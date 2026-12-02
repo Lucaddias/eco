@@ -203,3 +203,5 @@ Ordem aproximadamente cronológica. A linha do tempo completa está em [DIARIO.m
 **Escolha.** Com o idioma informado, uma palavra inicial com maiúscula conta como nome se a forma em minúscula nunca aparece no texto do FLORES‑101 daquele idioma (dev + devtest, ~2.000 frases). No conjunto de nomes do E12, o recall vai de 18/28 para 28/28, sem falsos positivos.
 
 **Custo conhecido.** Em 200 frases do FLORES, cerca de um terço das palavras iniciais marcadas são palavras comuns que só aparecem no começo de frase ("Historians", "Asimismo", "Concordamos"). Para o contexto do ASR, o custo provável é pequeno, mas o efeito de nomes falsos no contexto não foi medido. As análises do E1 e do E7 continuam com a heurística antiga, para não mudar números já publicados.
+
+**Medido depois (E7, condição `names_auto`).** Os nomes falsos não pioraram nada visível, mas listas longas sim: com 6 ou mais nomes, o ASR às vezes copia o contexto como transcrição (alemão, 3 de 20 frases, WER 13% → 36%). Por isso o contexto automático tem no máximo 5 nomes e, no alemão, não usa a regra da palavra inicial (`eco.names.context_names`).

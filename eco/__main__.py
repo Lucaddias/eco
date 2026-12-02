@@ -23,8 +23,8 @@ def asr_context(text: str, names: str | None, auto: bool, lang: str | None = Non
     if names:
         return ", ".join(n.strip() for n in names.split(",") if n.strip())
     if auto:
-        from .names import proper_nouns
-        return ", ".join(dict.fromkeys(proper_nouns(text, lang)))
+        from .names import context_names
+        return ", ".join(context_names(text, lang))
     return ""
 
 

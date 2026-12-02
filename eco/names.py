@@ -62,6 +62,16 @@ def proper_nouns(text: str, lang: str | None = None) -> list[str]:
     return names
 
 
+CONTEXT_LIMIT = 5  # with 6+ names the ASR sometimes copies the list as its transcript (D19)
+
+
+def context_names(text: str, lang: str | None = None, limit: int = CONTEXT_LIMIT) -> list[str]:
+    """Names to give the ASR as context. German capitalizes every noun, so there the
+    sentence-initial rule is off; and the list is capped, because a long context that
+    starts like the audio gets copied verbatim (E7 rerun: 3/20 German sentences)."""
+    return proper_nouns(text, None if lang == "de" else lang)[:limit]
+
+
 def class_errors(ref: str, hyp: str, lang: str) -> dict:
     """Errors attributed to name vs. other reference words.
 

@@ -179,4 +179,8 @@ Conferi o caminho inverso: os `pkill` que eu rodei usavam `scripts/run_all.sh` e
 ### 09:30 · Contexto de nomes no Estúdio
 - O achado do E12 virou recurso no app: campo "Nomes para o ASR". Conferido no navegador: "Wojciech… Gdańsk… Worcester" passou de WER 50% para 17%.
 
+### 10:30 · Nome no início da frase e o ASR que copia o contexto
+- ✓ O vocabulário do FLORES acha os nomes que abrem a frase: recall de 18/28 para 28/28 no conjunto do E12.
+- ✗ No E7, o alemão foi de 13% para 36% de WER: com listas de 6 ou mais "nomes", o ASR copiava o contexto como transcrição ("Lary, Nassar, Veränderungen, Lary, Nassar..."). Limite de 5 nomes e alemão fora da regra nova: 13,4%, e os outros idiomas melhoram um pouco (8,69% → 8,50%).
+
 <!-- continua -->
