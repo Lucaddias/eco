@@ -199,4 +199,9 @@ Uma revisão linha a linha achou 7 problemas, todos corrigidos e cobertos por te
 - ✗ No servidor, um Content-Length negativo prendia a thread, e corpos JSON fora do formato davam 500 em vez de 400.
 - Nenhuma frase do conjunto de estresse muda de candidato com as correções, então os números do E11 continuam valendo.
 
+### 13:20 · Front-end: escape e acessibilidade
+
+- Todo texto do usuário e do ASR já passava por `esc()`; faltavam o idioma do histórico (vem do localStorage) e as opções dos seletores. Testado com um histórico adulterado: aparece como texto.
+- Abas com `tabpanel`, setas/Home/End e só a aba ativa no Tab; palavras da frase como botões (Enter e Espaço); status e resultado com `aria-live`; cada gráfico com um resumo em texto (`aria-label`); o diff ganhou texto oculto ("ouvido como", "faltou:", "sobrou:"), porque antes a diferença era só cor e risco.
+
 <!-- continua -->

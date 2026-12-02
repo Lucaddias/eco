@@ -36,9 +36,16 @@ async function speak(text, lang, voice, speed = 1) {
 }
 
 /* ----------------------------------------------------------------- tabs */
-document.querySelectorAll("nav button").forEach((b) => b.addEventListener("click", () => showTab(b.dataset.tab)));
+const TABS = [...document.querySelectorAll("nav button")];
+TABS.forEach((b) => b.addEventListener("click", () => showTab(b.dataset.tab)));
+document.querySelector("nav").addEventListener("keydown", (e) => {
+  const i = TABS.indexOf(document.activeElement); if (i < 0) return;
+  const j = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: TABS.length - 1 }[e.key];
+  if (j === undefined) return;
+  e.preventDefault(); const t = TABS[(j + TABS.length) % TABS.length]; showTab(t.dataset.tab); t.focus();
+});
 function showTab(id) {
-  document.querySelectorAll("nav button").forEach((b) => b.setAttribute("aria-selected", b.dataset.tab === id));
+  document.querySelectorAll("nav button").forEach((b) => { b.setAttribute("aria-selected", b.dataset.tab === id); b.tabIndex = b.dataset.tab === id ? 0 : -1; });
   document.querySelectorAll(".tab").forEach((s) => s.classList.toggle("active", s.id === id));
   store.set("tab", id);
   if (id === "results") loadResults();
@@ -64,9 +71,9 @@ const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<
 function renderDiff(el, diff) {
   el.innerHTML = diff.map((d) => {
     if (d.op === "=") return `<span class="ok">${esc(d.ref)}</span>`;
-    if (d.op === "S") return `<span class="sub" title="ouvido: ${esc(d.hyp)}">${esc(d.ref)} <small>→ ${esc(d.hyp)}</small></span>`;
-    if (d.op === "D") return `<span class="del" title="não ouvido">${esc(d.ref)}</span>`;
-    return `<span class="ins" title="a mais">+${esc(d.hyp)}</span>`;
+    if (d.op === "S") return `<span class="sub" title="ouvido: ${esc(d.hyp)}">${esc(d.ref)} <small><span class="sr-only">ouvido como </span>→ ${esc(d.hyp)}</small></span>`;
+    if (d.op === "D") return `<span class="del" title="não ouvido"><span class="sr-only">faltou: </span>${esc(d.ref)}</span>`;
+    return `<span class="ins" title="a mais"><span class="sr-only">sobrou: </span>+${esc(d.hyp)}</span>`;
   }).join(" ");
 }
 
@@ -77,7 +84,7 @@ const C = {
 };
 
 function setSentence(text) {
-  C.sentence.innerHTML = text.split(/(\s+)/).map((t) => (/^\s+$/.test(t) ? t : `<span class="w" tabindex="0">${esc(t)}</span>`)).join("");
+  C.sentence.innerHTML = text.split(/(\s+)/).map((t) => (/^\s+$/.test(t) ? t : `<span class="w" role="button" tabindex="0">${esc(t)}</span>`)).join("");
   C.sentence.dataset.text = text;
   $("#c-result").classList.add("hidden");
 }
@@ -99,7 +106,7 @@ C.sentence.addEventListener("click", (e) => {
   speak(word, C.lang.value, C.voice.value, 0.8).then((a) => a.addEventListener("ended", () => w.classList.remove("speaking")))
     .catch(() => w.classList.remove("speaking"));
 });
-C.sentence.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.classList.contains("w")) { e.preventDefault(); e.target.click(); } });
+C.sentence.addEventListener("keydown", (e) => { if ((e.key === "Enter" || e.key === " ") && e.target.classList.contains("w")) { e.preventDefault(); e.target.click(); } });
 C.sentence.addEventListener("dblclick", () => { C.sentence.contentEditable = "true"; C.sentence.focus(); });
 C.sentence.addEventListener("blur", () => { if (C.sentence.isContentEditable) { C.sentence.contentEditable = "false"; setSentence(currentSentence()); } });
 
@@ -292,7 +299,8 @@ function barChart(rows, { label, value, lo, hi, fmt = pct, width = 900, rowH = 2
   const m = max ?? Math.max(...rows.map((r) => (hi ? r[hi] : r[value]))) * 1.05;
   const x = (v) => left + (v / m) * (width - left - right);
   const ticks = [0, 0.25, 0.5, 0.75, 1].map((t) => t * m);
-  return `<svg class="chart" viewBox="0 0 ${width} ${h}" role="img">
+  const desc = rows.map((r) => `${r[label]}: ${fmt(r[value])}`).join("; ");
+  return `<svg class="chart" viewBox="0 0 ${width} ${h}" role="img" aria-label="${esc(desc)}">
     ${ticks.map((t) => `<line class="grid" x1="${x(t)}" x2="${x(t)}" y1="0" y2="${h - 20}"/><text x="${x(t)}" y="${h - 4}" text-anchor="middle">${fmt(t, 0)}</text>`).join("")}
     ${rows.map((r, i) => {
       const y = i * rowH + 4;
@@ -312,7 +320,8 @@ function lineChart(series, xs, { width = 900, height = 300, xfmt = (v) => v, yfm
   const x = (i) => L + (i / (xs.length - 1)) * (width - L - R);
   const y = (v) => T + (1 - Math.min(v, m) / m) * (height - T - B);  // values above ymax are clipped
   const ticks = [0, 0.25, 0.5, 0.75, 1].map((t) => t * m);
-  return `<svg class="chart" viewBox="0 0 ${width} ${height}" role="img">
+  const desc = series.map((s) => `${s.name}: ${s.ys.map((v, i) => `${xfmt(xs[i])} ${v == null ? "–" : yfmt(v)}`).join(", ")}`).join("; ");
+  return `<svg class="chart" viewBox="0 0 ${width} ${height}" role="img" aria-label="${esc(desc)}">
     ${ticks.map((t) => `<line class="grid" x1="${L}" x2="${width - R}" y1="${y(t)}" y2="${y(t)}"/><text x="${L - 8}" y="${y(t)}" text-anchor="end" dominant-baseline="middle">${yfmt(t, 0)}</text>`).join("")}
     ${xs.map((v, i) => `<text x="${x(i)}" y="${height - 8}" text-anchor="middle">${esc(xfmt(v))}</text>`).join("")}
     ${series.map((s, k) => {
@@ -355,6 +364,7 @@ async function loadResults() {
     ${t.rows.map((r) => `<tr>${r.map((v) => `<td class="${typeof v === "number" ? "n" : ""}">${typeof v === "number" ? (t.pct ? pct(v) : v) : esc(v)}</td>`).join("")}</tr>`).join("")}</table>
     ${t.note ? `<p class="chart-note">${esc(t.note)}</p>` : ""}</article>`;
   body.innerHTML = html;
+  body.removeAttribute("aria-busy");
 }
 
 /* ---------------------------------------------------------------- init */
