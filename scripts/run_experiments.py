@@ -216,7 +216,7 @@ def exp_repro(eco, a):
             sents = load_flores(lang, "devtest", n=a.n)
             audios = [eco.speak(s, voice=v, lang=lang) for s in sents]
             again = [eco.speak(s, voice=v, lang=lang) for s in sents]
-            tts_same = [bool(np.array_equal(x, y)) for x, y in zip(audios, again)]
+            tts_same = [bool(np.array_equal(x, y)) for x, y in zip(audios, again, strict=True)]
             hyps = {"alone": [eco.hear(x, lang=lang) for x in audios], "batch": [], "batch2": [], "reversed": []}
             for i in range(0, len(audios), 8):
                 chunk = audios[i:i + 8]
