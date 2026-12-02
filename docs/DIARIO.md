@@ -133,4 +133,13 @@ Um linter de TTS: gera reescritas, faz a ida e volta de cada uma e recomenda a m
   - ✗ "O russo erra pelas terminações de caso": 26% das trocas, igual aos outros idiomas.
 - Achado extra: 16% (es) e 11% (pt) das trocas são só de acento.
 
+### 21:45 · Causa provável do "exit 144" das 20:05
+A nota de conhecimento compartilhada no vault (escrita por uma das sessões vizinhas) avisa que `pkill -f run_all.sh` foi usado lá e mata processos de outras sessões. O meu `scripts/run_all.sh` casa com esse padrão: muito provavelmente foi isso que derrubou meu pipeline.
+Conferi o caminho inverso: os `pkill` que eu rodei usavam `scripts/run_all.sh` e `run_experiments.py`, que **não** casam com nenhum script das sessões vizinhas (a delas é `telefone-sem-fio/run_all.sh`). Lição para máquinas compartilhadas: nomes de script únicos e encerramento por PID, nunca por nome.
+
+### 21:40 · `eco lint` no app: rápido o bastante?
+- ✗ A busca exaustiva (até 16 combinações × 3 vozes) passou de 50 s sem responder no app.
+- ✓ Busca gulosa (original + cada reescrita sozinha + combinação das que ajudaram): até 6 candidatos, **20 s** com a máquina carregada.
+- No exemplo "O ingresso custa R$ 25 e o IBGE divulgou 15% de alta.", "moeda" levou de 29% para 7%. **Soletrar a sigla piorou** ("I. B. G. E.", 36%), e o linter descartou isso sozinho.
+
 <!-- continua -->

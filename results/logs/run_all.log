@@ -188,3 +188,8 @@
 [clean] hi 156/160     384s  eta     10s
 [clean] hi 160/160     427s  eta      0s
 [white20] en 8/160      13s  eta    246s
+[white20] en 16/160      22s  eta    200s
+[white20] en 20/160      32s  eta    222s
+[white20] de 28/160      52s  eta    244s
+[white20] de 36/160      65s  eta    224s
+[white20] de 40/160      77s  eta    232s
