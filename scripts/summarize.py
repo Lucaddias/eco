@@ -533,11 +533,11 @@ def main(write_docs: bool):
         prow = []
         for l in langs:
             ws = []
-            for c in conds[:4]:
+            for c in conds:
                 xs = [x for x in e13 if x["lang"] == l and x["condition"] == c]
                 ws.append(sum(x["errors"] for x in xs) / max(sum(x["ref_words"] for x in xs), 1))
             prow.append([LANG[l]] + [pct(w) for w in ws] + [f"{100 * (max(ws) - min(ws)):.1f} pp"])
-        md.append("\n" + md_table(["Idioma"] + [label[c] for c in conds[:4]] + ["Amplitude"], prow))
+        md.append("\n" + md_table(["Idioma"] + [label[c] for c in conds] + ["Amplitude"], prow))
 
     # ---------------------------------------------------------------- KPIs
     clean7 = [x for x in e1 if x["lang"] in COMMON_LANGS]

@@ -198,6 +198,19 @@ No total, "fonética + contexto" fica abaixo de "original + contexto", mas vence
 Para não escolher e avaliar com as mesmas vozes, a escolha usa 2 vozes e a avaliação as outras 2, nos dois sentidos. Resultado: o WER cai de 45% para 40% em inglês e de 61% para 55% em português, e os nomes certos sobem 2–6 pontos. Em espanhol, fica igual.
 Ressalvas: as grafias fonéticas são minhas, sem revisão de falantes nativos, e 30 nomes é pouco. Vários nomes (Siobhan, Nguyen, Saoirse, Llandudno, Szczęsny) não voltam certos em nenhuma condição.
 
+## E13 · Reprodutibilidade (40 frases × 8 idiomas, primeira voz)
+
+### 29. O ASR é determinístico; o TTS tem ruído próprio
+Mesmo texto e voz, mudando só como o áudio chega ao ASR:
+- **O mesmo lote, de novo ou em ordem inversa**: transcrição idêntica em 100% das frases. O ASR no MPS é determinístico, e a posição no lote não importa.
+- **Uma frase por vez** em vez de lote de 8: 2% das transcrições mudam (6 de 280), sem mudar o WER do corpus (variação de até 0,2 ponto por idioma). O preenchimento (padding) do lote altera detalhes do decodificador.
+- **Sintetizar o mesmo texto de novo**: o áudio **nunca** sai igual, porque o grafo ONNX do Kitten‑TTS 2 tem um gerador de ruído (`RandomNormalLike`, no vocoder). A diferença é pequena (mesmo comprimento, ~2% de RMS), mas muda 7% das transcrições: 10 de 280 frases mudam o número de erros, em até 2 palavras. O WER do corpus mexe até 0,4 ponto (russo).
+
+Consequências:
+- Diferenças de **WER de corpus** abaixo de ~0,5 ponto entre duas rodadas não significam nada. Os intervalos de confiança do bootstrap (que reamostram frases) já são mais largos que isso.
+- Diferenças de **uma frase isolada** podem ser só ruído do TTS. Foi o que aconteceu com "Lavora all'ONU": 42% numa rodada e 58% em outra, com o mesmo texto e as mesmas vozes. Por isso o D20 se apoia nas 18 siglas juntas (9 pioras contra 2 melhoras), não num item.
+- O `eco lint` compara candidatos com áudios sintetizados na hora, e esse ruído entra na escolha. Usar 3 vozes por candidato atenua o efeito. Com o critério atual, a escolha empata com o oráculo nos 6 idiomas.
+
 ## Tabelas
 
 <!-- AUTO:BEGIN -->
@@ -543,4 +556,26 @@ Cada célula: % dos nomes escritos certo (sem contar acentos) · WER da frase, s
 | Inglês | 16% · 59.8% | 6% · 69.1% | 38% · 45.1% | 30% · 54.4% | 40% · 39.7% |
 | Português | 10% · 81.4% | 4% · 76.5% | 32% · 60.8% | 19% · 63.7% | 38% · 54.9% |
 | Espanhol | 14% · 62.3% | 10% · 60.9% | 40% · 47.3% | 23% · 52.7% | 39% · 45.9% |
+
+### E13 · Reprodutibilidade: o mesmo áudio, entregue ao ASR de jeitos diferentes
+
+Primeira voz de cada idioma, 40 frases por idioma. O TTS gerou áudio bit a bit idêntico em 0% das frases.
+
+| Como o áudio chega ao ASR | WER (7 idiomas) | Transcrição idêntica ao lote | Frases com nº de erros diferente |
+|---|---|---|---|
+| Lote de 8 (como no benchmark) | 10.0% | 100% | 0 |
+| O mesmo lote de novo | 10.0% | 100% | 0 |
+| Lote em ordem inversa | 10.0% | 100% | 0 |
+| Uma frase por vez | 10.0% | 98% | 6 |
+| Áudio sintetizado de novo, em lote | 10.0% | 93% | 10 |
+
+| Idioma | Lote de 8 (como no benchmark) | O mesmo lote de novo | Lote em ordem inversa | Uma frase por vez | Áudio sintetizado de novo, em lote | Amplitude |
+|---|---|---|---|---|---|---|
+| Inglês | 3.9% | 3.9% | 3.9% | 3.9% | 3.9% | 0.0 pp |
+| Alemão | 14.2% | 14.2% | 14.2% | 14.1% | 14.2% | 0.1 pp |
+| Espanhol | 6.5% | 6.5% | 6.5% | 6.4% | 6.3% | 0.2 pp |
+| Italiano | 12.0% | 12.0% | 12.0% | 12.0% | 12.1% | 0.1 pp |
+| Português | 7.9% | 7.9% | 7.9% | 8.0% | 7.9% | 0.1 pp |
+| Russo | 18.4% | 18.4% | 18.4% | 18.5% | 18.0% | 0.5 pp |
+| Francês | 8.7% | 8.7% | 8.7% | 8.6% | 8.8% | 0.2 pp |
 <!-- AUTO:END -->

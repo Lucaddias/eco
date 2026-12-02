@@ -213,4 +213,11 @@ Uma revisão linha a linha achou 7 problemas, todos corrigidos e cobertos por te
 - ✗ Alemão "sieben und vierzig" contava 3 erros: as partes de número agora são juntadas no gabarito (D20).
 - Resultado: 17 de 252 melhoram, nenhum piora, empata com o oráculo (14,5% → 13,4%).
 
+### 14:10 · E13: reprodutibilidade, e o repositório vai para o GitHub
+
+- Publicado em https://github.com/Lucaddias/eco. Antes, tirei do git o link `.venv` e o `eco.egg-info`, e troquei caminhos locais num log.
+- O "Lavora all'ONU" deu 42% numa rodada do E11 e 58% na outra. Para saber de onde vinha a variação, rodei 40 frases × 8 idiomas com o áudio entregue ao ASR de cinco jeitos.
+- O ASR é determinístico no mesmo lote, e a ordem não importa. Frase a frase muda 2% das transcrições.
+- O TTS nunca repete o áudio: o grafo ONNX tem `RandomNormalLike`. Uma nova síntese muda 7% das transcrições e até 0,4 ponto de WER por idioma. Diferenças de uma frase isolada entre rodadas são ruído.
+
 <!-- continua -->

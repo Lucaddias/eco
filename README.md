@@ -8,7 +8,7 @@ Eco liga dois modelos minúsculos da [Stellon Labs / KittenML](https://stellonla
 
 ## O que tem aqui
 
-- **Benchmark retomável** (`scripts/run_experiments.py`) com 12 experimentos, a maioria sobre o FLORES‑101 (frases paralelas em 15 idiomas):
+- **Benchmark retomável** (`scripts/run_experiments.py`) com 13 experimentos, a maioria sobre o FLORES‑101 (frases paralelas em 15 idiomas):
   - E1: idiomas × 37 vozes
   - E2: ruído branco, babble e canal telefônico
   - E3: velocidade da fala
@@ -21,6 +21,7 @@ Eco liga dois modelos minúsculos da [Stellon Labs / KittenML](https://stellonla
   - E10: TTS lendo a forma falada ideal (isola o front-end de texto)
   - E11: avaliação do `eco lint` contra o gabarito
   - E12: nomes estrangeiros, grafia fonética × contexto do ASR
+  - E13: reprodutibilidade (lote × frase a frase × nova síntese)
 - **App Eco Coach** (`python -m eco serve` → http://127.0.0.1:8790), com quatro abas:
   - Treino de pronúncia: diff colorido palavra a palavra e clique na palavra para ouvi‑la devagar. Por padrão, as frases vêm sem nomes próprios, porque nomes são ~60% dos erros do próprio ASR (E1) e a nota não deve cair por eles;
   - Estúdio: descobre o que confunde a máquina e qual voz é mais clara;
@@ -52,6 +53,7 @@ Ida e volta TTS Nano → ASR Tiny, as mesmas 30 frases do FLORES‑101 em cada i
 - **Front‑end de texto**: dar ao TTS o texto já verbalizado derruba o erro em moeda (português 31% → 5%) e em abreviações (português 30% → 1%, italiano 21% → 3%). Nomes estrangeiros não melhoram (40–67%), e soletrar siglas que se falam como palavra piora. O alemão é o contrário: números por extenso viram compostos longos que o TTS embaralha, e com dígitos ele erra menos.
 - **O ASR escreve Hindi, japonês e coreano em alfabeto latino**, mesmo com o idioma informado. Comparando por uma romanização própria, o CER fica em 23% (Hindi) e 37–40% (coreano, japonês); holandês 20% de WER, nórdicos 38–54%.
 - **Contexto**: passar ao ASR os nomes da frase reduz o erro nos nomes (português 42% → 25%) sem piorar o resto. Com nomes estrangeiros difíceis, os acertos sobem de 10–16% para 32–40%. Já escrever o nome "como se fala" para o TTS ("Shivawn"), sozinho, piora: o ASR escreve o que ouve (E12).
+- **Reprodutibilidade**: o ASR é determinístico no mesmo lote, mas o TTS tem ruído próprio e nunca gera o mesmo áudio duas vezes. Isso muda 7% das transcrições e até 0,4 ponto de WER por idioma: diferenças menores que isso entre rodadas são ruído (E13).
 - O TTS Nano gera fala **~13–15× mais rápido que tempo real** na CPU.
 
 ## Rodar
@@ -73,7 +75,7 @@ Para japonês no Kitten‑TTS 2 Mini, instale também o extra `ja`: `uv pip inst
 
 - **"Inteligível para um ASR" não é "agradável para um humano".** Todas as notas vêm de um único reconhecedor (Kitten‑ASR Tiny). Uma voz que soa natural pode errar mais aqui, e vice‑versa. Não há ouvintes humanos no benchmark.
 - **O juiz também erra.** Parte do erro medido é do ASR, não do TTS: nomes estrangeiros, sotaque de idiomas pouco treinados e, sob vozes concorrentes, loops do decodificador.
-- **Amostras pequenas fora do E1.** E2 a E9 usam 20 frases por idioma. Diferenças de 1–2 pontos ficam dentro do ruído (veja os intervalos de 95% em RESULTADOS).
+- **Amostras pequenas fora do E1.** E2 a E9 usam 20 frases por idioma. Diferenças de 1–2 pontos ficam dentro do ruído (veja os intervalos de 95% em RESULTADOS). Além disso, o próprio TTS tem ruído: duas rodadas idênticas diferem em até 0,4 ponto (E13).
 - **Hindi, japonês e coreano são aproximados.** O ASR responde em alfabeto latino, e a comparação usa uma romanização própria (D9, D18).
 - **Heurísticas declaradas.** "Nome próprio" é "palavra com maiúscula fora do início da frase" (inválida em alemão, que fica de fora), e o `eco lint` cobre só moeda, números, símbolos e siglas, com moeda em en/pt/es/fr/de/it.
 - **Uma máquina.** As velocidades são de um Mac com Apple Silicon (TTS na CPU, ASR no MPS), dividido com outros processos durante parte dos testes.

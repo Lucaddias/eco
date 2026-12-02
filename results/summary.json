@@ -1009,6 +1009,48 @@
     ]
    ],
    "note": "Cada célula: nomes reconhecidos · WER, sempre contra a grafia original."
+  },
+  {
+   "title": "Reprodutibilidade de uma ida e volta (E13)",
+   "cols": [
+    "Como o áudio chega ao ASR",
+    "WER (7 idiomas)",
+    "Transcrição idêntica ao lote",
+    "Frases com nº de erros diferente"
+   ],
+   "rows": [
+    [
+     "Lote de 8 (como no benchmark)",
+     "10.0%",
+     "100%",
+     0
+    ],
+    [
+     "O mesmo lote de novo",
+     "10.0%",
+     "100%",
+     0
+    ],
+    [
+     "Lote em ordem inversa",
+     "10.0%",
+     "100%",
+     0
+    ],
+    [
+     "Uma frase por vez",
+     "10.0%",
+     "98%",
+     6
+    ],
+    [
+     "Áudio sintetizado de novo, em lote",
+     "10.0%",
+     "93%",
+     10
+    ]
+   ],
+   "note": "Mesmo texto e voz; muda só como o áudio chega ao ASR. TTS bit a bit idêntico em 0% das frases."
   }
  ],
  "by_lang": [
