@@ -304,12 +304,12 @@ function barChart(rows, { label, value, lo, hi, fmt = pct, width = 900, rowH = 2
 }
 
 const PALETTE = ["#c47a12", "#2f5fb3", "#2f7d4f", "#b3261e", "#7a4fb3", "#1f8a8a", "#8a6d1f", "#b34f8a"];
-function lineChart(series, xs, { width = 900, height = 300, xfmt = (v) => v, yfmt = pct, ymax }) {
+function lineChart(series, xs, { width = 900, height = 300, xfmt = (v) => v, yfmt = pct, ymax } = {}) {
   const L = 50, R = 20, T = 10, B = 30;
   const all = series.flatMap((s) => s.ys.filter((v) => v != null));
   const m = ymax ?? Math.max(...all) * 1.08;
   const x = (i) => L + (i / (xs.length - 1)) * (width - L - R);
-  const y = (v) => T + (1 - v / m) * (height - T - B);
+  const y = (v) => T + (1 - Math.min(v, m) / m) * (height - T - B);  // values above ymax are clipped
   const ticks = [0, 0.25, 0.5, 0.75, 1].map((t) => t * m);
   return `<svg class="chart" viewBox="0 0 ${width} ${height}" role="img">
     ${ticks.map((t) => `<line class="grid" x1="${L}" x2="${width - R}" y1="${y(t)}" y2="${y(t)}"/><text x="${L - 8}" y="${y(t)}" text-anchor="end" dominant-baseline="middle">${yfmt(t, 0)}</text>`).join("")}
@@ -345,8 +345,8 @@ async function loadResults() {
   if (R.by_voice) html += `<article class="card"><h3>Ranking de vozes</h3>
     ${barChart(R.by_voice.filter((r) => r.lang !== "hi").map((r) => ({ ...r, name: `${r.voice} (${r.lang})` })), { label: "name", value: "wer", rowH: 20 })}
     <p class="chart-note">Mesmas frases para todas as vozes de um idioma; compare dentro do idioma.</p></article>`;
-  if (R.noise) html += `<article class="card"><h3>Robustez a ruído</h3>${lineChart(R.noise.series, R.noise.conditions, { xfmt: (c) => c })}
-    <p class="chart-note">Primeira voz de cada idioma; ruído branco, conversa de fundo (babble) e canal telefônico de 8 kHz. Média dos 7 idiomas de script latino/cirílico.</p></article>`;
+  if (R.noise) html += `<article class="card"><h3>Robustez a ruído</h3>${lineChart(R.noise.series, R.noise.conditions, { xfmt: (c) => c, ymax: 1 })}
+    <p class="chart-note">Primeira voz de cada idioma; ruído branco, três vozes concorrentes (babble) e canal telefônico de 8 kHz. Eixo cortado em 100%: com vozes concorrentes a 0 dB o WER passa de 200%, porque o ASR transcreve as outras vozes e às vezes entra em loop.</p></article>`;
   if (R.speed) html += `<article class="card"><h3>Velocidade da fala × inteligibilidade</h3>${lineChart(R.speed.series, R.speed.speeds, { xfmt: (s) => s + "×" })}</article>`;
   if (R.sizes) html += `<article class="card"><h3>Tamanho do modelo × inteligibilidade</h3>${lineChart(R.sizes.series, R.sizes.models)}
     <p class="chart-note">Mesmas frases nos três tamanhos do Kitten‑TTS 2. Quanto menor a linha, mais o ASR entende.</p></article>`;
