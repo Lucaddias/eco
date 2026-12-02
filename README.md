@@ -27,19 +27,22 @@ Eco liga dois modelos minúsculos da [Stellon Labs / KittenML](https://stellonla
 - **CLI**: `python -m eco echo "texto" --lang pt --all-voices`.
 - **`eco lint`** (CLI e botão "Sugerir reescrita" no Estúdio): acha palavras que o TTS embaralha e testa reescritas (moeda, números, símbolos, siglas), ficando com a que volta melhor. Exemplo: "O ingresso custa R$ 25." (19% WER) → "O ingresso custa vinte e cinco reais." (0%).
 
-## Achados até agora
+## Achados principais
 
-- **Nomes próprios dominam os erros**: em inglês são ~12% das palavras e ~41% dos erros (5× mais erro por palavra).
-- **O ASR escreve Hindi em alfabeto latino**, mesmo com `language="Hindi"`. Comparando os sistemas de escrita diretamente, o WER fica em 103%. Com uma transliteração própria, a CER real fica em ~19%.
-- O TTS Nano gera fala **~15× mais rápido que tempo real** na CPU. O ASR em MPS fica ~10× mais rápido que tempo real em lote.
-- WER do piloto (áudio limpo):
-  - en 5,8%
-  - fr/pt 9,2%
-  - es 9,9%
-  - it 10,3%
-  - de 13,7%
-  - ru 18%
-- Números completos: [docs/RESULTADOS.md](docs/RESULTADOS.md).
+Ida e volta TTS Nano → ASR Tiny, as mesmas 30 frases do FLORES‑101 em cada idioma, todas as 37 vozes ([detalhes](docs/RESULTADOS.md)):
+
+| Idioma | WER | Idioma | WER |
+|---|---|---|---|
+| Inglês | **4,0%** | Italiano | 12,5% |
+| Espanhol | 6,8% | Alemão | 14,1% |
+| Português | 8,0% | Russo | 20,7% |
+| Francês | 8,5% | Hindi | CER rom. ≈ 23% |
+
+- **Nomes próprios causam ~60% dos erros** em inglês e português: um nome erra 8–9× mais que uma palavra comum, que fica em 1,7% (en) e 3,6% (pt).
+- **A voz quase não importa**: melhor e pior voz de um idioma diferem 1,0–1,2×.
+- **Italiano: 14% das trocas são só de consoante dobrada** (atleti → attleti), em palavras comuns. É hipótese: o TTS não marca bem a geminação.
+- **O ASR escreve Hindi em alfabeto latino**, mesmo com `language="Hindi"`. Uma transliteração própria permite medir mesmo assim.
+- O TTS Nano gera fala **~13–15× mais rápido que tempo real** na CPU.
 
 ## Rodar
 
