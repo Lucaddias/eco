@@ -1,0 +1,43 @@
+category	written	spoken
+plain	Der Zug verlässt jeden Morgen den Nordbahnsteig.	der zug verlässt jeden morgen den nordbahnsteig
+plain	Sie hat den alten Zaun leuchtend grün gestrichen.	sie hat den alten zaun leuchtend grün gestrichen
+plain	Wir müssen die Pflanzen gießen, bevor es zu heiß wird.	wir müssen die pflanzen gießen bevor es zu heiß wird
+cardinal	Im Saal stehen 47 Stühle.	im saal stehen siebenundvierzig stühle
+cardinal	Die Bibliothek hat 3.250 Bücher.	die bibliothek hat dreitausendzweihundertfünfzig bücher|die bibliothek hat dreitausend zweihundertfünfzig bücher
+cardinal	Er ist 12 Runden im Park gelaufen.	er ist zwölf runden im park gelaufen
+year	Die Brücke wurde 1998 fertiggestellt.	die brücke wurde neunzehnhundertachtundneunzig fertiggestellt|die brücke wurde neunzehnhundert achtundneunzig fertiggestellt
+year	Sie wurde 2004 geboren.	sie wurde zweitausendvier geboren|sie wurde zweitausend vier geboren
+year	Die Firma wurde 1876 gegründet.	die firma wurde achtzehnhundertsechsundsiebzig gegründet|die firma wurde achtzehnhundert sechsundsiebzig gegründet
+date	Die Besprechung ist am 3. März.	die besprechung ist am dritten märz
+date	Ihr Geburtstag ist am 12.05.2001.	ihr geburtstag ist am zwölften mai zweitausendeins|ihr geburtstag ist am zwölften fünften zweitausendeins
+date	Das Festival beginnt am 21. Juli.	das festival beginnt am einundzwanzigsten juli
+currency	Die Karte kostet 25 €.	die karte kostet fünfundzwanzig euro
+currency	Sie haben 1,5 Millionen € gesammelt.	sie haben eins komma fünf millionen euro gesammelt|sie haben anderthalb millionen euro gesammelt
+currency	Das Mittagessen hat 8,50 € gekostet.	das mittagessen hat acht euro fünfzig gekostet|das mittagessen hat acht euro und fünfzig cent gekostet|das mittagessen hat acht euro fünfzig cent gekostet
+percent	Der Umsatz ist im letzten Jahr um 15 % gestiegen.	der umsatz ist im letzten jahr um fünfzehn prozent gestiegen
+percent	Nur 3,7 % der Wähler stimmten zu.	nur drei komma sieben prozent der wähler stimmten zu
+percent	Der Akku steht bei 80 %.	der akku steht bei achtzig prozent
+time	Der Laden öffnet um 9:30 Uhr.	der laden öffnet um neun uhr dreißig|der laden öffnet um halb zehn
+time	Das Abendessen ist um 19 Uhr.	das abendessen ist um neunzehn uhr
+time	Der Flug landet um 14:45 Uhr.	der flug landet um vierzehn uhr fünfundvierzig
+abbrev	Dr. Weber wohnt in der Hauptstr. 5.	doktor weber wohnt in der hauptstraße fünf
+abbrev	Fr. Schmidt kam um 6 Uhr an.	frau schmidt kam um sechs uhr an
+abbrev	Bringen Sie Stifte, Papier usw. mit.	bringen sie stifte papier und so weiter mit
+acronym	Die NASA hat eine neue Rakete gestartet.	die nasa hat eine neue rakete gestartet
+acronym	Der ADAC hat die Daten veröffentlicht.	der a d a c hat die daten veröffentlicht|der adac hat die daten veröffentlicht
+acronym	Sie arbeitet bei der UNO in Genf.	sie arbeitet bei der uno in genf
+ordinal	Er wurde 3. im Rennen.	er wurde dritter im rennen
+ordinal	Wir leben im 21. Jahrhundert.	wir leben im einundzwanzigsten jahrhundert
+ordinal	Nehmen Sie die 2. Straße links.	nehmen sie die zweite straße links
+decimal	Das Baby wiegt 3,2 Kilo.	das baby wiegt drei komma zwei kilo
+decimal	Pi ist ungefähr 3,14.	pi ist ungefähr drei komma eins vier|pi ist ungefähr drei komma vierzehn
+decimal	Der Test dauerte 0,5 Sekunden.	der test dauerte null komma fünf sekunden
+phone	Rufen Sie 030 4567 0142 an.	rufen sie null drei null vier fünf sechs sieben null eins vier zwei an
+phone	Die Postleitzahl ist 10115.	die postleitzahl ist eins null eins eins fünf|die postleitzahl ist zehntausendeinhundertfünfzehn
+phone	Wählen Sie 112 im Notfall.	wählen sie eins eins zwei im notfall|wählen sie hundertzwölf im notfall
+web	Schreiben Sie an anna@beispiel.de.	schreiben sie an anna at beispiel punkt de|schreiben sie an anna ät beispiel punkt de
+web	Besuchen Sie www.beispiel.org für Details.	besuchen sie w w w punkt beispiel punkt org für details
+web	Nutzen Sie den Hashtag #Dankbarkeit.	nutzen sie den hashtag hashtag dankbarkeit
+names	Siobhan hat Joaquín in Krakau kennengelernt.	siobhan hat joaquín in krakau kennengelernt
+names	Nguyen und Xiaoling flogen nach Reykjavík.	nguyen und xiaoling flogen nach reykjavik
+names	Tschaikowski und Dvořák schrieben Sinfonien.	tschaikowski und dvorak schrieben sinfonien

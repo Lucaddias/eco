@@ -38,12 +38,29 @@ CURRENCY = {
            "£": ("libra", "libras", "centavo", "centavos")},
     "es": {"€": ("euro", "euros", "céntimo", "céntimos"), "$": ("dólar", "dólares", "centavo", "centavos"),
            "US$": ("dólar", "dólares", "centavo", "centavos"), "£": ("libra", "libras", "penique", "peniques")},
+    "fr": {"€": ("euro", "euros", "centime", "centimes"), "$": ("dollar", "dollars", "cent", "cents"),
+           "£": ("livre", "livres", "penny", "pence")},
+    "de": {"€": ("Euro", "Euro", "Cent", "Cent"), "$": ("Dollar", "Dollar", "Cent", "Cent"),
+           "£": ("Pfund", "Pfund", "Penny", "Pence")},
+    "it": {"€": ("euro", "euro", "centesimo", "centesimi"), "$": ("dollaro", "dollari", "centesimo", "centesimi"),
+           "£": ("sterlina", "sterline", "penny", "pence")},
 }
-_AND = {"en": " and ", "pt": " e ", "es": " con "}
+_AND = {"en": " and ", "pt": " e ", "es": " con ", "fr": " et ", "de": " und ", "it": " e "}
 _SCALES = {"en": r"million|billion|thousand", "pt": r"milhão|milhões|bilhão|bilhões|mil",
-           "es": r"millón|millones|mil millones|mil"}
-_OF = {"en": "", "pt": " de", "es": " de"}
-_N2W = {"en": "en", "pt": "pt_BR", "es": "es"}
+           "es": r"millón|millones|mil millones|mil", "fr": r"millions?|milliards?",
+           "de": r"Millionen|Million|Milliarden|Milliarde", "it": r"milioni|milione|miliardi|miliardo"}
+_OF = {"en": "", "pt": " de", "es": " de", "fr": " de", "de": "", "it": " di"}
+_N2W = {"en": "en", "pt": "pt_BR", "es": "es", "fr": "fr", "de": "de", "it": "it"}
+# "1" before a currency noun: "ein Euro", "un euro" (num2words gives the counting form)
+_ONE = {"de": "ein", "it": "un"}
+
+
+def _of(lang: str, noun: str) -> str:
+    """" de euros" -> " d'euros" in French; plain " de"/" di"/"" elsewhere."""
+    of = _OF[lang]
+    if lang == "fr" and noun[:1].lower() in "aeiouyéèêh":
+        return " d'" + noun
+    return f"{of} {noun}"
 
 
 def _parse_amount(num: str, lang: str) -> tuple[int, int, str] | None:
@@ -73,6 +90,10 @@ def _words(n: int | float, lang: str) -> str:
     return num2words(n, lang=_N2W[lang])
 
 
+def _money_words(n: int, lang: str) -> str:
+    return _ONE[lang] if n == 1 and lang in _ONE else _words(n, lang)
+
+
 def rewrite_currency(text: str, lang: str) -> str:
     """Verbalize money: "R$ 8,50" -> "oito reais e cinquenta centavos"."""
     table = CURRENCY.get(lang)
@@ -95,11 +116,11 @@ def rewrite_currency(text: str, lang: str) -> str:
         whole, cents, frac = parsed
         if sc:  # "1,5 milhão de euros": read the number as a decimal, then the scale
             value = float(f"{whole}.{frac}") if frac else whole
-            return f"{_words(value, lang)} {sc}{_OF[lang]} {plur}"
-        cent_words = f"{_words(cents, lang)} {csing if cents == 1 else cplur}"
+            return f"{_words(value, lang)} {sc}{_of(lang, plur)}"
+        cent_words = f"{_money_words(cents, lang)} {csing if cents == 1 else cplur}"
         if whole == 0 and cents:  # "$0.99" -> "ninety-nine cents", not "zero dollars and ..."
             return cent_words
-        out = f"{_words(whole, lang)} {sing if whole == 1 else plur}"
+        out = f"{_money_words(whole, lang)} {sing if whole == 1 else plur}"
         if cents:
             out += f"{_AND[lang]}{cent_words}"
         return out
@@ -129,21 +150,39 @@ def _tidy(text: str) -> str:
 # Numbers whose cardinal reading would change the meaning; never spelled out as cardinals.
 # Found by E11: "3rd" -> "three rd", "14:45" -> "catorce: cuarenta y cinco",
 # "3456-0142" -> "três mil ... - cento e quarenta e dois", "90210" -> "noventa mil ...".
-_NOT_CARDINAL = [
+_NOT_CARDINAL = [  # order matters: at the same position the first pattern wins
+    r"\d{1,2}[:h]\d{2}\b",         # times: 14:45, 6h30 (before the glued-unit rule, or "9h30" -> "9h trinta")
+    r"\b\d{1,2}\.\d{1,2}\.\d{2,4}\b",  # dotted dates: 12.05.2001
+    r"\d+(?:[ \u00a0]\d+){2,}",       # digit groups split by spaces: 01 45 67 89 12, 347 123 4567
     r"\d+(?:[.,]\d+)*[^\W\d_]+",  # ordinals and units glued to the number: 3rd, 2º, 6h, 2.4GHz, 1,5km
-    r"\d{1,2}[:h]\d{2}\b",         # times: 14:45, 6h30
     r"\d+(?:[-–/]\d+)+",          # phones, postcodes, dates: 3456-0142, 20271-110, 25/12
     r"(?<![\d.,])\d{5,}(?!\d|[.,]\d)",  # long digit runs are codes, not quantities: 90210
+    r"(?<![\d.,])0\d+",               # a leading zero means a code: 030, 00184
     # a number right after "dial/call/ligue/llame..." is read digit by digit: "Dial 911"
     r"(?i:(?<=\bdial )|(?<=\bcall )|(?<=\bligue )|(?<=\bligue para o )|(?<=\bdisque )|(?<=\bmarque )"
-    r"|(?<=\bllame al )|(?<=\bllama al )|(?<=\bmarca el ))\d+",
+    r"|(?<=\bllame al )|(?<=\bllama al )|(?<=\bmarca el )|(?<=\bappelez le )|(?<=\bcomposez le )"
+    r"|(?<=\bwählen sie )|(?<=\bchiama il )|(?<=\bchiamate il )|(?<=\bchiamami al ))\d+",
 ]
+# German ordinals are a number plus a period before the next word: "am 3. März", "die 2. Straße"
+_DE_ORDINAL = r"\d+\.(?=\s+\w)"
+# German reads 1100-1999 as years ("neunzehnhundert..."), not "eintausendneunhundert..."
+_DE_YEAR = re.compile(r"(?<![\d.,])1[1-9]\d\d(?![\d.,]\d)")
+
+
+def _spell(text: str, lang: str) -> str:
+    if lang == "de":
+        from num2words import num2words
+
+        text = _DE_YEAR.sub(lambda m: num2words(int(m.group(0)), lang="de", to="year"), text)
+    return _expand_numbers(text, lang)
 
 
 def rewrite_numbers(text: str, lang: str) -> str:
     """Spell out plain quantities. Money (left to `rewrite_currency`), ordinals,
     times, phone numbers and codes are kept as written."""
     keep = list(_NOT_CARDINAL)
+    if lang == "de":
+        keep.append(_DE_ORDINAL)
     table = CURRENCY.get(lang, {})
     if table:
         syms = "|".join(re.escape(k) for k in sorted(table, key=len, reverse=True))
@@ -151,10 +190,10 @@ def rewrite_numbers(text: str, lang: str) -> str:
     protect = re.compile("|".join(f"(?:{k})" for k in keep))
     parts, last = [], 0
     for m in protect.finditer(text):
-        parts.append(_expand_numbers(text[last:m.start()], lang))
+        parts.append(_spell(text[last:m.start()], lang))
         parts.append(m.group(0))
         last = m.end()
-    parts.append(_expand_numbers(text[last:], lang))
+    parts.append(_spell(text[last:], lang))
     return re.sub(r"\s+", " ", "".join(parts)).strip()
 
 

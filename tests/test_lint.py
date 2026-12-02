@@ -172,3 +172,52 @@ def test_compact_money_with_foreign_separator_does_not_crash():
 def test_acronym_at_sentence_end_has_single_period():
     c = candidates("I said OK. NASA.", "en")
     assert ".." not in c["siglas"]
+
+
+# ---- fr / de / it (E11 extended) ----
+@pytest.mark.parametrize("lang,text,expected", [
+    ("fr", "Le billet coûte 25 €.", "Le billet coûte vingt-cinq euros."),
+    ("fr", "Ils ont récolté 1,5 million €.", "Ils ont récolté un virgule cinq million d'euros."),
+    ("fr", "Le déjeuner a coûté 8,50 €.", "Le déjeuner a coûté huit euros et cinquante centimes."),
+    ("de", "Die Karte kostet 1 €.", "Die Karte kostet ein Euro."),
+    ("de", "Das Mittagessen hat 8,50 € gekostet.", "Das Mittagessen hat acht Euro und fünfzig Cent gekostet."),
+    ("de", "Sie haben 1,5 Millionen € gesammelt.", "Sie haben eins Komma fünf Millionen Euro gesammelt."),
+    ("it", "Costa 1 €.", "Costa un euro."),
+    ("it", "Hanno raccolto € 1,5 milioni.", "Hanno raccolto uno virgola cinque milioni di euro."),
+])
+def test_currency_fr_de_it(lang, text, expected):
+    assert rewrite_currency(text, lang) == expected
+
+
+def test_german_years_and_ordinals():
+    assert rewrite_numbers("Die Brücke wurde 1998 fertiggestellt.", "de") == \
+        "Die Brücke wurde neunzehnhundertachtundneunzig fertiggestellt."
+    assert rewrite_numbers("Sie wurde 2004 geboren.", "de") == "Sie wurde zweitausendvier geboren."
+    # "3." before a word is an ordinal (dritten), never "drei."
+    assert rewrite_numbers("Die Besprechung ist am 3. März.", "de") == "Die Besprechung ist am 3. März."
+    assert rewrite_numbers("Im Saal stehen 47 Stühle.", "de") == "Im Saal stehen siebenundvierzig Stühle."
+
+
+@pytest.mark.parametrize("lang,text", [
+    ("fr", "Le magasin ouvre à 9h30."),
+    ("pt", "A loja abre às 9h30."),
+    ("fr", "Appelez le 01 45 67 89 12."),
+    ("it", "Chiamami al 347 123 4567."),
+    ("de", "Rufen Sie 030 4567 0142 an."),
+    ("de", "Ihr Geburtstag ist am 12.05.2001."),
+    ("it", "Il CAP è 00184."),
+    ("de", "Wählen Sie 112 im Notfall."),
+    ("fr", "Composez le 112 en cas d'urgence."),
+    ("it", "Chiama il 112 in caso di emergenza."),
+])
+def test_numbers_rewrite_keeps_codes_fr_de_it(lang, text):
+    assert rewrite_numbers(text, lang) == text
+
+
+def test_stress_rewrites_never_reach_digit_soup():
+    """No fr/de/it candidate may contain a digit next to a spelled-out number word."""
+    from eco.stress import load_stress
+    for lang in ("fr", "de", "it"):
+        for it in load_stress(lang):
+            for name, t in candidates(it.written, lang).items():
+                assert "9h trente" not in t and "347 cento" not in t, (lang, name, t)

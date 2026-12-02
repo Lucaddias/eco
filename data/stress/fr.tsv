@@ -1,0 +1,43 @@
+category	written	spoken
+plain	Le train quitte le quai nord tous les matins.	le train quitte le quai nord tous les matins
+plain	Elle a peint la vieille clôture en vert vif.	elle a peint la vieille clôture en vert vif
+plain	Nous devons arroser les plantes avant qu'il fasse trop chaud.	nous devons arroser les plantes avant qu'il fasse trop chaud
+cardinal	Il y a 47 chaises dans la salle.	il y a quarante-sept chaises dans la salle
+cardinal	La bibliothèque compte 3250 livres.	la bibliothèque compte trois mille deux cent cinquante livres
+cardinal	Il a fait 12 tours du parc.	il a fait douze tours du parc
+year	Le pont a été achevé en 1998.	le pont a été achevé en mille neuf cent quatre-vingt-dix-huit|le pont a été achevé en dix-neuf cent quatre-vingt-dix-huit
+year	Elle est née en 2004.	elle est née en deux mille quatre
+year	L'entreprise a été fondée en 1876.	l'entreprise a été fondée en mille huit cent soixante-seize|l'entreprise a été fondée en dix-huit cent soixante-seize
+date	La réunion a lieu le 3 mars.	la réunion a lieu le trois mars
+date	Son anniversaire est le 12/05/2001.	son anniversaire est le douze mai deux mille un
+date	Le festival commence le 21 juillet.	le festival commence le vingt et un juillet
+currency	Le billet coûte 25 €.	le billet coûte vingt-cinq euros
+currency	Ils ont récolté 1,5 million €.	ils ont récolté un virgule cinq million d'euros|ils ont récolté un million et demi d'euros
+currency	Le déjeuner a coûté 8,50 €.	le déjeuner a coûté huit euros cinquante|le déjeuner a coûté huit euros et cinquante centimes|le déjeuner a coûté huit euros cinquante centimes
+percent	Les ventes ont augmenté de 15 % l'an dernier.	les ventes ont augmenté de quinze pour cent l'an dernier
+percent	Seuls 3,7 % des électeurs étaient d'accord.	seuls trois virgule sept pour cent des électeurs étaient d'accord
+percent	La batterie est à 80 %.	la batterie est à quatre-vingts pour cent
+time	Le magasin ouvre à 9h30.	le magasin ouvre à neuf heures trente|le magasin ouvre à neuf heures et demie
+time	Le dîner est à 19h.	le dîner est à dix-neuf heures
+time	L'avion atterrit à 14:45.	l'avion atterrit à quatorze heures quarante-cinq|l'avion atterrit à quatorze heures quarante-cinq minutes
+abbrev	M. Dupont habite av. Foch.	monsieur dupont habite avenue foch
+abbrev	Mme Martin est arrivée à 6h.	madame martin est arrivée à six heures
+abbrev	Apportez des stylos, du papier, etc.	apportez des stylos du papier et cetera|apportez des stylos du papier etcetera
+acronym	La NASA a lancé une nouvelle fusée.	la nasa a lancé une nouvelle fusée
+acronym	La SNCF a publié les horaires.	la s n c f a publié les horaires
+acronym	Elle travaille à l'ONU à Genève.	elle travaille à l'onu à genève
+ordinal	Il est arrivé 3e de la course.	il est arrivé troisième de la course
+ordinal	Nous sommes au XXIe siècle.	nous sommes au vingt et unième siècle
+ordinal	Prenez la 2e rue à gauche.	prenez la deuxième rue à gauche|prenez la seconde rue à gauche
+decimal	Le bébé pèse 3,2 kilos.	le bébé pèse trois virgule deux kilos|le bébé pèse trois kilos deux
+decimal	Pi vaut environ 3,14.	pi vaut environ trois virgule quatorze|pi vaut environ trois virgule un quatre
+decimal	Le test a duré 0,5 seconde.	le test a duré zéro virgule cinq seconde
+phone	Appelez le 01 45 67 89 12.	appelez le zéro un quarante-cinq soixante-sept quatre-vingt-neuf douze|appelez le zéro un quatre cinq six sept huit neuf un deux
+phone	Le code postal est 75008.	le code postal est soixante-quinze mille huit|le code postal est sept cinq zéro zéro huit|le code postal est soixante-quinze zéro zéro huit
+phone	Composez le 112 en cas d'urgence.	composez le cent douze en cas d'urgence|composez le un un deux en cas d'urgence
+web	Envoyez un e-mail à anne@exemple.org.	envoyez un e-mail à anne arobase exemple point org
+web	Consultez www.exemple.org pour les détails.	consultez w w w point exemple point org pour les détails|consultez double v double v double v point exemple point org pour les détails
+web	Utilisez le hashtag #gratitude.	utilisez le hashtag hashtag gratitude
+names	Siobhan a rencontré Joaquín à Cracovie.	siobhan a rencontré joaquín à cracovie
+names	Nguyen et Xiaoling sont partis pour Reykjavik.	nguyen et xiaoling sont partis pour reykjavik
+names	Tchaïkovski et Dvořák ont écrit des symphonies.	tchaïkovski et dvorak ont écrit des symphonies|tchaikovski et dvorak ont écrit des symphonies

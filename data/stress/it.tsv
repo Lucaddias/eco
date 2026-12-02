@@ -1,0 +1,43 @@
+category	written	spoken
+plain	Il treno parte dal binario nord ogni mattina.	il treno parte dal binario nord ogni mattina
+plain	Ha dipinto la vecchia recinzione di un verde acceso.	ha dipinto la vecchia recinzione di un verde acceso
+plain	Dobbiamo innaffiare le piante prima che faccia troppo caldo.	dobbiamo innaffiare le piante prima che faccia troppo caldo
+cardinal	Ci sono 47 sedie nella sala.	ci sono quarantasette sedie nella sala
+cardinal	La biblioteca ha 3.250 libri.	la biblioteca ha tremiladuecentocinquanta libri|la biblioteca ha tremila duecentocinquanta libri
+cardinal	Ha fatto 12 giri del parco.	ha fatto dodici giri del parco
+year	Il ponte è stato completato nel 1998.	il ponte è stato completato nel millenovecentonovantotto|il ponte è stato completato nel mille novecento novantotto
+year	È nata nel 2004.	è nata nel duemilaquattro|è nata nel duemila quattro
+year	L'azienda è stata fondata nel 1876.	l'azienda è stata fondata nel milleottocentosettantasei|l'azienda è stata fondata nel mille ottocento settantasei
+date	La riunione è il 3 marzo.	la riunione è il tre marzo
+date	Il suo compleanno è il 12/05/2001.	il suo compleanno è il dodici maggio duemilauno
+date	Il festival inizia il 21 luglio.	il festival inizia il ventuno luglio
+currency	Il biglietto costa 25 €.	il biglietto costa venticinque euro
+currency	Hanno raccolto € 1,5 milioni.	hanno raccolto uno virgola cinque milioni di euro|hanno raccolto un milione e mezzo di euro
+currency	Il pranzo è costato 8,50 €.	il pranzo è costato otto euro e cinquanta centesimi|il pranzo è costato otto euro e cinquanta|il pranzo è costato otto euro cinquanta
+percent	Le vendite sono cresciute del 15% l'anno scorso.	le vendite sono cresciute del quindici per cento l'anno scorso
+percent	Solo il 3,7% degli elettori era d'accordo.	solo il tre virgola sette per cento degli elettori era d'accordo
+percent	La batteria è carica al 90%.	la batteria è carica al novanta per cento
+time	Il negozio apre alle 9:30.	il negozio apre alle nove e trenta|il negozio apre alle nove e mezza|il negozio apre alle nove e mezzo
+time	La cena è alle 19.	la cena è alle diciannove
+time	Il volo atterra alle 14:45.	il volo atterra alle quattordici e quarantacinque|il volo atterra alle tre meno un quarto
+abbrev	Il Dott. Rossi abita in V.le Mazzini.	il dottor rossi abita in viale mazzini|il dottore rossi abita in viale mazzini
+abbrev	La Sig.ra Bianchi è arrivata alle 6.	la signora bianchi è arrivata alle sei
+abbrev	Porta penne, carta ecc.	porta penne carta eccetera
+acronym	La NASA ha lanciato un nuovo razzo.	la nasa ha lanciato un nuovo razzo
+acronym	Ha comprato una TV nuova.	ha comprato una tv nuova|ha comprato una ti vu nuova
+acronym	Lavora all'ONU a Ginevra.	lavora all'onu a ginevra
+ordinal	È arrivato 3º nella gara.	è arrivato terzo nella gara
+ordinal	Siamo nel XXI secolo.	siamo nel ventunesimo secolo
+ordinal	Prendi la 2ª strada a sinistra.	prendi la seconda strada a sinistra
+decimal	Il bambino pesa 3,2 chili.	il bambino pesa tre virgola due chili
+decimal	Pi greco vale circa 3,14.	pi greco vale circa tre virgola quattordici|pi greco vale circa tre virgola uno quattro
+decimal	Il test è durato 0,5 secondi.	il test è durato zero virgola cinque secondi
+phone	Chiamami al 347 123 4567.	chiamami al tre quattro sette uno due tre quattro cinque sei sette
+phone	Il CAP è 00184.	il cap è zero zero uno otto quattro|il cap è zero zero centottantaquattro
+phone	Chiama il 112 in caso di emergenza.	chiama il centododici in caso di emergenza|chiama il uno uno due in caso di emergenza
+web	Scrivi a anna@esempio.it.	scrivi a anna chiocciola esempio punto it
+web	Visita www.esempio.org per i dettagli.	visita w w w punto esempio punto org per i dettagli|visita vu vu vu punto esempio punto org per i dettagli|visita tripla vu punto esempio punto org per i dettagli
+web	Usa l'hashtag #gratitudine.	usa l'hashtag hashtag gratitudine|usa l'hashtag cancelletto gratitudine
+names	Siobhan ha conosciuto Joaquín a Cracovia.	siobhan ha conosciuto joaquín a cracovia
+names	Nguyen e Xiaoling sono volati a Reykjavík.	nguyen e xiaoling sono volati a reykjavik
+names	Čajkovskij e Dvořák scrissero sinfonie.	čajkovskij e dvorak scrissero sinfonie|ciaikovski e dvorak scrissero sinfonie
