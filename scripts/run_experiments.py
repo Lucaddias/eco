@@ -96,6 +96,15 @@ def exp_stress(eco, a):
     run(eco, jobs, RES / "e6_stress.jsonl", condition="stress")
 
 
+def exp_stressgold(eco, a):
+    """E10: same items as E6, but the TTS reads the gold spoken form (isolates the text front-end)."""
+    from eco.stress import load_stress, stress_langs
+
+    jobs = [(lang, v, i, it.spoken[0]) for lang in stress_langs()
+            for v in eco.voices[lang] for i, it in enumerate(load_stress(lang))]
+    run(eco, jobs, RES / "e10_stressgold.jsonl", condition="spoken")
+
+
 def exp_context(eco, a):
     """E7: ASR context biasing with the proper nouns of each sentence."""
     from eco.names import proper_nouns

@@ -219,10 +219,28 @@ def main(write_docs: bool):
                 "ordinal", "decimal", "phone", "web", "names"]
         ls = sorted(items)
         rows = [[c] + [pct(bycat[(c, l)][0] / max(bycat[(c, l)][1], 1)) for l in ls] for c in cats]
+        e10 = load_records(RES / "e10_stressgold.jsonl")
+        every += e10
+        gold = defaultdict(lambda: [0, 0])
+        for x in e10:
+            it = items[x["lang"]][x["idx"]]
+            b = best_match(it, x["hyp"], x["lang"])
+            gold[(it.category, x["lang"])][0] += b["errors"]
+            gold[(it.category, x["lang"])][1] += b["ref_words"]
+        if e10:
+            rows10 = [[c] + [f"{pct(bycat[(c, l)][0] / max(bycat[(c, l)][1], 1))} → {pct(gold[(c, l)][0] / max(gold[(c, l)][1], 1))}"
+                             for l in ls] for c in cats]
+            md_e10 = md_table(["Categoria"] + [f"{LANG[l]} (escrito → falado)" for l in ls], rows10)
         S["tables"].append({"title": "Estresse de normalização (E6): WER por categoria", "cols": ["Categoria"] + [LANG[l] for l in ls], "rows": rows,
                             "note": "Melhor correspondência entre a forma escrita e as formas faladas aceitas; todas as vozes do idioma."})
         md.append("\n### E6 · Estresse de normalização de texto: WER por categoria (todas as vozes)\n")
         md.append(md_table(["Categoria"] + [LANG[l] for l in ls], rows))
+        if e10:
+            md.append("\n### E10 · Mesmos itens, TTS lendo a forma falada ideal (escrito → falado)\n")
+            md.append("Quanto o erro cai quando o texto já chega verbalizado: o que sobra é limite da voz/ASR.\n")
+            md.append(md_e10)
+            S["tables"].append({"title": "E10: forma escrita → forma falada ideal na entrada do TTS",
+                                "cols": ["Categoria"] + [LANG[l] for l in ls], "rows": rows10})
         # one example per (lang, category) where most voices failed
         md.append("\n### E6 · Exemplos de falhas (pior voz por item)\n")
         seen, ex = set(), []
