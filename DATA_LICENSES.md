@@ -9,6 +9,7 @@ Os **dados** e **modelos** usados têm licenças próprias, listadas abaixo. Lei
 |---|---|---|---|
 | `data/flores101/` | [FLORES‑101](https://github.com/facebookresearch/flores) (Goyal et al., 2021), Meta AI. Baixado de `https://dl.fbaipublicfiles.com/flores101/dataset/flores101_dataset.tar.gz` (SHA‑256 `49fa8020…6cba6`) | **CC BY‑SA 4.0** | Cópia sem alterações dos splits `dev` e `devtest` de 15 idiomas (eng, deu, spa, ita, por, rus, fra, hin, dan, fin, jpn, kor, nld, swe, tur). O README original está em `data/flores101/README.orig`. |
 | `data/stress/*.tsv` | Escrito para este projeto | **CC0 1.0** (domínio público) | 42 frases por idioma (en, pt, es) para o teste de normalização de texto (E6), com as formas faladas aceitas. Nomes de pessoas e lugares são fictícios ou genéricos; e‑mails e sites usam os domínios reservados `example.*`/`exemplo.*`/`ejemplo.*`. |
+| `data/names/*.tsv` | Escrito para este projeto | **CC0 1.0** (domínio público) | 10 frases por idioma (en, pt, es) com nomes estrangeiros reais e comuns (pessoas famosas, cidades) e grafias fonéticas escritas à mão (E12). |
 | `results/*.jsonl` | Gerado por este projeto | **CC BY‑SA 4.0** | Cada registro contém a frase de referência do FLORES‑101 (obra derivada, por isso herda CC BY‑SA) e a transcrição do ASR. Registros do E6 contêm frases do `data/stress` (CC0). |
 | `docs/samples/*.wav` (se presentes) | Gerado pelo Kitten‑TTS 2 Nano | Apache‑2.0 (licença do modelo) | Amostras curtas de áudio sintetizado para o README. |
 
@@ -34,5 +35,5 @@ O Kitten‑TTS 2 (o modelo "grande", 1,7B) usa a *Stellon Labs Community License
 
 - Usar, modificar e redistribuir o **código**: MIT.
 - Redistribuir `data/flores101/` e `results/`: sim, mantendo a atribuição acima e a mesma licença (CC BY‑SA 4.0).
-- Usar `data/stress/`: livremente (CC0).
+- Usar `data/stress/` e `data/names/`: livremente (CC0).
 - Áudio gerado com Pico, Nano ou Mini: Apache‑2.0.

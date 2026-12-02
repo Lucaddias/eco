@@ -171,4 +171,9 @@ Conferi o caminho inverso: os `pkill` que eu rodei usavam `scripts/run_all.sh` e
 - "Dial 911" virava "nine hundred and eleven" e contava como melhora. Números de discagem agora ficam como estão. A rodada 3 tem 11 melhoras, 0 pioras e WER 10,8%, ainda empatando com o oráculo. Prefiro um ponto a menos e a leitura certa.
 - README ganhou a seção "Limitações".
 
+### 09:00 · E12: grafia fonética para nomes
+- Hipótese: escrever "Shivawn" no lugar de "Siobhan" ajuda o TTS. ✗ Sozinha, piora: o ASR escreve o que ouve.
+- ✓ O contexto do ASR com os nomes multiplica os acertos por 2–3.
+- ✓ Escolher entre original e fonética frase a frase, ambas com contexto, reduz o WER 5–6 pontos em inglês e português. A escolha foi validada com vozes separadas, porque a primeira conta, com as mesmas vozes, era otimista.
+
 <!-- continua -->

@@ -149,6 +149,29 @@ O ganho está quase todo em **moeda** (16% → 2%): "R$ 25" → "vinte e cinco r
 Histórico: a rodada 2 (`results/e11_lint_v2.jsonl`) tinha 12 melhoras porque reescrevia "Dial 911" como "nine hundred and eleven". O ASR entendia melhor, mas a leitura certa é "nine one one". Números logo depois de "dial/disque/llame al" passaram a ficar como estão, e esta rodada 3 perde esse item de propósito.
 Soletrar siglas ajudou aqui com FMI e ONU, mas atrapalhou no E10 e com IBGE. Por isso a regra é testar cada caso, não aplicar sempre.
 
+## E12 · Nomes estrangeiros: grafia fonética e contexto (10 frases × 4 vozes × 3 idiomas)
+
+Nomes são a maior fonte de erro que sobrou (57% no E11, ~60% dos erros no E1). Montei um conjunto próprio (`data/names/`) com 30 nomes difíceis (Siobhan, Nguyen, Wojciech, Llandudno, Szczęsny...) e, para cada frase, uma **grafia fonética** escrita à mão na ortografia do idioma ("Shivawn", "Xivón", "Shivón"). É o "dicionário de pronúncia" que produtos de voz usam. A nota é sempre contra a **grafia original**: o que conta é o nome voltar escrito certo.
+
+| Idioma | Original | Fonética | Original + contexto | Fonética + contexto | Escolha por frase |
+|---|---|---|---|---|---|
+| Inglês | 16% · 60% | 6% · 69% | 38% · 45% | 30% · 54% | **40% · 40%** |
+| Português | 10% · 81% | 4% · 77% | 32% · 61% | 19% · 64% | **38% · 55%** |
+| Espanhol | 14% · 62% | 10% · 61% | 40% · 47% | 23% · 53% | 39% · 46% |
+
+(Cada célula: nomes reconhecidos · WER da frase.)
+
+### 23. A grafia fonética sozinha piora
+O TTS passa a pronunciar melhor, mas o ASR escreve o que ouve: "Shivawn", não "Siobhan". Os nomes certos caem para menos da metade (por exemplo, inglês 16% → 6%). Uma grafia fonética só faz sentido se quem ouve não precisar escrever o nome.
+
+### 24. O contexto do ASR é a alavanca: 2–3× mais nomes certos
+Dar ao ASR a lista de nomes (como no E7) leva os acertos de 10–16% para 32–40%. É o maior ganho isolado do projeto para nomes, e não exige mudar o texto.
+
+### 25. Fonética + contexto ajuda em alguns nomes; escolher frase a frase captura isso
+No total, "fonética + contexto" fica abaixo de "original + contexto", mas vence em nomes cuja grafia o TTS lê errado (Leicester e Worcester em português e espanhol, Mbappé, Zbigniew). Escolher, para cada frase, a versão cuja ida e volta erra menos contra o texto original não cai na armadilha do E11, porque a referência é o texto que se quer falar, não a reescrita.
+Para não escolher e avaliar com as mesmas vozes, a escolha usa 2 vozes e a avaliação as outras 2, nos dois sentidos. Resultado: o WER cai de 45% para 40% em inglês e de 61% para 55% em português, e os nomes certos sobem 2–6 pontos. Em espanhol, fica igual.
+Ressalvas: as grafias fonéticas são minhas, sem revisão de falantes nativos, e 30 nomes é pouco. Vários nomes (Siobhan, Nguyen, Saoirse, Llandudno, Szczęsny) não voltam certos em nenhuma condição.
+
 ## Tabelas
 
 <!-- AUTO:BEGIN -->
@@ -469,4 +492,14 @@ O linter escolhe a reescrita só com o próprio critério (ida e volta); a colun
 | Japonês (rom.) | 40 | – | 40.2% | 0% |
 
 Japonês e coreano: o ASR responde em alfabeto latino, então o CER é calculado sobre a romanização da referência, sem espaços (aproximado; ver D18).
+
+### E12 · Nomes estrangeiros: grafia fonética para o TTS e contexto para o ASR
+
+Cada célula: % dos nomes escritos certo (sem contar acentos) · WER da frase, sempre contra a grafia original. 10 frases × 4 vozes por idioma.
+
+| Idioma | Grafia original | Grafia fonética | Original + contexto | Fonética + contexto | Escolha por frase (validada) |
+|---|---|---|---|---|---|
+| Inglês | 16% · 59.8% | 6% · 69.1% | 38% · 45.1% | 30% · 54.4% | 40% · 39.7% |
+| Português | 10% · 81.4% | 4% · 76.5% | 32% · 60.8% | 19% · 63.7% | 38% · 54.9% |
+| Espanhol | 14% · 62.3% | 10% · 60.9% | 40% · 47.3% | 23% · 52.7% | 39% · 45.9% |
 <!-- AUTO:END -->

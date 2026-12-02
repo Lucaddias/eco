@@ -144,6 +144,38 @@ def exp_context(eco, a):
         context=lambda lang, text: ", ".join(proper_nouns(text)))
 
 
+def exp_respell(eco, a):
+    """E12: foreign names. Does a phonetic respelling for the TTS help, alone or with
+    the names given to the ASR as context? Always scored against the ORIGINAL spelling."""
+    import json
+
+    from eco.bench import score
+    from eco.names import load_names, name_hits
+
+    out = RES / "e12_respell.jsonl"
+    done = {(d["lang"], d["voice"], d["idx"], d["condition"]) for d in map(json.loads, out.open())} if out.exists() else set()
+    conds = {"written": ("written", False), "respelled": ("respelled", False),
+             "written+ctx": ("written", True), "respelled+ctx": ("respelled", True)}
+    with out.open("a", encoding="utf-8") as f:
+        for lang in ("en", "pt", "es"):
+            rows = load_names(lang)
+            for voice in eco.voices[lang][:4]:
+                for cond, (field, ctx) in conds.items():
+                    todo = [(i, r) for i, r in enumerate(rows) if (lang, voice, i, cond) not in done]
+                    if not todo:
+                        continue
+                    audios = [eco.speak(r[field], voice=voice, lang=lang) for _, r in todo]
+                    context = [", ".join(r["names"]) if ctx else "" for _, r in todo]
+                    hyps = eco.hear(audios, lang=lang, context=context)
+                    for (i, r), h in zip(todo, hyps, strict=True):
+                        f.write(json.dumps({"lang": lang, "voice": voice, "idx": i, "condition": cond,
+                                            "ref": r["written"], "tts_text": r[field], "hyp": h,
+                                            "names": r["names"], "hits": name_hits(r["names"], h),
+                                            **score(r["written"], h, lang)}, ensure_ascii=False) + "\n")
+                    f.flush()
+            print(f"[respell] {lang} done", flush=True)
+
+
 def _with_tts(eco: Eco, repo: str) -> Eco:
     e = Eco(tts_repo=repo)
     e.__dict__["asr"] = eco.asr  # share the loaded ASR

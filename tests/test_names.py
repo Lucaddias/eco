@@ -30,3 +30,19 @@ def test_class_errors():
 
 def test_tag_tokens_length():
     assert len(tag_tokens("a b  c")) == 3
+
+
+def test_name_hits_accent_insensitive():
+    from eco.names import name_hits
+    assert name_hits(["Dvořák", "Łódź", "Søren"], "Soren read Dvorak in Lodz.") == 3
+    assert name_hits(["Siobhan", "Joaquín"], "Shivawn met Joaquin.") == 1
+
+
+def test_names_set_is_consistent():
+    from eco.names import load_names
+    for lang in ("en", "pt", "es"):
+        rows = load_names(lang)
+        assert len(rows) == 10
+        for r in rows:
+            for n in r["names"]:
+                assert n in r["written"], (lang, n)

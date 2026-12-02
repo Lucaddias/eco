@@ -51,6 +51,13 @@ def fake_results(tmp_path):
          "lint_scores": {"original": 0.5, "moeda": 0.0}, "gold_wer": {"original": 0.5, "moeda": 0.0}, "risky": []},
         {"lang": "pt", "idx": 1, "category": "plain", "written": "Olá", "chosen": "original", "chosen_text": "Olá",
          "lint_scores": {"original": 0.0}, "gold_wer": {"original": 0.0}, "risky": []}])
+    e12 = []
+    for v in ("A", "B"):
+        for c, hyp in (("written", "x"), ("respelled", "x"), ("written+ctx", "Siobhan met Joaquín."),
+                       ("respelled+ctx", "x")):
+            e12.append({"lang": "en", "voice": v, "idx": 0, "condition": c, "names": ["Siobhan", "Joaquín"],
+                        "hits": 2 if "Siobhan" in hyp else 0, **score("Siobhan met Joaquín.", hyp, "en")})
+    write(tmp_path / "e12_respell.jsonl", e12)
     return tmp_path
 
 
@@ -75,9 +82,11 @@ def test_summarize_all_experiments(fake_results, monkeypatch):
     assert all(cell == "0.0%" for row in e6["rows"] for cell in row[1:])
     lint = next(t for t in S["tables"] if "E11" in t["title"])
     assert lint["rows"][-1][:4] == ["Total", 2, "25.0%", "0.0%"]
-    for h in ("E1 ·", "E2 ·", "E3 ·", "E4 ·", "E5 ·", "E6 ·", "E7 ·", "E8 ·", "E9 ·", "E10 ·", "E11 ·"):
+    for h in ("E1 ·", "E2 ·", "E3 ·", "E4 ·", "E5 ·", "E6 ·", "E7 ·", "E8 ·", "E9 ·", "E10 ·", "E11 ·", "E12 ·"):
         assert h in md, h
     assert S["kpis"]["sentences"] > 0
+    e12t = next(t for t in S["tables"] if "E12" in t["title"])
+    assert e12t["rows"][0][3].startswith("100%") and e12t["rows"][0][5].startswith("100%")  # pick = written+ctx
 
 
 def test_summarize_with_no_results(tmp_path, monkeypatch):

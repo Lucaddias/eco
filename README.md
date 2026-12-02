@@ -47,7 +47,7 @@ Ida e volta TTS Nano → ASR Tiny, as mesmas 30 frases do FLORES‑101 em cada i
 - **Tamanho**: o Mini (82M) não é mais inteligível que o Nano (17M), e o Pico (7M) fica a 1 ponto. Pesos int4 (metade do tamanho) também não custam nada.
 - **Front‑end de texto**: dar ao TTS o texto já verbalizado derruba o erro em moeda (português 31% → 5%) e em abreviações (30% → 1%). Nomes estrangeiros não melhoram (46–67%), e soletrar siglas piora.
 - **Idiomas fora do núcleo**: o ASR escreve japonês, coreano e Hindi em alfabeto latino. Comparando pela romanização, o CER fica em 37–40%; holandês 20% de WER, nórdicos 38–54%.
-- **Contexto**: passar ao ASR os nomes da frase reduz o erro nos nomes (português 42% → 25%) sem piorar o resto.
+- **Contexto**: passar ao ASR os nomes da frase reduz o erro nos nomes (português 42% → 25%) sem piorar o resto. Com nomes estrangeiros difíceis, os acertos sobem de 10–16% para 32–40%. Já escrever o nome "como se fala" para o TTS ("Shivawn"), sozinho, piora: o ASR escreve o que ouve (E12).
 - O TTS Nano gera fala **~13–15× mais rápido que tempo real** na CPU.
 
 ## Rodar

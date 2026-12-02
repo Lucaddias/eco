@@ -403,6 +403,42 @@ def main(write_docs: bool):
         md.append("\nJaponês e coreano: o ASR responde em alfabeto latino, então o CER é calculado sobre a "
                   "romanização da referência, sem espaços (aproximado; ver D18).")
 
+    # ------------------------------------------------------ E12 respelling
+    e12 = _load(RES / "e12_respell.jsonl")
+    if e12:
+        def tally(rs):
+            return (sum(r["hits"] for r in rs) / max(sum(len(r["names"]) for r in rs), 1),
+                    sum(r["errors"] for r in rs) / max(sum(r["ref_words"] for r in rs), 1))
+
+        conds = ["written", "respelled", "written+ctx", "respelled+ctx"]
+        label = {"written": "Grafia original", "respelled": "Grafia fonética", "written+ctx": "Original + contexto",
+                 "respelled+ctx": "Fonética + contexto", "pick": "Escolha por frase (validada)"}
+        rows = []
+        for l in ("en", "pt", "es"):
+            rs = [r for r in e12 if r["lang"] == l]
+            if not rs:
+                continue
+            vals = {c: tally([r for r in rs if r["condition"] == c]) for c in conds}
+            # pick written+ctx or respelled+ctx per sentence by round-trip WER on half of the
+            # voices, evaluate on the other half (2-fold over voices): no selection bias
+            vs = list(dict.fromkeys(r["voice"] for r in rs))
+            chosen = []
+            for sel, ev in ((vs[: len(vs) // 2], vs[len(vs) // 2:]), (vs[len(vs) // 2:], vs[: len(vs) // 2])):
+                for i in sorted({r["idx"] for r in rs}):
+                    sc = {c: tally([r for r in rs if r["idx"] == i and r["condition"] == c and r["voice"] in sel])[1]
+                          for c in ("written+ctx", "respelled+ctx")}
+                    best = min(sc, key=lambda c: (round(sc[c], 9), c != "written+ctx"))
+                    chosen += [r for r in rs if r["idx"] == i and r["condition"] == best and r["voice"] in ev]
+            vals["pick"] = tally(chosen)
+            rows.append([LANG[l]] + [f"{pct(vals[c][0], 0)} · {pct(vals[c][1])}" for c in conds + ["pick"]])
+        cols = ["Idioma"] + [label[c] for c in conds + ["pick"]]
+        S["tables"].append({"title": "Nomes estrangeiros: grafia fonética e contexto (E12)", "cols": cols, "rows": rows,
+                            "note": "Cada célula: nomes reconhecidos · WER, sempre contra a grafia original."})
+        md.append("\n### E12 · Nomes estrangeiros: grafia fonética para o TTS e contexto para o ASR\n")
+        md.append("Cada célula: % dos nomes escritos certo (sem contar acentos) · WER da frase, sempre contra a grafia original. "
+                  "10 frases × 4 vozes por idioma.\n")
+        md.append(md_table(cols, rows))
+
     # ---------------------------------------------------------------- KPIs
     clean7 = [x for x in e1 if x["lang"] in COMMON_LANGS]
     tts_sec = sum(x["tts_sec"] for x in every) or 1

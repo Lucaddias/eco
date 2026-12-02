@@ -798,6 +798,44 @@
     ]
    ],
    "note": "Japonês e coreano: o ASR escreve em alfabeto latino; CER sobre a romanização, sem espaços."
+  },
+  {
+   "title": "Nomes estrangeiros: grafia fonética e contexto (E12)",
+   "cols": [
+    "Idioma",
+    "Grafia original",
+    "Grafia fonética",
+    "Original + contexto",
+    "Fonética + contexto",
+    "Escolha por frase (validada)"
+   ],
+   "rows": [
+    [
+     "Inglês",
+     "16% · 59.8%",
+     "6% · 69.1%",
+     "38% · 45.1%",
+     "30% · 54.4%",
+     "40% · 39.7%"
+    ],
+    [
+     "Português",
+     "10% · 81.4%",
+     "4% · 76.5%",
+     "32% · 60.8%",
+     "19% · 63.7%",
+     "38% · 54.9%"
+    ],
+    [
+     "Espanhol",
+     "14% · 62.3%",
+     "10% · 60.9%",
+     "40% · 47.3%",
+     "23% · 52.7%",
+     "39% · 45.9%"
+    ]
+   ],
+   "note": "Cada célula: nomes reconhecidos · WER, sempre contra a grafia original."
   }
  ],
  "by_lang": [

@@ -315,3 +315,13 @@ O linter escolhe a reescrita só com o próprio critério (ida e volta); a colun
 | Japonês (rom.) | 40 | – | 40.2% | 0% |
 
 Japonês e coreano: o ASR responde em alfabeto latino, então o CER é calculado sobre a romanização da referência, sem espaços (aproximado; ver D18).
+
+### E12 · Nomes estrangeiros: grafia fonética para o TTS e contexto para o ASR
+
+Cada célula: % dos nomes escritos certo (sem contar acentos) · WER da frase, sempre contra a grafia original. 10 frases × 4 vozes por idioma.
+
+| Idioma | Grafia original | Grafia fonética | Original + contexto | Fonética + contexto | Escolha por frase (validada) |
+|---|---|---|---|---|---|
+| Inglês | 16% · 59.8% | 6% · 69.1% | 38% · 45.1% | 30% · 54.4% | 40% · 39.7% |
+| Português | 10% · 81.4% | 4% · 76.5% | 32% · 60.8% | 19% · 63.7% | 38% · 54.9% |
+| Espanhol | 14% · 62.3% | 10% · 60.9% | 40% · 47.3% | 23% · 52.7% | 39% · 45.9% |

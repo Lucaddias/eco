@@ -61,3 +61,30 @@ def class_errors(ref: str, hyp: str, lang: str) -> dict:
             res["name_errors" if labels[i] else "other_errors"] += 1
         i += 1
     return res
+
+
+# ------------------------------------------------------------ names set (E12)
+NAMES = __import__("pathlib").Path(__file__).resolve().parent.parent / "data" / "names"
+
+
+def load_names(lang: str) -> list[dict]:
+    """Rows of data/names/<lang>.tsv: names (list), written, respelled."""
+    import csv
+
+    with (NAMES / f"{lang}.tsv").open(encoding="utf-8") as f:
+        rows = list(csv.DictReader(f, delimiter="\t", quoting=csv.QUOTE_NONE))
+    return [{"names": r["names"].split("|"), "written": r["written"], "respelled": r["respelled"]} for r in rows]
+
+
+def _fold(text: str) -> list[str]:
+    import unicodedata
+
+    t = unicodedata.normalize("NFKD", text.replace("ł", "l").replace("Ł", "L").replace("ø", "o").replace("Ø", "O"))
+    t = "".join(c for c in t if not unicodedata.combining(c))
+    return normalize(t, "en", expand_numbers=False).split()
+
+
+def name_hits(names: list[str], hyp: str) -> int:
+    """How many of `names` appear in `hyp` (accent-insensitive: "Dvorak" counts for "Dvořák")."""
+    toks = set(_fold(hyp))
+    return sum(all(w in toks for w in _fold(n)) for n in names)
