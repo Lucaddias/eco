@@ -197,15 +197,48 @@ class LintResult:
         return self.scores[self.best] < self.scores["original"] - 1e-9
 
 
-def lint_sentence(eco, text: str, lang: str, voices: list[str] | None = None) -> LintResult:
+def single_candidates(text: str, lang: str) -> dict[str, str]:
+    """Original plus each rewrite applied alone (only those that change the text)."""
+    out = {"original": text}
+    for name, fn in REWRITES.items():
+        t = _tidy(fn(text, lang))
+        if t not in out.values():
+            out[name] = t
+    return out
+
+
+def lint_sentence(eco, text: str, lang: str, voices: list[str] | None = None,
+                  exhaustive: bool = False) -> LintResult:
+    """Pick the rewrite that round-trips best.
+
+    Greedy by default: score the original and each single rewrite, then (if two or
+    more helped) their combination. At most len(REWRITES) + 2 candidates instead of
+    2^len(REWRITES); `exhaustive=True` tries every combination.
+    """
     voices = voices or eco.voices[lang][:3]
-    cands = candidates(text, lang)
-    refs = list(cands.values())
-    res = LintResult(text=text, lang=lang, rewrites=cands)
-    for name, cand in cands.items():
-        audios = [eco.speak(cand, voice=v, lang=lang) for v in voices]
-        hyps = eco.hear(audios, lang=lang)
-        res.hyps[name] = hyps
-        res.scores[name] = sum(best_wer(refs, h, lang) for h in hyps) / len(hyps)
+    res = LintResult(text=text, lang=lang)
+
+    def evaluate(cands: dict[str, str]):
+        res.rewrites.update(cands)
+        refs = list(res.rewrites.values())
+        for name, cand in cands.items():
+            audios = [eco.speak(cand, voice=v, lang=lang) for v in voices]
+            res.hyps[name] = eco.hear(audios, lang=lang)
+        # rescore everything against the (possibly grown) set of equivalent references
+        for name, hyps in res.hyps.items():
+            res.scores[name] = sum(best_wer(refs, h, lang) for h in hyps) / len(hyps)
+
+    if exhaustive:
+        evaluate(candidates(text, lang))
+    else:
+        evaluate(single_candidates(text, lang))
+        helped = [n for n in REWRITES if n in res.scores and res.scores[n] < res.scores["original"] - 1e-9]
+        if len(helped) >= 2:
+            t = text
+            for n in helped:
+                t = REWRITES[n](t, lang)
+            t = _tidy(t)
+            if t not in res.rewrites.values():
+                evaluate({" + ".join(helped): t})
     res.risky = risky_words(text, res.hyps["original"], lang)
     return res

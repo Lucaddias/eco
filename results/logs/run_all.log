@@ -174,3 +174,10 @@
 [clean] es 60/160     129s  eta    215s
 [clean] it 68/160     148s  eta    200s
 [clean] it 76/160     163s  eta    180s
+[clean] it 80/160     175s  eta    175s
+[clean] pt 88/160     194s  eta    159s
+[clean] pt 96/160     211s  eta    141s
+[clean] pt 100/160     225s  eta    135s
+[clean] ru 108/160     253s  eta    122s
+[clean] ru 116/160     272s  eta    103s
+[clean] ru 120/160     291s  eta     97s

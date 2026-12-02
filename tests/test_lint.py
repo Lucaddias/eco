@@ -94,3 +94,26 @@ def test_compact_money_in_hypothesis_scores_as_correct():
     refs = ["O almoço custou R$ 8,50.", "O almoço custou oito reais e cinquenta centavos."]
     assert best_wer(refs, "O almoço custou 8,50 reais.", "pt") == 0
     assert best_wer(["The ticket costs $25."], "the ticket costs 25 dollars", "en") == 0
+
+
+class CountingEco(FakeEco):
+    def __init__(self):
+        self.calls = 0
+
+    def hear(self, audios, lang=None):
+        self.calls += 1
+        return [a.replace("4", "for").replace("percent", "per cent") for a in audios]
+
+
+def test_greedy_tries_fewer_candidates_than_exhaustive():
+    text = "The FBI said 4 of 15% paid $25"
+    g, e = CountingEco(), CountingEco()
+    rg = lint_sentence(g, text, "en")
+    lint_sentence(e, text, "en", exhaustive=True)
+    assert g.calls <= 6 < e.calls
+    assert rg.scores[rg.best] <= rg.scores["original"]
+
+
+def test_greedy_combines_helpful_rewrites():
+    r = lint_sentence(CountingEco(), "I have 4 cats and 4 dogs", "en")
+    assert r.best == "números" and r.improves
