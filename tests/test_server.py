@@ -145,3 +145,9 @@ def test_bestvoice_sorted(base):
 
 def test_unknown_route(base):
     assert req(base, "/api/nope", {"a": 1})[0] == 404
+
+
+def test_lint_endpoint(base):
+    code, _, body = req(base, "/api/lint", {"text": "the cat sat", "lang": "en"})
+    r = json.loads(body)
+    assert code == 200 and r["best"] == "original" and "scores" in r and "risky" in r

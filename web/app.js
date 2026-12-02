@@ -246,6 +246,26 @@ $("#s-best").addEventListener("click", async (e) => {
   } catch (err) { S.status.textContent = "Erro: " + err.message; }
   b.disabled = false;
 });
+$("#s-lint").addEventListener("click", async (e) => {
+  const b = e.currentTarget; b.disabled = true; S.status.textContent = "testando reescritas com 3 vozes…";
+  try {
+    const r = await (await postJSON("/api/lint", { text: S.text.value, lang: S.lang.value })).json();
+    const names = Object.keys(r.scores).sort((a, b) => r.scores[a] - r.scores[b]);
+    $("#s-lint-body").innerHTML = `<p class="muted">${r.improves
+      ? `A máquina entende melhor a versão <b>${esc(r.best)}</b>.`
+      : "Nenhuma reescrita automática ajudou; o texto original já é o melhor que dá."}
+      ${r.risky.length ? `Palavras de risco: ${r.risky.map((w) => `<b>${esc(w)}</b>`).join(", ")}.` : ""}</p>
+      <div class="rank">${names.map((n) => `
+        <span>${esc(n)}</span>
+        <div class="bar"><i style="width:${Math.max(2, 100 * (1 - Math.min(1, r.scores[n])))}%"></i></div>
+        <span class="muted">${(r.scores[n] * 100).toFixed(0)}% WER</span>
+        <div class="hyp">${esc(r.rewrites[n])} ${n !== "original" ? `<button class="ghost" data-use="${esc(n)}">usar</button>` : ""}</div>`).join("")}</div>`;
+    $("#s-lint-body").querySelectorAll("[data-use]").forEach((x) => x.addEventListener("click", () => { S.text.value = r.rewrites[x.dataset.use]; }));
+    $("#s-lintbox").classList.remove("hidden");
+    S.status.textContent = "";
+  } catch (err) { S.status.textContent = "Erro: " + err.message; }
+  b.disabled = false;
+});
 $("#s-rank-body").addEventListener("click", (e) => {
   const v = e.target.dataset?.v; if (v) speak(S.text.value, S.lang.value, v, +S.speed.value);
 });

@@ -213,6 +213,15 @@ class Handler(BaseHTTPRequestHandler):
                 ranking.sort(key=lambda r: (r["wer"], r["cer"]))
                 return self._json({"ranking": ranking})
 
+            if url.path == "/api/lint":
+                from .lint import lint_sentence
+
+                p = self._params()
+                with _lock:
+                    r = lint_sentence(_eco, p["text"], p["lang"], _eco.voices[p["lang"]][:3])
+                return self._json({"scores": r.scores, "rewrites": r.rewrites, "best": r.best,
+                                   "improves": r.improves, "risky": r.risky})
+
             return self._err("not found", 404)
         except ValueError as e:
             return self._err(str(e), 400)

@@ -1,0 +1,211 @@
+"""TTS lint: find words a tiny TTS will garble, and try rewrites that round-trip better.
+
+The idea comes from experiments E6/E10: much of the round-trip error on numbers,
+symbols and acronyms comes from the TTS *text front-end*, not from the voice.
+Feeding the TTS an already-verbalized form often fixes it. Since the round-trip
+is an automatic judge, we can simply *try* candidate rewrites and keep the one
+the ASR understands best.
+
+Pure functions (candidate generation, scoring) are unit-tested; `lint_sentence`
+needs an `Eco` instance.
+"""
+from __future__ import annotations
+
+import itertools
+import re
+from dataclasses import dataclass, field
+
+from .metrics import _expand_numbers, align, normalize
+
+SYMBOLS = {
+    "en": {"%": " percent", "&": " and ", "@": " at ", "+": " plus "},
+    "pt": {"%": " por cento", "&": " e ", "@": " arroba ", "+": " mais "},
+    "es": {"%": " por ciento", "&": " y ", "@": " arroba ", "+": " más "},
+    "fr": {"%": " pour cent", "&": " et ", "@": " arobase ", "+": " plus "},
+    "de": {"%": " Prozent", "&": " und ", "@": " at ", "+": " plus "},
+    "it": {"%": " per cento", "&": " e ", "@": " chiocciola ", "+": " più "},
+    "ru": {"%": " процентов", "&": " и ", "@": " собака ", "+": " плюс "},
+}
+_ACRONYM = re.compile(r"\b([A-Z]{2,5})\b")
+
+
+# currency symbol -> (singular, plural, cent singular, cent plural) per language
+CURRENCY = {
+    "en": {"$": ("dollar", "dollars", "cent", "cents"), "€": ("euro", "euros", "cent", "cents"),
+           "£": ("pound", "pounds", "penny", "pence"), "R$": ("real", "reais", "centavo", "centavos")},
+    "pt": {"R$": ("real", "reais", "centavo", "centavos"), "$": ("dólar", "dólares", "centavo", "centavos"),
+           "US$": ("dólar", "dólares", "centavo", "centavos"), "€": ("euro", "euros", "centavo", "centavos"),
+           "£": ("libra", "libras", "centavo", "centavos")},
+    "es": {"€": ("euro", "euros", "céntimo", "céntimos"), "$": ("dólar", "dólares", "centavo", "centavos"),
+           "US$": ("dólar", "dólares", "centavo", "centavos"), "£": ("libra", "libras", "penique", "peniques")},
+}
+_AND = {"en": " and ", "pt": " e ", "es": " con "}
+_SCALES = {"en": r"million|billion|thousand", "pt": r"milhão|milhões|bilhão|bilhões|mil",
+           "es": r"millón|millones|mil millones|mil"}
+_OF = {"en": "", "pt": " de", "es": " de"}
+_N2W = {"en": "en", "pt": "pt_BR", "es": "es"}
+
+
+def _parse_amount(num: str, lang: str) -> tuple[int, int, str]:
+    """Return (integer part, cents, fraction digits as written) for "1,250.50" / "1.250,50"."""
+    dec, thou = (".", ",") if lang == "en" else (",", ".")
+    num = num.replace(thou, "") if re.search(rf"\{thou}\d{{3}}(?!\d)", num) else num
+    whole, _, frac = num.partition(dec)
+    cents = int((frac + "00")[:2]) if frac else 0
+    return int(whole or 0), cents, frac
+
+
+def _words(n: int | float, lang: str) -> str:
+    from num2words import num2words
+
+    return num2words(n, lang=_N2W[lang])
+
+
+def rewrite_currency(text: str, lang: str) -> str:
+    """Verbalize money: "R$ 8,50" -> "oito reais e cinquenta centavos"."""
+    table = CURRENCY.get(lang)
+    if not table:
+        return text
+    syms = "|".join(re.escape(k) for k in sorted(table, key=len, reverse=True))
+    num = r"\d[\d.,]*\d|\d"
+    scale = _SCALES[lang]
+    pat = re.compile(rf"(?P<s1>{syms})\s?(?P<n1>{num})(?:\s(?P<sc1>{scale}))?"
+                     rf"|(?P<n2>{num})(?:\s(?P<sc2>{scale}))?\s?(?P<s2>{syms})(?!\w)")
+
+    def repl(m: re.Match) -> str:
+        sym = m.group("s1") or m.group("s2")
+        n = m.group("n1") or m.group("n2")
+        sc = m.group("sc1") or m.group("sc2")
+        sing, plur, csing, cplur = table[sym]
+        whole, cents, frac = _parse_amount(n, lang)
+        if sc:  # "1,5 milhão de euros": read the number as a decimal, then the scale
+            value = float(f"{whole}.{frac}") if frac else whole
+            return f"{_words(value, lang)} {sc}{_OF[lang]} {plur}"
+        out = f"{_words(whole, lang)} {sing if whole == 1 else plur}"
+        if cents:
+            out += f"{_AND[lang]}{_words(cents, lang)} {csing if cents == 1 else cplur}"
+        return out
+
+    return re.sub(r"\s+", " ", pat.sub(repl, text)).strip()
+
+
+def canonical_money(text: str, lang: str) -> str:
+    """Rewrite "8,50 reais" / "R$ 8,50" alike, so compact ASR output compares fairly."""
+    table = CURRENCY.get(lang)
+    if not table:
+        return text
+    names = {}
+    for sym, (sing, plur, _, _) in table.items():
+        names.setdefault(sing, sym)
+        names.setdefault(plur, sym)
+    alt = "|".join(sorted(map(re.escape, names), key=len, reverse=True))
+    text = re.sub(rf"(\d[\d.,]*\d|\d)\s+({alt})\b", lambda m: f"{names[m.group(2)]} {m.group(1)}", text)
+    return rewrite_currency(text, lang)
+
+
+def _tidy(text: str) -> str:
+    return re.sub(r"\s+([.,;:!?])", r"\1", re.sub(r"\s+", " ", text)).strip()
+
+
+def rewrite_numbers(text: str, lang: str) -> str:
+    """Spell out numbers, except money amounts (left to `rewrite_currency`)."""
+    table = CURRENCY.get(lang, {})
+    if table:
+        syms = "|".join(re.escape(k) for k in sorted(table, key=len, reverse=True))
+        money = re.compile(rf"(?:{syms})\s?\d[\d.,]*\d?|\d[\d.,]*\s?(?:{syms})(?!\w)")
+        parts, last = [], 0
+        for m in money.finditer(text):
+            parts.append(_expand_numbers(text[last:m.start()], lang))
+            parts.append(m.group(0))
+            last = m.end()
+        parts.append(_expand_numbers(text[last:], lang))
+        return re.sub(r"\s+", " ", "".join(parts)).strip()
+    return re.sub(r"\s+", " ", _expand_numbers(text, lang)).strip()
+
+
+def rewrite_symbols(text: str, lang: str) -> str:
+    for sym, word in SYMBOLS.get(lang, {}).items():
+        text = text.replace(sym, word)
+    return re.sub(r"\s+", " ", text).strip()
+
+
+def rewrite_acronyms(text: str, lang: str) -> str:
+    """Spell short all-caps tokens letter by letter: "FBI" -> "F. B. I."."""
+    return _ACRONYM.sub(lambda m: " ".join(c + "." for c in m.group(1)), text)
+
+
+REWRITES = {"moeda": rewrite_currency, "números": rewrite_numbers,
+            "símbolos": rewrite_symbols, "siglas": rewrite_acronyms}
+
+
+def candidates(text: str, lang: str) -> dict[str, str]:
+    """Original plus every combination of rewrites that actually changes the text."""
+    out = {"original": text}
+    names = list(REWRITES)
+    for k in range(1, len(names) + 1):
+        for combo in itertools.combinations(names, k):
+            t = text
+            for n in combo:
+                t = REWRITES[n](t, lang)
+            t = _tidy(t)
+            if t not in out.values():
+                out[" + ".join(combo)] = t
+    return out
+
+
+def best_wer(refs: list[str], hyp: str, lang: str) -> float:
+    """WER of `hyp` against the closest of several equivalent references."""
+    h = normalize(canonical_money(hyp, lang), lang).split()
+    best = float("inf")
+    for r in refs:
+        rw = normalize(canonical_money(r, lang), lang).split()
+        best = min(best, align(rw, h).errors / max(len(rw), 1))
+    return best
+
+
+def risky_words(text: str, hyps: list[str], lang: str, threshold: float = 0.5) -> list[str]:
+    """Reference words substituted/deleted in at least `threshold` of the hypotheses."""
+    ref = normalize(text, lang).split()
+    fails = [0] * len(ref)
+    for h in hyps:
+        i = 0
+        for op, _, _ in align(ref, normalize(h, lang).split()).ops:
+            if op == "I":
+                continue
+            if op in ("S", "D"):
+                fails[i] += 1
+            i += 1
+    return [w for w, f in zip(ref, fails) if hyps and f / len(hyps) >= threshold]
+
+
+@dataclass
+class LintResult:
+    text: str
+    lang: str
+    scores: dict[str, float] = field(default_factory=dict)  # candidate name -> mean WER over voices
+    rewrites: dict[str, str] = field(default_factory=dict)
+    risky: list[str] = field(default_factory=list)
+    hyps: dict[str, list[str]] = field(default_factory=dict)
+
+    @property
+    def best(self) -> str:
+        # prefer the original on ties: don't rewrite unless it helps
+        return min(self.scores, key=lambda k: (round(self.scores[k], 6), k != "original"))
+
+    @property
+    def improves(self) -> bool:
+        return self.scores[self.best] < self.scores["original"] - 1e-9
+
+
+def lint_sentence(eco, text: str, lang: str, voices: list[str] | None = None) -> LintResult:
+    voices = voices or eco.voices[lang][:3]
+    cands = candidates(text, lang)
+    refs = list(cands.values())
+    res = LintResult(text=text, lang=lang, rewrites=cands)
+    for name, cand in cands.items():
+        audios = [eco.speak(cand, voice=v, lang=lang) for v in voices]
+        hyps = eco.hear(audios, lang=lang)
+        res.hyps[name] = hyps
+        res.scores[name] = sum(best_wer(refs, h, lang) for h in hyps) / len(hyps)
+    res.risky = risky_words(text, res.hyps["original"], lang)
+    return res

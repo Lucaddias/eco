@@ -1,0 +1,96 @@
+"""Tests for the TTS linter (candidate rewrites and scoring) with a fake engine."""
+import pytest
+
+from eco.lint import (best_wer, candidates, lint_sentence, rewrite_acronyms, rewrite_currency,
+                      rewrite_numbers, rewrite_symbols, risky_words)
+
+
+def test_rewrite_numbers():
+    assert rewrite_numbers("I have 4 cats", "en") == "I have four cats"
+    assert rewrite_numbers("Tenho 4 gatos", "pt") == "Tenho quatro gatos"
+
+
+def test_rewrite_symbols():
+    assert rewrite_symbols("15% off", "en") == "15 percent off"
+    assert rewrite_symbols("15% de desconto", "pt") == "15 por cento de desconto"
+
+
+def test_rewrite_acronyms():
+    assert rewrite_acronyms("The FBI and NASA", "en") == "The F. B. I. and N. A. S. A."
+    assert rewrite_acronyms("A normal Sentence", "en") == "A normal Sentence"
+
+
+def test_candidates_dedupe_and_include_original():
+    c = candidates("Hello world", "en")
+    assert c == {"original": "Hello world"}
+    c = candidates("The FBI saw 15%", "en")
+    assert c["original"] == "The FBI saw 15%"
+    assert "números + símbolos + siglas" in c
+    assert len(set(c.values())) == len(c)
+
+
+def test_best_wer_takes_closest_reference():
+    assert best_wer(["the F. B. I.", "the FBI"], "the FBI", "en") == 0
+
+
+def test_risky_words():
+    hyps = ["the cat sat", "the bat sat", "the rat sat"]
+    assert risky_words("The cat sat", hyps, "en") == ["cat"]
+    assert risky_words("The cat sat", hyps, "en", threshold=1.0) == []
+
+
+class FakeEco:
+    """Garbles digits but reads spelled-out numbers fine."""
+    voices = {"en": ["A", "B"]}
+
+    def speak(self, text, voice=None, lang=None):
+        return text
+
+    def hear(self, audios, lang=None):
+        return [a.replace("4", "for") for a in audios]
+
+
+def test_lint_prefers_rewrite_that_roundtrips():
+    r = lint_sentence(FakeEco(), "I have 4 cats", "en")
+    assert r.scores["original"] > 0
+    assert r.best == "números" and r.improves
+    assert r.risky == ["four"]
+
+
+def test_lint_keeps_original_when_nothing_helps():
+    r = lint_sentence(FakeEco(), "Plain words only", "en")
+    assert r.best == "original" and not r.improves
+
+
+@pytest.mark.parametrize("lang,text,expected", [
+    ("pt", "O almoço custou R$ 8,50.", "O almoço custou oito reais e cinquenta centavos."),
+    ("pt", "O ingresso custa R$ 25.", "O ingresso custa vinte e cinco reais."),
+    ("pt", "Custa R$ 1,00.", "Custa um real."),
+    ("pt", "Eles arrecadaram € 1,5 milhão.", "Eles arrecadaram um vírgula cinco milhão de euros."),
+    ("en", "The ticket costs $25.", "The ticket costs twenty-five dollars."),
+    ("en", "Lunch was £8.50.", "Lunch was eight pounds and fifty pence."),
+    ("en", "They raised €1.5 million.", "They raised one point five million euros."),
+    ("en", "It costs $1,250.", "It costs one thousand, two hundred and fifty dollars."),
+    ("es", "La entrada cuesta 25 €.", "La entrada cuesta veinticinco euros."),
+    ("es", "El almuerzo costó 8,50 €.", "El almuerzo costó ocho euros con cincuenta céntimos."),
+    ("es", "Recaudaron 1,5 millones de dólares.", "Recaudaron 1,5 millones de dólares."),  # no symbol: untouched
+    ("ru", "Стоит 5 €.", "Стоит 5 €."),  # unsupported language: untouched
+])
+def test_rewrite_currency(lang, text, expected):
+    assert rewrite_currency(text, lang) == expected
+
+
+def test_currency_combined_has_no_space_before_period():
+    c = candidates("O almoço custou R$ 8,50.", "pt")
+    assert c["moeda"] == "O almoço custou oito reais e cinquenta centavos."
+    assert all(" ." not in v for v in c.values())
+
+
+def test_numbers_rewrite_leaves_money_alone():
+    assert rewrite_numbers("Paguei R$ 8,50 por 2 cafés", "pt") == "Paguei R$ 8,50 por dois cafés"
+
+
+def test_compact_money_in_hypothesis_scores_as_correct():
+    refs = ["O almoço custou R$ 8,50.", "O almoço custou oito reais e cinquenta centavos."]
+    assert best_wer(refs, "O almoço custou 8,50 reais.", "pt") == 0
+    assert best_wer(["The ticket costs $25."], "the ticket costs 25 dollars", "en") == 0

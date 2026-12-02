@@ -49,6 +49,10 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("hear", help="transcribe an audio file")
     p.add_argument("path"); p.add_argument("--lang"); p.add_argument("--ref", help="expected text, to score")
 
+    p = sub.add_parser("lint", help="find words the TTS garbles and suggest rewrites")
+    p.add_argument("source", help="a text file (one sentence per line) or a sentence")
+    p.add_argument("--lang", default="en"); p.add_argument("--voices", type=int, default=3)
+
     p = sub.add_parser("serve", help="start the Eco Coach web app")
     p.add_argument("--port", type=int, default=8790)
 
@@ -92,6 +96,29 @@ def main(argv: list[str] | None = None) -> int:
         for v, h in rows:
             print(f"{v:<12} WER {100 * wer(a.text, h, a.lang):5.1f}%  CER {100 * cer(a.text, h, a.lang):5.1f}%")
             print("  " + color_diff(word_diff(a.text, h, a.lang), tty))
+        return 0
+
+    if a.cmd == "lint":
+        from pathlib import Path
+        from .lint import lint_sentence
+
+        src = Path(a.source)
+        lines = [l.strip() for l in src.read_text(encoding="utf-8").splitlines()] if src.is_file() else [a.source]
+        voices = eco.voices[a.lang][: a.voices]
+        n_fix = 0
+        for line in filter(None, lines):
+            r = lint_sentence(eco, line, a.lang, voices)
+            mark = "✓" if r.scores["original"] == 0 else ("↻" if r.improves else "!")
+            print(f"{mark} {line}")
+            print(f"    WER original {100 * r.scores['original']:.0f}%", end="")
+            if r.improves:
+                n_fix += 1
+                print(f"  →  {100 * r.scores[r.best]:.0f}% com [{r.best}]: {r.rewrites[r.best]}")
+            else:
+                print()
+            if r.risky:
+                print(f"    palavras de risco: {', '.join(r.risky)}")
+        print(f"\n{n_fix} frase(s) melhoram com reescrita.")
         return 0
 
     if a.cmd == "hear":
