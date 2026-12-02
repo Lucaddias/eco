@@ -58,6 +58,12 @@ def fake_results(tmp_path):
             e12.append({"lang": "en", "voice": v, "idx": 0, "condition": c, "names": ["Siobhan", "Joaquín"],
                         "hits": 2 if "Siobhan" in hyp else 0, **score("Siobhan met Joaquín.", hyp, "en")})
     write(tmp_path / "e12_respell.jsonl", e12)
+    e13 = []
+    for i, ref in enumerate(["the cat sat", "a dog ran"]):
+        for c in ("batch", "batch2", "reversed", "alone", "resynth_batch"):
+            hyp = "the cat sad" if (i == 0 and c == "alone") else ref
+            e13.append({**rec("en", "A", i, c, ref, hyp), "tts_identical": True})
+    write(tmp_path / "e13_repro.jsonl", e13)
     return tmp_path
 
 
@@ -85,6 +91,9 @@ def test_summarize_all_experiments(fake_results, monkeypatch):
     for h in ("E1 ·", "E2 ·", "E3 ·", "E4 ·", "E5 ·", "E6 ·", "E7 ·", "E8 ·", "E9 ·", "E10 ·", "E11 ·", "E12 ·"):
         assert h in md, h
     assert S["kpis"]["sentences"] > 0
+    e13t = next(t for t in S["tables"] if "E13" in t["title"])
+    assert e13t["rows"][0][1:] == ["0.0%", "100%", 0]   # batch vs itself
+    assert e13t["rows"][3][1:] == ["16.7%", "50%", 1]   # "alone" changed one of two sentences
     e12t = next(t for t in S["tables"] if "E12" in t["title"])
     assert e12t["rows"][0][3].startswith("100%") and e12t["rows"][0][5].startswith("100%")  # pick = written+ctx
 

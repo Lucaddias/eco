@@ -498,6 +498,47 @@ def main(write_docs: bool):
                   "10 frases × 4 vozes por idioma.\n")
         md.append(md_table(cols, rows))
 
+    # ------------------------------------------------------ E13 reproducibility
+    e13 = load_records(RES / "e13_repro.jsonl")
+    if e13:
+        from eco.metrics import normalize as _norm
+        conds = ["batch", "batch2", "reversed", "alone", "resynth_batch"]
+        label = {"batch": "Lote de 8 (como no benchmark)", "batch2": "O mesmo lote de novo",
+                 "reversed": "Lote em ordem inversa", "alone": "Uma frase por vez",
+                 "resynth_batch": "Áudio sintetizado de novo, em lote"}
+        key = {(x["lang"], x["idx"], x["condition"]): x for x in e13}
+        langs = [l for l in COMMON_LANGS if any(x["lang"] == l for x in e13)]
+
+        def err(x):
+            return (x["errors"], x["ref_words"])
+
+        rows = []
+        for c in conds:
+            pairs = [(key[(l, i, "batch")], key[(l, i, c)]) for (l, i, cc) in key if cc == "batch" and l in langs
+                     and (l, i, c) in key]
+            same = sum(_norm(a["hyp"], a["lang"]) == _norm(b["hyp"], b["lang"]) for a, b in pairs)
+            e = sum(err(b)[0] for _, b in pairs); w = sum(err(b)[1] for _, b in pairs)
+            moved = sum(err(a)[0] != err(b)[0] for a, b in pairs)
+            rows.append([label[c], pct(e / max(w, 1)), pct(same / max(len(pairs), 1), 0), moved])
+        tts_same = sum(x["tts_identical"] for x in e13 if x["condition"] == "batch") / max(
+            sum(1 for x in e13 if x["condition"] == "batch"), 1)
+        cols = ["Como o áudio chega ao ASR", "WER (7 idiomas)", "Transcrição idêntica ao lote", "Frases com nº de erros diferente"]
+        S["tables"].append({"title": "Reprodutibilidade de uma ida e volta (E13)", "cols": cols, "rows": rows,
+                            "note": f"Mesmo texto e voz; muda só como o áudio chega ao ASR. TTS bit a bit idêntico em {pct(tts_same, 0)} das frases."})
+        md.append("\n### E13 · Reprodutibilidade: o mesmo áudio, entregue ao ASR de jeitos diferentes\n")
+        md.append(f"Primeira voz de cada idioma, {len({(x['lang'], x['idx']) for x in e13 if x['lang'] in langs}) // max(len(langs), 1)} frases por idioma. "
+                  f"O TTS gerou áudio bit a bit idêntico em {pct(tts_same, 0)} das frases.\n")
+        md.append(md_table(cols, rows))
+        # per-language spread of the corpus WER across the four ASR deliveries of the same audio
+        prow = []
+        for l in langs:
+            ws = []
+            for c in conds[:4]:
+                xs = [x for x in e13 if x["lang"] == l and x["condition"] == c]
+                ws.append(sum(x["errors"] for x in xs) / max(sum(x["ref_words"] for x in xs), 1))
+            prow.append([LANG[l]] + [pct(w) for w in ws] + [f"{100 * (max(ws) - min(ws)):.1f} pp"])
+        md.append("\n" + md_table(["Idioma"] + [label[c] for c in conds[:4]] + ["Amplitude"], prow))
+
     # ---------------------------------------------------------------- KPIs
     clean7 = [x for x in e1 if x["lang"] in COMMON_LANGS]
     tts_sec = sum(x["tts_sec"] for x in every) or 1

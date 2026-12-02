@@ -197,6 +197,42 @@ def exp_sizes(eco, a):
         run(e, jobs, out, condition=name)
 
 
+def exp_repro(eco, a):
+    """E13: is a round trip reproducible? Same text and voice; we vary only how the audio
+    reaches the ASR: alone, in a batch of 8 (as in the benchmark), the same batch again,
+    the batch in reverse order, and a second synthesis of the same text."""
+    import json
+
+    import numpy as np
+
+    from eco.bench import score
+
+    out = RES / "e13_repro.jsonl"
+    if out.exists():
+        print("[repro] already done"); return
+    with out.open("w", encoding="utf-8") as f:
+        for lang in ALL_LANGS:
+            v = eco.voices[lang][0]
+            sents = load_flores(lang, "devtest", n=a.n)
+            audios = [eco.speak(s, voice=v, lang=lang) for s in sents]
+            again = [eco.speak(s, voice=v, lang=lang) for s in sents]
+            tts_same = [bool(np.array_equal(x, y)) for x, y in zip(audios, again)]
+            hyps = {"alone": [eco.hear(x, lang=lang) for x in audios], "batch": [], "batch2": [], "reversed": []}
+            for i in range(0, len(audios), 8):
+                chunk = audios[i:i + 8]
+                hyps["batch"] += eco.hear(chunk, lang=lang)
+                hyps["batch2"] += eco.hear(chunk, lang=lang)
+                hyps["reversed"] += eco.hear(chunk[::-1], lang=lang)[::-1]
+            hyps["resynth_batch"] = [h for i in range(0, len(again), 8) for h in eco.hear(again[i:i + 8], lang=lang)]
+            for i, s in enumerate(sents):
+                for cond, hs in hyps.items():
+                    f.write(json.dumps({"lang": lang, "idx": i, "voice": v, "condition": cond, "ref": s,
+                                        "hyp": hs[i], "tts_identical": tts_same[i], **score(s, hs[i], lang)},
+                                       ensure_ascii=False) + "\n")
+            f.flush()
+            print(f"[repro] {lang} done", flush=True)
+
+
 def exp_minilangs(eco, a):
     """E9: the 7 extra languages of Kitten-TTS 2 Mini that the ASR also supports."""
     from eco.engine import MINI_EXTRA_LANGS, TTS_MODELS

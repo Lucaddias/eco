@@ -1001,18 +1001,18 @@
 [mini] fi 72/280     191s  eta    551s
 [mini] fi 80/280     220s  eta    550s
 Traceback (most recent call last):
-  File "/Users/lucadias/Documents/Consumir tokens/eco/scripts/run_experiments.py", line 178, in <module>
-  File "/Users/lucadias/Documents/Consumir tokens/eco/scripts/run_experiments.py", line 168, in exp_minilangs
-  File "/Users/lucadias/Documents/Consumir tokens/eco/eco/bench.py", line 115, in run
-  File "/Users/lucadias/Documents/Consumir tokens/eco/eco/engine.py", line 97, in speak
-  File "/Users/lucadias/Documents/Consumir tokens/eco/.venv/lib/python3.12/site-packages/kittenml/kittentts2_tiny/model.py", line 257, in generate
-  File "/Users/lucadias/Documents/Consumir tokens/eco/.venv/lib/python3.12/site-packages/kittenml/kittentts2_tiny/model.py", line 243, in generate_stream
-  File "/Users/lucadias/Documents/Consumir tokens/eco/.venv/lib/python3.12/site-packages/kittenml/kittentts2_tiny/frontend/__init__.py", line 94, in __call__
-  File "/Users/lucadias/Documents/Consumir tokens/eco/.venv/lib/python3.12/site-packages/kittenml/kittentts2_tiny/frontend/__init__.py", line 89, in g2p
-  File "/Users/lucadias/Documents/Consumir tokens/eco/.venv/lib/python3.12/site-packages/kittenml/kittentts2_tiny/frontend/__init__.py", line 26, in __init__
-  File "/Users/lucadias/Documents/Consumir tokens/eco/.venv/lib/python3.12/site-packages/kittenml/kittentts2_tiny/frontend/phonemize_v2.py", line 73, in get_g2p
-  File "/Users/lucadias/Documents/Consumir tokens/eco/.venv/lib/python3.12/site-packages/kittenml/kittentts2_tiny/frontend/phonemize_v1.py", line 97, in get_g2p
-  File "/Users/lucadias/Documents/Consumir tokens/eco/.venv/lib/python3.12/site-packages/misaki/ja.py", line 4, in <module>
+  File "<repo>/scripts/run_experiments.py", line 178, in <module>
+  File "<repo>/scripts/run_experiments.py", line 168, in exp_minilangs
+  File "<repo>/eco/bench.py", line 115, in run
+  File "<repo>/eco/engine.py", line 97, in speak
+  File "<repo>/.venv/lib/python3.12/site-packages/kittenml/kittentts2_tiny/model.py", line 257, in generate
+  File "<repo>/.venv/lib/python3.12/site-packages/kittenml/kittentts2_tiny/model.py", line 243, in generate_stream
+  File "<repo>/.venv/lib/python3.12/site-packages/kittenml/kittentts2_tiny/frontend/__init__.py", line 94, in __call__
+  File "<repo>/.venv/lib/python3.12/site-packages/kittenml/kittentts2_tiny/frontend/__init__.py", line 89, in g2p
+  File "<repo>/.venv/lib/python3.12/site-packages/kittenml/kittentts2_tiny/frontend/__init__.py", line 26, in __init__
+  File "<repo>/.venv/lib/python3.12/site-packages/kittenml/kittentts2_tiny/frontend/phonemize_v2.py", line 73, in get_g2p
+  File "<repo>/.venv/lib/python3.12/site-packages/kittenml/kittentts2_tiny/frontend/phonemize_v1.py", line 97, in get_g2p
+  File "<repo>/.venv/lib/python3.12/site-packages/misaki/ja.py", line 4, in <module>
 ModuleNotFoundError: No module named 'pyopenjtalk'
 === done Wed Dec  2 00:22:00 -03 2026
 === pipeline finished Wed Dec  2 00:22:21 -03 2026

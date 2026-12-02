@@ -8,3 +8,5 @@ results/audio/
 !docs/samples/*.wav
 .DS_Store
 .venv.nosync/
+.venv
+*.egg-info/
