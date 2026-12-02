@@ -4,6 +4,8 @@
 
 Eco liga dois modelos minúsculos da [Stellon Labs / KittenML](https://stellonlabs.com/): o **Kitten‑TTS 2 Nano** (17M parâmetros, ~17 MB, CPU) e o **Kitten‑ASR Tiny**. O texto vira áudio, o áudio vira texto, e a diferença mede o quanto a fala sintética é inteligível. A máquina vira o próprio juiz, e a mesma régua avalia a **sua** pronúncia.
 
+![Pipeline do Eco](docs/eco-pipeline.svg)
+
 ## O que tem aqui
 
 - **Benchmark retomável** (`scripts/run_experiments.py`) com 11 experimentos sobre o FLORES‑101 (frases paralelas em 15 idiomas):
@@ -50,6 +52,10 @@ uv venv --python 3.12 .venv && uv pip install --python .venv/bin/python -e ".[de
 ```
 
 `transformers<5` é obrigatório (a 5.x quebra o ASR; ver D2). No macOS, dentro de pasta sincronizada pelo iCloud, use `.venv.nosync` (D8).
+
+## Ouça
+
+Amostras com o que o ASR ouviu de cada uma: [docs/samples](docs/samples/README.md). Por exemplo, só o Nano transforma "4‑month‑old" em "form‑unthled"; Pico e Mini acertam.
 
 ## Documentação
 

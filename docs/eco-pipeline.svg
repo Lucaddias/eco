@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 260" font-family="-apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif">
+  <style>
+    .box { fill: #fffdf9; stroke: #c47a12; stroke-width: 2; }
+    .model { fill: #f6e6cc; stroke: #c47a12; stroke-width: 2; }
+    .judge { fill: #e2f2e7; stroke: #2f7d4f; stroke-width: 2; }
+    .t { fill: #1d1b18; font-size: 15px; }
+    .s { fill: #6f685e; font-size: 12px; }
+    .a { stroke: #6f685e; stroke-width: 2; fill: none; marker-end: url(#arr); }
+    .d { stroke: #2f7d4f; stroke-width: 2; fill: none; stroke-dasharray: 5 4; marker-end: url(#arrg); }
+    @media (prefers-color-scheme: dark) {
+      .box { fill: #1e1b16; } .model { fill: #3a2c15; } .judge { fill: #1d3325; }
+      .t { fill: #efe9df; } .s { fill: #a59d90; }
+    }
+  </style>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6f685e"/></marker>
+    <marker id="arrg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2f7d4f"/></marker>
+  </defs>
+
+  <rect class="box" x="10" y="60" width="150" height="70" rx="12"/>
+  <text class="t" x="85" y="90" text-anchor="middle">texto</text>
+  <text class="s" x="85" y="110" text-anchor="middle">FLORES‑101 · seu texto</text>
+
+  <rect class="model" x="200" y="50" width="170" height="90" rx="12"/>
+  <text class="t" x="285" y="82" text-anchor="middle">Kitten‑TTS 2 Nano</text>
+  <text class="s" x="285" y="102" text-anchor="middle">17M · ONNX int8 · CPU</text>
+  <text class="s" x="285" y="120" text-anchor="middle">(ou Pico 7M / Mini 82M)</text>
+
+  <rect class="box" x="410" y="60" width="120" height="70" rx="12"/>
+  <text class="t" x="470" y="90" text-anchor="middle">áudio</text>
+  <text class="s" x="470" y="110" text-anchor="middle">+ ruído / velocidade</text>
+
+  <rect class="model" x="570" y="50" width="160" height="90" rx="12"/>
+  <text class="t" x="650" y="82" text-anchor="middle">Kitten‑ASR Tiny</text>
+  <text class="s" x="650" y="102" text-anchor="middle">~470M · MPS</text>
+  <text class="s" x="650" y="120" text-anchor="middle">(ou a sua voz no Treino)</text>
+
+  <rect class="box" x="760" y="60" width="90" height="70" rx="12"/>
+  <text class="t" x="805" y="100" text-anchor="middle">texto'</text>
+
+  <path class="a" d="M160 95 H198"/>
+  <path class="a" d="M370 95 H408"/>
+  <path class="a" d="M530 95 H568"/>
+  <path class="a" d="M730 95 H758"/>
+
+  <rect class="judge" x="250" y="185" width="420" height="58" rx="12"/>
+  <text class="t" x="460" y="210" text-anchor="middle">juiz: WER / CER sobre a forma falada normalizada</text>
+  <text class="s" x="460" y="229" text-anchor="middle">diff palavra a palavra · nomes vs. resto · Hindi romanizado</text>
+
+  <path class="d" d="M85 130 V214 H248"/>
+  <path class="d" d="M805 130 V214 H672"/>
+  <text class="s" x="430" y="30" text-anchor="middle">tudo local · nada sai da máquina</text>
+</svg>
