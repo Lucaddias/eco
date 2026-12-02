@@ -10,6 +10,8 @@ Os testes ficam em dois grupos:
 | `test_stress.py` | Integridade dos arquivos `data/stress/*.tsv` e a pontuação "melhor forma falada" | não | < 1 s |
 | `test_bench_audio.py` | Degradações de áudio (SNR exato, babble, telefone), agregação de corpus, bootstrap, leitura do FLORES | não | ~2 s |
 | `test_server.py` | API HTTP completa (rotas, validação, path traversal, Hindi romanizado) com um **modelo falso** | não | ~3 s |
+| `test_summarize.py` | `scripts/summarize.py` de ponta a ponta sobre JSONLs sintéticos de todos os experimentos (E1–E10), mais o caso "sem resultados" | não | < 1 s |
+| `test_cli.py` | Diff colorido do terminal e o parser da CLI | não | < 1 s |
 | `test_models.py` | Integração real: TTS → ASR de ponta a ponta | **sim** (marcado `models`) | ~30 s (+ download de ~1 GB na 1ª vez) |
 
 ## Como rodar
