@@ -6,7 +6,7 @@ Eco liga dois modelos minúsculos da [Stellon Labs / KittenML](https://stellonla
 
 ## O que tem aqui
 
-- **Benchmark retomável** (`scripts/run_experiments.py`) com 9 experimentos sobre o FLORES‑101 (frases paralelas em 15 idiomas):
+- **Benchmark retomável** (`scripts/run_experiments.py`) com 11 experimentos sobre o FLORES‑101 (frases paralelas em 15 idiomas):
   - E1: idiomas × 37 vozes
   - E2: ruído branco, babble e canal telefônico
   - E3: velocidade da fala
@@ -21,6 +21,7 @@ Eco liga dois modelos minúsculos da [Stellon Labs / KittenML](https://stellonla
   - Estúdio: descobre o que confunde a máquina e qual voz é mais clara;
   - Resultados: gráficos dos experimentos.
 - **CLI**: `python -m eco echo "texto" --lang pt --all-voices`.
+- **`eco lint`** (CLI e botão "Sugerir reescrita" no Estúdio): acha palavras que o TTS embaralha e testa reescritas (moeda, números, símbolos, siglas), ficando com a que volta melhor. Exemplo: "O ingresso custa R$ 25." (19% WER) → "O ingresso custa vinte e cinco reais." (0%).
 
 ## Achados até agora
 
@@ -40,7 +41,7 @@ Eco liga dois modelos minúsculos da [Stellon Labs / KittenML](https://stellonla
 
 ```bash
 uv venv --python 3.12 .venv && uv pip install --python .venv/bin/python -e ".[dev]"
-.venv/bin/python -m pytest              # 89 testes rápidos
+.venv/bin/python -m pytest              # 115 testes rápidos
 .venv/bin/python -m eco serve           # app
 ./scripts/run_everything.sh             # todos os experimentos (horas; retomável)
 .venv/bin/python scripts/summarize.py --write-docs

@@ -142,3 +142,34 @@ Ordem aproximadamente cronológica. A linha do tempo completa está em [DIARIO.m
 **Pedido do Luca.** Documentar para publicar no GitHub e commitar cedo, porque o ambiente pode ser temporário.
 
 **Escolha.** Um commit por etapa, desde o esqueleto. Os resultados brutos (`results/*.jsonl`) também vão para o repositório, porque são a evidência das métricas e permitem recalcular tudo sem os modelos.
+
+---
+
+## D14 · Liberar o cache do MPS e reduzir o escopo
+
+**Contexto.** Depois de ~1 h, o ASR ficou 8× mais lento. Não era disputa de GPU: um processo novo media RTF 0,12. A máquina estava com 16 GB de swap (três sessões com modelos de fala em 24 GB), e o processo longo foi paginado para disco.
+
+**Escolha.** `torch.mps.empty_cache()` depois de cada chamada do ASR, e escopo menor: E1 com 30 frases por voz, experimentos secundários com 20.
+
+**Alternativas descartadas.**
+- *ASR na CPU*: 2,3× mais lento que o MPS saudável.
+- *Parar as outras sessões*: não são minhas.
+- *Manter 50 frases*: o pipeline levaria mais de 12 h.
+
+**Custo.** Intervalos de confiança mais largos. O resumo usa as mesmas 30 frases em todos os idiomas, inclusive no inglês, que tinha 50, para a comparação continuar paralela.
+
+---
+
+## D15 · `eco lint`: reescrever o texto e deixar a ida e volta escolher
+
+**Contexto.** E6/E10 mostram que boa parte do erro em números, moeda e siglas vem do **front‑end de texto** do TTS: com a forma falada na entrada, o erro cai.
+
+**Escolha.** Para cada frase, gerar candidatos (moeda, números, símbolos e siglas, em todas as combinações), fazer a ida e volta de cada um com 3 vozes e ficar com o que o ASR entende melhor. Em empate, fica o original.
+
+**Detalhes que importaram.**
+- **Pontuação "melhor referência equivalente"**: "R$ 25" e "vinte e cinco reais" são a mesma coisa, então a hipótese é comparada com a referência mais próxima entre os candidatos.
+- **Dinheiro canonizado nos dois lados**: o ASR escreve "8,50 reais". Sem canonizar, a versão correta perdia para uma reescrita errada ("R$ oito vírgula cinco"), um bug pego no teste manual.
+- **A regra "números" não toca em dinheiro**, que fica para a regra "moeda", porque o `num2words` lê 8,50 como 8,5 e perde os centavos.
+- **Verbalizador de moeda próprio**: o `num2words` não tem `to_currency` para pt_BR e lê o inteiro 25 como "zero dollars, twenty‑five cents".
+
+**Avaliação honesta (E11).** O linter escolhe sem ver o gabarito. Depois, a escolha é julgada contra as formas faladas de referência do E6, e o relatório mostra quantos itens melhoraram **e quantos pioraram**, além do "melhor possível" (oráculo).

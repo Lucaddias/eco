@@ -104,4 +104,22 @@ O E1 caiu para ~7 frases/min. O RTF do ASR subiu de **0,26** (primeiras 100 fras
 ### 21:12 · Hipótese refutada: "o TTS corta o fim de frases longas"
 Uma transcrição parecia terminar cedo ("…throughout the late"). Contei os registros do E1 em que a transcrição perde 2 ou mais palavras finais: **0 de 620**. O "corte" era meu `print` truncando em 160 caracteres.
 
+### 21:13 · E10 e uma rede de segurança para o resumo
+- E10: os mesmos itens do E6, com o TTS lendo a forma falada ideal. Isola o front‑end de texto.
+- ✗ Bug meu no `summarize.py`: o bloco do E10 reaproveitava a variável `rows`, e a tabela do E6 sairia com os números do E10. Corrigido e coberto por `tests/test_summarize.py`, que roda o resumo inteiro sobre JSONLs sintéticos de todos os experimentos.
+
+### 21:14 · Amostras de áudio
+Pico (7M) e Mini (82M) leem "4‑month‑old" certo; **só o Nano erra** ("form‑unthled"). Então o defeito não acompanha o tamanho do modelo.
+
+### 21:15 · `eco lint`
+Um linter de TTS: gera reescritas, faz a ida e volta de cada uma e recomenda a melhor (D15).
+- Inglês: as frases testadas já voltavam perfeitas.
+- Português: apontou "IBGE" como palavra de risco.
+- ✗ Primeira versão: em "R$ 8,50", venceu a reescrita *errada* "R$ oito vírgula cinco". Duas causas: o `num2words` lê 8,50 como 8,5, e o ASR escreve "8,50 reais", que não casava com "oito reais e cinquenta centavos".
+- ✓ Verbalizador de moeda próprio, dinheiro canonizado nos dois lados e a regra de números sem tocar em valores monetários. Resultado:
+  - "R$ 8,50": **79% → 17%** (o que sobra é "custou" ouvido como "costou" em todas as vozes);
+  - "R$ 25": 19% → 0%;
+  - "€ 1,5 milhão": 38% → 0%.
+- E11 criado para medir o linter contra o gabarito, sem que ele veja o gabarito.
+
 <!-- continua -->
