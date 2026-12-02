@@ -76,6 +76,16 @@ def test_sentence_levels(base, level):
     assert code == 200 and s["text"] and s["level"] == level
 
 
+def test_sentence_without_names_by_default(base):
+    from eco.names import proper_nouns
+    for _ in range(15):
+        s = json.loads(req(base, "/api/sentence?lang=pt&level=2")[2])
+        assert s["names"] is False and not proper_nouns(s["text"], "pt")
+    s = json.loads(req(base, "/api/sentence?lang=pt&level=2&names=1")[2])
+    assert s["names"] is True and s["text"]
+    assert json.loads(req(base, "/api/sentence?lang=de&level=9")[2])["level"] == 1  # bad level -> 1
+
+
 def test_sentence_bad_lang(base):
     assert req(base, "/api/sentence?lang=xx")[0] == 400
 

@@ -22,7 +22,7 @@ Eco liga dois modelos minúsculos da [Stellon Labs / KittenML](https://stellonla
   - E11: avaliação do `eco lint` contra o gabarito
   - E12: nomes estrangeiros, grafia fonética × contexto do ASR
 - **App Eco Coach** (`python -m eco serve` → http://127.0.0.1:8790), com quatro abas:
-  - Treino de pronúncia: diff colorido palavra a palavra e clique na palavra para ouvi‑la devagar;
+  - Treino de pronúncia: diff colorido palavra a palavra e clique na palavra para ouvi‑la devagar. Por padrão, as frases vêm sem nomes próprios, porque nomes são ~60% dos erros do próprio ASR (E1) e a nota não deve cair por eles;
   - Estúdio: descobre o que confunde a máquina e qual voz é mais clara;
   - Resultados: gráficos dos experimentos;
   - Sobre: como funciona e o que fica no seu computador.

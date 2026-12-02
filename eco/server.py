@@ -4,7 +4,8 @@
 
 Endpoints (JSON unless noted):
     GET  /api/info                       languages, voices, device
-    GET  /api/sentence?lang=pt&level=1   random practice sentence (FLORES dev split)
+    GET  /api/sentence?lang=pt&level=1&names=0   random practice sentence (FLORES dev split;
+                                         names=0: without proper nouns, the default)
     POST /api/speak     {text, lang, voice, speed}       -> audio/wav
     POST /api/hear?lang=pt&ref=...  (body: audio/wav)    -> {hyp, wer, cer, diff}
     POST /api/roundtrip {text, lang, voice, speed, context?} -> {hyp, wer, cer, diff}
@@ -42,17 +43,25 @@ _eco = Eco()
 _lock = threading.Lock()  # the models are not re-entrant; serialize inference
 
 
-def _levels(lang: str) -> dict[int, list[str]]:
-    """Bucket FLORES dev sentences by word count into 3 difficulty levels."""
-    sents = load_flores(lang, "dev")
-    buckets: dict[int, list[str]] = {1: [], 2: [], 3: []}
-    for s in sents:
+def _levels(lang: str) -> dict[tuple[int, bool], list[str]]:
+    """Bucket FLORES dev sentences by word count into 3 difficulty levels, and by
+    whether they contain proper nouns.
+
+    Why the second split: names cause ~60% of the ASR's own errors (E1), so a learner
+    loses points on names the machine itself can't get. German is not split, because
+    there every noun is capitalized and the name heuristic would drop every sentence.
+    """
+    from .names import proper_nouns
+
+    buckets: dict[tuple[int, bool], list[str]] = {(lv, nm): [] for lv in (1, 2, 3) for nm in (False, True)}
+    for s in load_flores(lang, "dev"):
         n = len(s.split())
-        buckets[1 if n <= 14 else 2 if n <= 22 else 3].append(s)
+        has_names = lang != "de" and bool(proper_nouns(s, lang))
+        buckets[(1 if n <= 14 else 2 if n <= 22 else 3, has_names)].append(s)
     return buckets
 
 
-_LEVEL_CACHE: dict[str, dict[int, list[str]]] = {}
+_LEVEL_CACHE: dict[str, dict[tuple[int, bool], list[str]]] = {}
 
 
 def wav_bytes(audio: np.ndarray, sr: int = SAMPLE_RATE) -> bytes:
@@ -144,11 +153,14 @@ class Handler(BaseHTTPRequestHandler):
                 lang = q.get("lang", "en")
                 if lang not in ALL_LANGS:
                     return self._err("unsupported language")
-                level = int(q.get("level", 1))
+                level = int(q.get("level", 1)) if q.get("level", "1") in ("1", "2", "3") else 1
+                names = q.get("names", "0") == "1"  # default: sentences without proper nouns
                 if lang not in _LEVEL_CACHE:
                     _LEVEL_CACHE[lang] = _levels(lang)
-                pool = _LEVEL_CACHE[lang].get(level) or _LEVEL_CACHE[lang][1]
-                return self._json({"text": random.choice(pool), "level": level})
+                b = _LEVEL_CACHE[lang]
+                pool = b[(level, False)] + (b[(level, True)] if names else [])
+                pool = pool if len(pool) >= 5 else b[(level, False)] + b[(level, True)]
+                return self._json({"text": random.choice(pool), "level": level, "names": names})
             if url.path == "/api/results":
                 p = ROOT / "results" / "summary.json"
                 return self._send(200, p.read_bytes(), "application/json") if p.exists() \

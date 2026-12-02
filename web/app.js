@@ -72,7 +72,7 @@ function renderDiff(el, diff) {
 
 /* =============================================================== COACH */
 const C = {
-  lang: $("#c-lang"), voice: $("#c-voice"), level: $("#c-level"), speed: $("#c-speed"),
+  lang: $("#c-lang"), voice: $("#c-voice"), level: $("#c-level"), names: $("#c-names"), speed: $("#c-speed"),
   sentence: $("#c-sentence"), rec: $("#c-rec"), meter: $("#c-meter"),
 };
 
@@ -85,7 +85,7 @@ function currentSentence() { return C.sentence.innerText.trim(); }
 
 async function newSentence() {
   try {
-    const r = await (await api(`/api/sentence?lang=${C.lang.value}&level=${C.level.value}`)).json();
+    const r = await (await api(`/api/sentence?lang=${C.lang.value}&level=${C.level.value}&names=${C.names.checked ? 1 : 0}`)).json();
     setSentence(r.text);
   } catch (e) { setSentence("Erro: " + e.message); }
 }
@@ -369,6 +369,7 @@ async function loadResults() {
   C.lang.addEventListener("change", () => { fillVoice(C.voice, C.lang.value); save(); newSentence(); });
   C.voice.addEventListener("change", save);
   C.level.addEventListener("change", newSentence);
+  C.names.addEventListener("change", newSentence);
   const isExample = () => Object.values(EXAMPLES).includes(S.text.value.trim());
   S.lang.addEventListener("change", () => {
     fillVoice(S.voice, S.lang.value); save();

@@ -169,3 +169,4 @@ footer { text-align: center; color: var(--muted); font-size: 12px; padding: 0 16
 .ctx { display: flex; flex-direction: column; gap: 4px; margin-top: 10px; font-size: 0.9rem; }
 .ctx small { color: var(--muted); font-weight: 400; }
 .ctx input { font: inherit; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); }
+.check { display: flex; align-items: center; gap: 6px; font-size: 0.9rem; cursor: pointer; }

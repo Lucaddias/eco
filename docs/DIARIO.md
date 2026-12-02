@@ -188,4 +188,7 @@ Conferi o caminho inverso: os `pkill` que eu rodei usavam `scripts/run_all.sh` e
 ### 11:30 · `eco lint` ~40% mais rápido
 - O ASR era chamado uma vez por candidato; agora transcreve todos os candidatos × vozes num lote só por rodada. Com o modelo aquecido: 11,7 → 7,3 s, 6,5 → 3,6 s e 2,9 → 1,7 s nas três frases de teste, com as mesmas notas e a mesma escolha.
 
+### 12:00 · Treino sem nomes por padrão
+- Nomes são ~60% dos erros do próprio ASR (E1), então o aluno perdia pontos em nomes que nem a máquina acerta. O Treino agora sorteia frases sem nomes próprios (há 50–260 por nível em cada idioma), com uma caixa "com nomes próprios". O alemão não é filtrado, porque a heurística marca todo substantivo.
+
 <!-- continua -->
