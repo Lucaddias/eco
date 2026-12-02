@@ -32,6 +32,8 @@ Eco liga dois modelos minúsculos da [Stellon Labs / KittenML](https://stellonla
 
 Ida e volta TTS Nano → ASR Tiny, as mesmas 30 frases do FLORES‑101 em cada idioma, todas as 37 vozes ([detalhes](docs/RESULTADOS.md)):
 
+![WER de ida e volta por idioma](docs/eco-results.svg)
+
 | Idioma | WER | Idioma | WER |
 |---|---|---|---|
 | Inglês | **4,0%** | Italiano | 12,5% |

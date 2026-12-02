@@ -94,3 +94,17 @@ def test_summarize_with_no_results(tmp_path, monkeypatch):
     monkeypatch.setattr(mod, "RES", tmp_path)
     mod.main(write_docs=False)
     assert json.loads((tmp_path / "summary.json").read_text())["kpis"]["sentences"] == 0
+
+
+def test_results_svg_is_wellformed():
+    import xml.etree.ElementTree as ET
+    mod = _load_summarize()
+    rows = [{"lang": "en", "wer": 0.04, "wer_lo": 0.035, "wer_hi": 0.045},
+            {"lang": "ru", "wer": 0.207, "wer_lo": 0.18, "wer_hi": 0.23},
+            {"lang": "hi", "wer": 1.01}]  # Hindi is left out of the figure
+    svg = mod.results_svg(rows)
+    root = ET.fromstring(svg)
+    texts = [t.text for t in root.iter("{http://www.w3.org/2000/svg}text")]
+    assert "Inglês" in texts and "Russo" in texts and "Hindi" not in texts
+    assert "20,7%" in texts and "4,0%" in texts
+    assert mod.results_svg([]) == ""

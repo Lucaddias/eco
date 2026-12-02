@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 340" font-family="-apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif" role="img" aria-label="WER de ida e volta por idioma">
+<style>.t{fill:#1d1b18;font-size:14px}.s{fill:#6f685e;font-size:12px}.bar{fill:#c47a12}.ci{stroke:#1d1b18;stroke-width:1.6}.g{stroke:#e4ddd2}@media (prefers-color-scheme: dark){.t{fill:#efe9df}.s{fill:#a59d90}.ci{stroke:#efe9df}.g{stroke:#332e26}}</style>
+<text class="t" x="120" y="26" font-weight="600">WER de ida e volta (Kitten‑TTS 2 Nano → Kitten‑ASR Tiny)</text>
+<text class="s" x="120" y="44">FLORES‑101, mesmas 30 frases em cada idioma, todas as vozes · barra = IC 95%</text>
+<line class="g" x1="120.0" x2="120.0" y1="52" y2="306"/><text class="s" x="120.0" y="324" text-anchor="middle">0%</text>
+<line class="g" x1="229.2" x2="229.2" y1="52" y2="306"/><text class="s" x="229.2" y="324" text-anchor="middle">5%</text>
+<line class="g" x1="338.4" x2="338.4" y1="52" y2="306"/><text class="s" x="338.4" y="324" text-anchor="middle">10%</text>
+<line class="g" x1="447.6" x2="447.6" y1="52" y2="306"/><text class="s" x="447.6" y="324" text-anchor="middle">15%</text>
+<line class="g" x1="556.7" x2="556.7" y1="52" y2="306"/><text class="s" x="556.7" y="324" text-anchor="middle">20%</text>
+<line class="g" x1="665.9" x2="665.9" y1="52" y2="306"/><text class="s" x="665.9" y="324" text-anchor="middle">25%</text>
+<text class="t" x="108" y="78.0" text-anchor="end">Inglês</text><rect class="bar" x="120" y="63" width="87.3" height="20" rx="4"/>
+<line class="ci" x1="197.1" x2="218.3" y1="73.0" y2="73.0"/>
+<text class="t" x="226.3" y="78.0">4,0%</text>
+<text class="t" x="108" y="112.0" text-anchor="end">Espanhol</text><rect class="bar" x="120" y="97" width="147.5" height="20" rx="4"/>
+<line class="ci" x1="248.9" x2="289.3" y1="107.0" y2="107.0"/>
+<text class="t" x="297.3" y="112.0">6,8%</text>
+<text class="t" x="108" y="146.0" text-anchor="end">Português</text><rect class="bar" x="120" y="131" width="174.4" height="20" rx="4"/>
+<line class="ci" x1="272.5" x2="318.9" y1="141.0" y2="141.0"/>
+<text class="t" x="326.9" y="146.0">8,0%</text>
+<text class="t" x="108" y="180.0" text-anchor="end">Francês</text><rect class="bar" x="120" y="165" width="185.8" height="20" rx="4"/>
+<line class="ci" x1="276.0" x2="339.8" y1="175.0" y2="175.0"/>
+<text class="t" x="347.8" y="180.0">8,5%</text>
+<text class="t" x="108" y="214.0" text-anchor="end">Italiano</text><rect class="bar" x="120" y="199" width="273.9" height="20" rx="4"/>
+<line class="ci" x1="367.3" x2="421.5" y1="209.0" y2="209.0"/>
+<text class="t" x="429.5" y="214.0">12,5%</text>
+<text class="t" x="108" y="248.0" text-anchor="end">Alemão</text><rect class="bar" x="120" y="233" width="308.2" height="20" rx="4"/>
+<line class="ci" x1="400.1" x2="455.3" y1="243.0" y2="243.0"/>
+<text class="t" x="463.3" y="248.0">14,1%</text>
+<text class="t" x="108" y="282.0" text-anchor="end">Russo</text><rect class="bar" x="120" y="267" width="452.1" height="20" rx="4"/>
+<line class="ci" x1="516.4" x2="628.9" y1="277.0" y2="277.0"/>
+<text class="t" x="636.9" y="282.0">20,7%</text>
+</svg>

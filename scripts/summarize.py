@@ -51,6 +51,46 @@ def cond_order(c: str) -> tuple:
     return (order, -float(num) if num else 0)
 
 
+def results_svg(by_lang: list[dict]) -> str:
+    """Static figure for the README: E1 round-trip WER per language with 95% CI.
+    Light/dark aware like docs/eco-pipeline.svg; no external fonts or scripts."""
+    rows = sorted((r for r in by_lang if r["lang"] in COMMON_LANGS), key=lambda r: r["wer"])
+    if not rows:
+        return ""
+    W, left, right, top, rowh = 760, 120, 70, 56, 34
+    H = top + rowh * len(rows) + 46
+    xmax = max(r.get("wer_hi", r["wer"]) for r in rows) * 1.12
+    x = lambda v: left + v / xmax * (W - left - right)  # noqa: E731
+    out = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" '
+           'font-family="-apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif" role="img" '
+           'aria-label="WER de ida e volta por idioma">',
+           "<style>.t{fill:#1d1b18;font-size:14px}.s{fill:#6f685e;font-size:12px}"
+           ".bar{fill:#c47a12}.ci{stroke:#1d1b18;stroke-width:1.6}.g{stroke:#e4ddd2}"
+           "@media (prefers-color-scheme: dark){.t{fill:#efe9df}.s{fill:#a59d90}"
+           ".ci{stroke:#efe9df}.g{stroke:#332e26}}</style>",
+           f'<text class="t" x="{left}" y="26" font-weight="600">WER de ida e volta (Kitten‑TTS 2 Nano → Kitten‑ASR Tiny)</text>',
+           f'<text class="s" x="{left}" y="44">FLORES‑101, mesmas 30 frases em cada idioma, todas as vozes · barra = IC 95%</text>']
+    step = 0.05 if xmax <= 0.3 else 0.1
+    t = 0.0
+    while t <= xmax:
+        out.append(f'<line class="g" x1="{x(t):.1f}" x2="{x(t):.1f}" y1="{top - 4}" y2="{H - 34}"/>'
+                   f'<text class="s" x="{x(t):.1f}" y="{H - 16}" text-anchor="middle">{t:.0%}</text>')
+        t = round(t + step, 6)
+    for i, r in enumerate(rows):
+        y = top + i * rowh
+        name = LANG[r["lang"]]
+        out.append(f'<text class="t" x="{left - 12}" y="{y + rowh / 2 + 5:.1f}" text-anchor="end">{name}</text>'
+                   f'<rect class="bar" x="{left}" y="{y + 7}" width="{x(r["wer"]) - left:.1f}" height="{rowh - 14}" rx="4"/>')
+        if "wer_lo" in r:
+            out.append(f'<line class="ci" x1="{x(r["wer_lo"]):.1f}" x2="{x(r["wer_hi"]):.1f}" '
+                       f'y1="{y + rowh / 2:.1f}" y2="{y + rowh / 2:.1f}"/>')
+        end = x(r.get("wer_hi", r["wer"]))
+        label = f"{r['wer'] * 100:.1f}%".replace(".", ",")
+        out.append(f'<text class="t" x="{end + 8:.1f}" y="{y + rowh / 2 + 5:.1f}">{label}</text>')
+    out.append("</svg>")
+    return "\n".join(out) + "\n"
+
+
 def main(write_docs: bool):
     S: dict = {"generated": date.today().isoformat(), "tables": []}
     md: list[str] = []
@@ -466,6 +506,9 @@ def main(write_docs: bool):
         s = s[: s.index(a) + len(a)] + "\n" + text + s[s.index(b):]
         doc.write_text(s)
         print("docs/RESULTADOS.md updated")
+        if S.get("by_lang"):
+            (ROOT / "docs" / "eco-results.svg").write_text(results_svg(S["by_lang"]))
+            print("docs/eco-results.svg updated")
 
 
 if __name__ == "__main__":
