@@ -21,7 +21,7 @@ sys.path.insert(0, str(ROOT))
 from eco.bench import aggregate, bootstrap_ci, rescored  # noqa: E402
 from eco.bench import load_records as _load  # noqa: E402
 from eco.engine import COMMON_LANGS  # noqa: E402
-from eco.metrics import normalize  # noqa: E402
+from eco.metrics import is_runaway, normalize  # noqa: E402
 from eco.names import class_errors  # noqa: E402
 
 RES = ROOT / "results"
@@ -188,6 +188,21 @@ def main(write_docs: bool):
         md.append(md_table(["Condição"] + [LANG[l] for l in langs] + ["Média (7)", "Hindi (CER rom.)"],
                            [[c] + [pct(val.get((c, l), float("nan"))) for l in langs] + [pct(mean7[c]),
                             pct(hi_rows[c]["cer_rom"]) if c in hi_rows and "cer_rom" in hi_rows[c] else "–"] for c in conds]))
+        # where do the errors come from? babble at low SNR makes the decoder loop
+        dec = []
+        for c in conds:
+            rs = [r for r in e2 if r["condition"] == c and r["lang"] in langs]
+            a = aggregate(rs, ("condition",))[0]
+            loops = [r for r in rs if is_runaway(r["ref_words"], r["hyp"])]
+            ok = [r for r in rs if not is_runaway(r["ref_words"], r["hyp"])]
+            wer_ok = sum(r["errors"] for r in ok) / max(sum(r["ref_words"] for r in ok), 1)
+            per = sorted(r["errors"] / max(r["ref_words"], 1) for r in rs)
+            dec.append([c, pct(a["wer"]), pct(a["sub"]), pct(a["del"]), pct(a["ins"]),
+                        pct(per[len(per) // 2]), f"{len(loops)}/{len(rs)}", pct(wer_ok)])
+        cols = ["Condição", "WER", "Subst.", "Omissões", "Inserções", "Mediana por frase", "Loops", "WER sem loops"]
+        S["tables"].append({"title": "Ruído: de onde vêm os erros (E2, 7 idiomas)", "cols": cols, "rows": dec})
+        md.append("\n#### E2 · Decomposição dos erros (7 idiomas juntos)\n")
+        md.append(md_table(cols, dec))
 
     # ------------------------------------------------------------- E3 speed
     e3 = load_records(RES / "e3_speed.jsonl")

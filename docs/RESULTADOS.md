@@ -45,12 +45,33 @@ Mesmo com `language="Hindi"`, o Kitten‑ASR Tiny transcreve em romanização in
 ### 6. Velocidade
 TTS Nano: ~13–15× mais rápido que tempo real na CPU. ASR Tiny no MPS: ~8–10× mais rápido que tempo real em lote, sem disputa de memória.
 
-<!-- Seções dos experimentos E2–E11 são acrescentadas conforme terminam. -->
+## E2 · Ruído (20 frases × 8 idiomas, primeira voz de cada idioma)
+
+Três tipos de degradação aplicados ao áudio do TTS antes do ASR. Tabelas completas no fim.
+
+### 7. Ruído branco: degrada devagar até 10 dB
+Na média dos 7 idiomas, o WER vai de 10,1% (limpo) para 11,5% a 20 dB, 15,5% a 10 dB, 26,3% a 5 dB e 47,7% a 0 dB. Quase todo o aumento vem de **substituições**. O ASR não inventa palavras com ruído branco (inserções ≤ 7%).
+O **espanhol é de longe o mais robusto**: 20,6% a 0 dB, contra 48–64% nos outros. Hipótese não testada: o inventário de cinco vogais do espanhol deixa as palavras mais distantes entre si.
+
+### 8. Canal telefônico: custo zero
+Reamostrar para 8 kHz e voltar não muda nada (10,4% contra 10,1%, dentro do ruído amostral em todos os idiomas). Para este par de modelos, a informação acima de 4 kHz é dispensável.
+
+### 9. Vozes concorrentes: o ASR transcreve quem não devia, e às vezes entra em loop
+"Babble" aqui são três outras frases do mesmo idioma, faladas por outras vozes, somadas ao alvo. É o pior caso: fala inteligível competindo.
+- A 10 dB, ainda vai bem (18,1%).
+- A 5 dB, o WER de corpus pula para 63,7%, mas a **mediana por frase é 40%**. A diferença vem de **3 frases em 140 em que o decodificador entra em loop**. Exemplo em português: "uma cidade que não tem" repetido dezenas de vezes, 445 palavras para uma referência de 28. Sem essas três, o WER é 42,6%.
+- A 0 dB (alvo tão alto quanto a soma das outras três), 22 de 140 frases entram em loop. Mesmo sem elas, o WER passa de 100%: o ASR **transcreve as vozes concorrentes**, e as inserções chegam a 141% do tamanho da referência.
+
+Consequência prática: um ASR minúsculo não separa falantes. Num app de verdade, vale detectar o loop (`eco.metrics.is_runaway`: hipótese bem maior que o esperado e com um trigrama repetido 3 vezes) e descartar ou repetir a transcrição.
+
+O Hindi segue o mesmo padrão em CER romanizado (23% → 43% a 5 dB de ruído branco). O ponto de 20 dB (37%) fica acima do de 10 dB (29%): com 20 frases, uma ou duas frases ruins mudam muito a média.
+
+<!-- Seções dos experimentos E3–E11 são acrescentadas conforme terminam. -->
 
 ## Tabelas
 
 <!-- AUTO:BEGIN -->
-Gerado em 2026-12-01 por `scripts/summarize.py`. 1.110 idas e voltas. 3.4 h de fala sintetizada. WER médio em 7 idiomas (áudio limpo): 10.7%. TTS 13× mais rápido que tempo real.
+Gerado em 2026-12-01 por `scripts/summarize.py`. 2.478 idas e voltas. 8.3 h de fala sintetizada. WER médio em 7 idiomas (áudio limpo): 10.7%. TTS 15× mais rápido que tempo real.
 
 ### E1 · Inteligibilidade de ida e volta por idioma (todas as vozes)
 
@@ -171,7 +192,35 @@ Alemão fica de fora: todo substantivo alemão é maiúsculo, e a heurística co
 
 ### E2 · Robustez a ruído (WER, primeira voz de cada idioma)
 
-| Condição | Inglês | Alemão | Espanhol | Italiano | Média (7) | Hindi (CER rom.) |
+| Condição | Inglês | Alemão | Espanhol | Italiano | Português | Russo | Francês | Média (7) | Hindi (CER rom.) |
+|---|---|---|---|---|---|---|---|---|---|
+| clean | 3.8% | 14.1% | 7.2% | 10.7% | 8.1% | 20.0% | 8.2% | 10.3% | 23.3% |
+| white20 | 4.7% | 15.5% | 7.5% | 12.5% | 9.5% | 23.2% | 9.5% | 11.8% | 37.4% |
+| white10 | 8.7% | 21.7% | 9.6% | 15.7% | 15.6% | 26.4% | 12.7% | 15.8% | 28.8% |
+| white5 | 18.9% | 34.7% | 12.8% | 22.2% | 30.9% | 46.7% | 22.2% | 26.9% | 42.8% |
+| white0 | 48.6% | 56.9% | 20.6% | 42.2% | 55.5% | 63.5% | 51.3% | 48.4% | 56.0% |
+| babble10 | 7.1% | 26.1% | 10.2% | 18.4% | 23.1% | 31.2% | 13.3% | 18.5% | 29.5% |
+| babble5 | 38.8% | 49.3% | 21.6% | 38.0% | 215.2% | 55.0% | 28.8% | 63.8% | 47.3% |
+| babble0 | 177.9% | 195.8% | 169.4% | 418.8% | 167.2% | 154.5% | 285.9% | 224.2% | 157.0% |
+| telephone | 3.6% | 13.7% | 7.2% | 10.4% | 8.9% | 21.8% | 8.4% | 10.6% | 23.6% |
+
+#### E2 · Decomposição dos erros (7 idiomas juntos)
+
+| Condição | WER | Subst. | Omissões | Inserções | Mediana por frase | Loops | WER sem loops |
+|---|---|---|---|---|---|---|---|
+| clean | 10.1% | 8.4% | 0.9% | 0.8% | 9.1% | 0/140 | 10.1% |
+| white20 | 11.5% | 9.6% | 1.1% | 0.8% | 11.1% | 0/140 | 11.5% |
+| white10 | 15.5% | 12.8% | 1.3% | 1.3% | 15.2% | 0/140 | 15.5% |
+| white5 | 26.3% | 21.3% | 2.3% | 2.8% | 24.2% | 0/140 | 26.3% |
+| white0 | 47.7% | 37.9% | 2.9% | 6.8% | 48.0% | 0/140 | 47.7% |
+| babble10 | 18.1% | 14.5% | 1.9% | 1.7% | 17.9% | 0/140 | 18.1% |
+| babble5 | 63.7% | 34.4% | 3.0% | 26.4% | 40.5% | 3/140 | 42.6% |
+| babble0 | 226.0% | 66.5% | 18.9% | 140.6% | 100.0% | 22/140 | 101.0% |
+| telephone | 10.4% | 8.7% | 0.9% | 0.8% | 9.5% | 0/140 | 10.4% |
+
+### E3 · Velocidade da fala (parâmetro `speed` do TTS) × WER
+
+| speed | Inglês | Alemão | Espanhol | Italiano | Português | Duração média (s) |
 |---|---|---|---|---|---|---|
-| clean | 3.8% | 14.1% | 7.2% | 10.4% | 8.9% | – |
+| 0.7× | 4.2% | 14.3% | 7.2% | 10.2% | 8.0% | 17.4 |
 <!-- AUTO:END -->

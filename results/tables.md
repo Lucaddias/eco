@@ -1,4 +1,4 @@
-Gerado em 2026-12-01 por `scripts/summarize.py`. 1.110 idas e voltas. 3.4 h de fala sintetizada. WER médio em 7 idiomas (áudio limpo): 10.7%. TTS 13× mais rápido que tempo real.
+Gerado em 2026-12-01 por `scripts/summarize.py`. 2.478 idas e voltas. 8.3 h de fala sintetizada. WER médio em 7 idiomas (áudio limpo): 10.7%. TTS 15× mais rápido que tempo real.
 
 ### E1 · Inteligibilidade de ida e volta por idioma (todas as vozes)
 
@@ -119,6 +119,34 @@ Alemão fica de fora: todo substantivo alemão é maiúsculo, e a heurística co
 
 ### E2 · Robustez a ruído (WER, primeira voz de cada idioma)
 
-| Condição | Inglês | Alemão | Espanhol | Italiano | Média (7) | Hindi (CER rom.) |
+| Condição | Inglês | Alemão | Espanhol | Italiano | Português | Russo | Francês | Média (7) | Hindi (CER rom.) |
+|---|---|---|---|---|---|---|---|---|---|
+| clean | 3.8% | 14.1% | 7.2% | 10.7% | 8.1% | 20.0% | 8.2% | 10.3% | 23.3% |
+| white20 | 4.7% | 15.5% | 7.5% | 12.5% | 9.5% | 23.2% | 9.5% | 11.8% | 37.4% |
+| white10 | 8.7% | 21.7% | 9.6% | 15.7% | 15.6% | 26.4% | 12.7% | 15.8% | 28.8% |
+| white5 | 18.9% | 34.7% | 12.8% | 22.2% | 30.9% | 46.7% | 22.2% | 26.9% | 42.8% |
+| white0 | 48.6% | 56.9% | 20.6% | 42.2% | 55.5% | 63.5% | 51.3% | 48.4% | 56.0% |
+| babble10 | 7.1% | 26.1% | 10.2% | 18.4% | 23.1% | 31.2% | 13.3% | 18.5% | 29.5% |
+| babble5 | 38.8% | 49.3% | 21.6% | 38.0% | 215.2% | 55.0% | 28.8% | 63.8% | 47.3% |
+| babble0 | 177.9% | 195.8% | 169.4% | 418.8% | 167.2% | 154.5% | 285.9% | 224.2% | 157.0% |
+| telephone | 3.6% | 13.7% | 7.2% | 10.4% | 8.9% | 21.8% | 8.4% | 10.6% | 23.6% |
+
+#### E2 · Decomposição dos erros (7 idiomas juntos)
+
+| Condição | WER | Subst. | Omissões | Inserções | Mediana por frase | Loops | WER sem loops |
+|---|---|---|---|---|---|---|---|
+| clean | 10.1% | 8.4% | 0.9% | 0.8% | 9.1% | 0/140 | 10.1% |
+| white20 | 11.5% | 9.6% | 1.1% | 0.8% | 11.1% | 0/140 | 11.5% |
+| white10 | 15.5% | 12.8% | 1.3% | 1.3% | 15.2% | 0/140 | 15.5% |
+| white5 | 26.3% | 21.3% | 2.3% | 2.8% | 24.2% | 0/140 | 26.3% |
+| white0 | 47.7% | 37.9% | 2.9% | 6.8% | 48.0% | 0/140 | 47.7% |
+| babble10 | 18.1% | 14.5% | 1.9% | 1.7% | 17.9% | 0/140 | 18.1% |
+| babble5 | 63.7% | 34.4% | 3.0% | 26.4% | 40.5% | 3/140 | 42.6% |
+| babble0 | 226.0% | 66.5% | 18.9% | 140.6% | 100.0% | 22/140 | 101.0% |
+| telephone | 10.4% | 8.7% | 0.9% | 0.8% | 9.5% | 0/140 | 10.4% |
+
+### E3 · Velocidade da fala (parâmetro `speed` do TTS) × WER
+
+| speed | Inglês | Alemão | Espanhol | Italiano | Português | Duração média (s) |
 |---|---|---|---|---|---|---|
-| clean | 3.8% | 14.1% | 7.2% | 10.4% | 8.9% | – |
+| 0.7× | 4.2% | 14.3% | 7.2% | 10.2% | 8.0% | 17.4 |

@@ -95,3 +95,11 @@ def test_word_diff_ops():
 
 def test_units_after_decimal_keep_decimal_reading():
     assert normalize("2.4Ghz") == normalize("2.4 GHz") == "two point four ghz"
+
+
+def test_is_runaway():
+    from eco.metrics import is_runaway
+    loop = "uma cidade que não tem " * 20
+    assert is_runaway(10, loop)
+    assert not is_runaway(10, "uma cidade que não tem nada")  # short
+    assert not is_runaway(3, " ".join(f"w{i}" for i in range(40)))  # long but no repetition

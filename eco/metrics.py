@@ -179,3 +179,22 @@ def word_diff(ref: str, hyp: str, lang: str = "en") -> list[dict]:
     """Word-level diff for display: [{"op": "=", "ref": "casa", "hyp": "casa"}, ...]."""
     a = align(normalize(ref, lang).split(), normalize(hyp, lang).split())
     return [{"op": op, "ref": r, "hyp": h} for op, r, h in a.ops]
+
+
+def is_runaway(ref_words: int, hyp: str, n: int = 3, repeats: int = 3) -> bool:
+    """True when the ASR decoder got stuck in a repetition loop.
+
+    Heuristic: the hypothesis is much longer than the reference (> 2x + 5 words)
+    *and* some n-gram repeats at least `repeats` times ("uma cidade que não tem
+    uma cidade que não tem ..."). Seen under competing-speech noise (E2).
+    """
+    words = hyp.split()
+    if len(words) <= 2 * ref_words + 5:
+        return False
+    grams: dict[tuple[str, ...], int] = {}
+    for i in range(len(words) - n + 1):
+        g = tuple(words[i:i + n])
+        grams[g] = grams.get(g, 0) + 1
+        if grams[g] >= repeats:
+            return True
+    return False

@@ -142,4 +142,11 @@ Conferi o caminho inverso: os `pkill` que eu rodei usavam `scripts/run_all.sh` e
 - ✓ Busca gulosa (original + cada reescrita sozinha + combinação das que ajudaram): até 6 candidatos, **20 s** com a máquina carregada.
 - No exemplo "O ingresso custa R$ 25 e o IBGE divulgou 15% de alta.", "moeda" levou de 29% para 7%. **Soletrar a sigla piorou** ("I. B. G. E.", 36%), e o linter descartou isso sozinho.
 
+### 22:47 · E2 (ruído) terminou
+- ✓ Ruído branco degrada devagar até 10 dB (10% → 15%). O espanhol aguenta 0 dB com 21%.
+- ✓ Canal telefônico (8 kHz) não custa nada.
+- ✗ Surpresa: com vozes concorrentes a 5 dB, o WER de corpus deu 215% em português. Fui olhar: uma única frase virou 445 palavras de "uma cidade que não tem uma cidade que não tem...". O decodificador entrou em loop. Um par de loops destrói a média de corpus.
+- Correção de método: a tabela agora mostra mediana por frase, inserções e WER sem loops, com um detector de loop testado (`is_runaway`).
+- A 0 dB, mesmo sem loops, o ASR transcreve as vozes concorrentes (inserções de 141%).
+
 <!-- continua -->
