@@ -27,13 +27,38 @@ def tag_tokens(text: str) -> list[tuple[str, bool]]:
     return out
 
 
-def proper_nouns(text: str) -> list[str]:
-    seen, names = set(), []
+def common_words(lang: str) -> frozenset[str]:
+    """Words seen in lowercase in the FLORES-101 text of `lang` (dev + devtest).
+
+    A capitalized word whose lowercase form never shows up there is very likely a
+    name, even at the start of a sentence ("Wojciech moved..." vs "The cat...")."""
+    return _common_words(lang)
+
+
+@__import__("functools").lru_cache(maxsize=None)
+def _common_words(lang: str) -> frozenset[str]:
+    from .bench import load_flores
+
+    try:
+        lines = load_flores(lang, "dev") + load_flores(lang, "devtest")
+    except (KeyError, FileNotFoundError):
+        return frozenset()
+    return frozenset(c for line in lines for c in (w.strip(_STRIP) for w in line.split()) if c and c[0].islower())
+
+
+def proper_nouns(text: str, lang: str | None = None) -> list[str]:
+    """Capitalized non-initial words. With `lang`, a sentence-initial word also counts
+    when it never appears in lowercase in that language's FLORES text."""
+    seen, names, start = set(), [], True
+    common = common_words(lang) if lang else frozenset()
     for raw, is_name in tag_tokens(text):
         core = raw.strip(_STRIP)
+        if start and common and core and core[0].isupper() and core.lower() not in common:
+            is_name = True
         if is_name and core not in seen:
             seen.add(core)
             names.append(core)
+        start = bool(_SENT_END.search(raw))
     return names
 
 

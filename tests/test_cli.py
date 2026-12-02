@@ -24,3 +24,4 @@ def test_asr_context():
     assert asr_context(t, None, False) == ""
     assert asr_context(t, None, True) == "Wojciech, Gdańsk, Worcester"
     assert asr_context(t, " Ana , ,Bia", True) == "Ana, Bia"  # explicit names win
+    assert asr_context("Wojciech moved to Gdańsk.", None, True, "en") == "Wojciech, Gdańsk"

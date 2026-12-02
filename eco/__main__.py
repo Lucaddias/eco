@@ -17,14 +17,14 @@ COLORS = {"=": "\033[32m", "S": "\033[31m", "D": "\033[90m\033[9m", "I": "\033[3
 RESET = "\033[0m"
 
 
-def asr_context(text: str, names: str | None, auto: bool) -> str:
+def asr_context(text: str, names: str | None, auto: bool, lang: str | None = None) -> str:
     """Names the ASR should expect: given explicitly, or the capitalized non-initial
     words of the text (the E7 heuristic). In E12 this tripled correctly written names."""
     if names:
         return ", ".join(n.strip() for n in names.split(",") if n.strip())
     if auto:
         from .names import proper_nouns
-        return ", ".join(dict.fromkeys(proper_nouns(text)))
+        return ", ".join(dict.fromkeys(proper_nouns(text, lang)))
     return ""
 
 
@@ -58,7 +58,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--speed", type=float, default=1.0)
     p.add_argument("--all-voices", action="store_true", help="rank every voice of the language")
     p.add_argument("--names", help='names the ASR should expect, comma-separated ("Wojciech, Gdańsk")')
-    p.add_argument("--auto-names", action="store_true", help="take the names from the text (capitalized words; the first word of a sentence is skipped)")
+    p.add_argument("--auto-names", action="store_true", help="take the names from the text (capitalized words; a sentence-initial word counts if it is not a common word)")
 
     p = sub.add_parser("hear", help="transcribe an audio file")
     p.add_argument("path"); p.add_argument("--lang"); p.add_argument("--ref", help="expected text, to score")
@@ -105,7 +105,7 @@ def main(argv: list[str] | None = None) -> int:
     if a.cmd == "echo":
         voices = eco.voices[a.lang] if a.all_voices else [a.voice or eco.voices[a.lang][0]]
         audios = [eco.speak(a.text, voice=v, lang=a.lang, speed=a.speed) for v in voices]
-        ctx = asr_context(a.text, a.names, a.auto_names)
+        ctx = asr_context(a.text, a.names, a.auto_names, a.lang)
         if ctx:
             print(f"contexto do ASR: {ctx}")
         hyps = eco.hear(audios, lang=a.lang, context=ctx)

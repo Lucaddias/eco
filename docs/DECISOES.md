@@ -195,3 +195,11 @@ Ordem aproximadamente cronológica. A linha do tempo completa está em [DIARIO.m
 **Escolha.** Romanizar a referência (japonês: leitura em kana pelo `pyopenjtalk`, convertida pelo `jaconv`; coreano: romanização revisada sílaba a sílaba, com números escritos pelo `num2words`), juntar tudo sem espaços (a divisão de palavras em romaji é arbitrária) e comparar chaves frouxas (`loose_key`, mais g/k, d/t, b/p, r/l e eo/o no coreano). É uma aproximação, como no Hindi (D9), e por isso aparece marcada como "(rom.)".
 
 **Descartado.** WER nesses idiomas: sem espaços confiáveis, não há "palavra" para comparar.
+
+## D19 · Nome no início da frase: decidir pelo vocabulário do FLORES
+
+**Contexto.** A heurística de nomes (D10) ignora a primeira palavra da frase, porque ela sempre tem maiúscula. No `--auto-names`, isso perdia exatamente o nome que abre a frase ("Wojciech moved from Gdańsk...").
+
+**Escolha.** Com o idioma informado, uma palavra inicial com maiúscula conta como nome se a forma em minúscula nunca aparece no texto do FLORES‑101 daquele idioma (dev + devtest, ~2.000 frases). No conjunto de nomes do E12, o recall vai de 18/28 para 28/28, sem falsos positivos.
+
+**Custo conhecido.** Em 200 frases do FLORES, cerca de um terço das palavras iniciais marcadas são palavras comuns que só aparecem no começo de frase ("Historians", "Asimismo", "Concordamos"). Para o contexto do ASR, o custo provável é pequeno, mas o efeito de nomes falsos no contexto não foi medido. As análises do E1 e do E7 continuam com a heurística antiga, para não mudar números já publicados.

@@ -46,3 +46,11 @@ def test_names_set_is_consistent():
         for r in rows:
             for n in r["names"]:
                 assert n in r["written"], (lang, n)
+
+
+def test_sentence_initial_names_with_vocabulary():
+    from eco.names import proper_nouns
+    assert proper_nouns("Wojciech moved from Gdańsk to Worcester.") == ["Gdańsk", "Worcester"]
+    assert proper_nouns("Wojciech moved from Gdańsk to Worcester.", "en") == ["Wojciech", "Gdańsk", "Worcester"]
+    assert proper_nouns("The cat met Sara. Then she left.", "en") == ["Sara"]
+    assert proper_nouns("Ontem Siobhan viu o Joaquín.", "pt") == ["Siobhan", "Joaquín"]
