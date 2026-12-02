@@ -66,12 +66,19 @@ Consequência prática: um ASR minúsculo não separa falantes. Num app de verda
 
 O Hindi segue o mesmo padrão em CER romanizado (23% → 43% a 5 dB de ruído branco). O ponto de 20 dB (37%) fica acima do de 10 dB (29%): com 20 frases, uma ou duas frases ruins mudam muito a média.
 
-<!-- Seções dos experimentos E3–E11 são acrescentadas conforme terminam. -->
+## E3 · Velocidade da fala (20 frases × 7 idiomas, primeira voz)
+
+### 10. Até 1,25× é de graça; a 1,5× o erro dobra ou triplica
+Entre 0,7× e 1,25× o WER fica praticamente parado em todos os idiomas (inglês 3,8–4,3%, espanhol 6,9–7,2%). A 1,5× há um precipício: inglês 9,5%, espanhol 23%, italiano 36%, russo 41%. A 2,0× quase metade das palavras se perde.
+A duração também não escala linearmente: de 1,25× para 1,5× o áudio encurta 26% (10,6 s → 7,8 s), mais do que a razão nominal de 17%. Hipótese: acima de 1,25× o TTS comprime pausas e vogais de forma desproporcional.
+Desacelerar (0,7×) não ajuda o ASR, só alonga o áudio em 45%. Uso prático: para economizar tempo de escuta, 1,25× é o limite seguro.
+
+<!-- Seções dos experimentos E4–E11 são acrescentadas conforme terminam. -->
 
 ## Tabelas
 
 <!-- AUTO:BEGIN -->
-Gerado em 2026-12-01 por `scripts/summarize.py`. 2.478 idas e voltas. 8.3 h de fala sintetizada. WER médio em 7 idiomas (áudio limpo): 10.7%. TTS 15× mais rápido que tempo real.
+Gerado em 2026-12-01 por `scripts/summarize.py`. 3.378 idas e voltas. 11.2 h de fala sintetizada. WER médio em 7 idiomas (áudio limpo): 10.7%. TTS 15× mais rápido que tempo real.
 
 ### E1 · Inteligibilidade de ida e volta por idioma (todas as vozes)
 
@@ -220,7 +227,17 @@ Alemão fica de fora: todo substantivo alemão é maiúsculo, e a heurística co
 
 ### E3 · Velocidade da fala (parâmetro `speed` do TTS) × WER
 
-| speed | Inglês | Alemão | Espanhol | Italiano | Português | Duração média (s) |
-|---|---|---|---|---|---|---|
-| 0.7× | 4.2% | 14.3% | 7.2% | 10.2% | 8.0% | 17.4 |
+| speed | Inglês | Alemão | Espanhol | Italiano | Português | Russo | Francês | Duração média (s) |
+|---|---|---|---|---|---|---|---|---|
+| 0.7× | 4.2% | 14.3% | 7.2% | 10.2% | 7.2% | 17.7% | 8.4% | 17.9 |
+| 0.85× | 4.2% | 13.7% | 6.9% | 9.6% | 8.0% | 17.7% | 8.2% | 13.7 |
+| 1.0× | 3.8% | 13.9% | 7.2% | 11.0% | 8.0% | 19.6% | 8.2% | 12.3 |
+| 1.25× | 4.3% | 14.6% | 6.9% | 12.0% | 9.4% | 19.8% | 10.1% | 10.6 |
+| 1.5× | 9.5% | 32.0% | 23.0% | 36.4% | 18.8% | 40.7% | 19.9% | 7.8 |
+| 2.0× | 29.1% | 48.1% | 34.0% | 63.3% | 38.8% | 57.3% | 34.4% | 6.7 |
+
+### E4 · Idioma forçado vs. detecção automática no ASR (WER)
+
+| Idioma | Forçado | Automático |
+|---|---|---|
 <!-- AUTO:END -->

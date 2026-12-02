@@ -149,4 +149,7 @@ Conferi o caminho inverso: os `pkill` que eu rodei usavam `scripts/run_all.sh` e
 - Correção de método: a tabela agora mostra mediana por frase, inserções e WER sem loops, com um detector de loop testado (`is_runaway`).
 - A 0 dB, mesmo sem loops, o ASR transcreve as vozes concorrentes (inserções de 141%).
 
+### 23:20 · E3 (velocidade) terminou
+- ✓ 0,7× a 1,25× não muda o WER. ✗ A 1,5× o erro dobra ou triplica (precipício, não rampa).
+
 <!-- continua -->

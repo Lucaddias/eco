@@ -43,6 +43,7 @@ Ida e volta TTS Nano → ASR Tiny, as mesmas 30 frases do FLORES‑101 em cada i
 - **Italiano: 14% das trocas são só de consoante dobrada** (atleti → attleti), em palavras comuns. É hipótese: o TTS não marca bem a geminação.
 - **O ASR escreve Hindi em alfabeto latino**, mesmo com `language="Hindi"`. Uma transliteração própria permite medir mesmo assim.
 - **Ruído**: ruído branco a 10 dB custa só +5 pontos de WER e o canal telefônico de 8 kHz não custa nada. Já três vozes concorrentes a 5 dB fazem o ASR transcrever quem não devia e, às vezes, **entrar em loop** ("uma cidade que não tem uma cidade que não tem...").
+- **Velocidade**: até 1,25× o WER não muda; a 1,5× ele dobra ou triplica.
 - O TTS Nano gera fala **~13–15× mais rápido que tempo real** na CPU.
 
 ## Rodar

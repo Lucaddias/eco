@@ -1,4 +1,4 @@
-Gerado em 2026-12-01 por `scripts/summarize.py`. 2.478 idas e voltas. 8.3 h de fala sintetizada. WER médio em 7 idiomas (áudio limpo): 10.7%. TTS 15× mais rápido que tempo real.
+Gerado em 2026-12-01 por `scripts/summarize.py`. 3.378 idas e voltas. 11.2 h de fala sintetizada. WER médio em 7 idiomas (áudio limpo): 10.7%. TTS 15× mais rápido que tempo real.
 
 ### E1 · Inteligibilidade de ida e volta por idioma (todas as vozes)
 
@@ -147,6 +147,16 @@ Alemão fica de fora: todo substantivo alemão é maiúsculo, e a heurística co
 
 ### E3 · Velocidade da fala (parâmetro `speed` do TTS) × WER
 
-| speed | Inglês | Alemão | Espanhol | Italiano | Português | Duração média (s) |
-|---|---|---|---|---|---|---|
-| 0.7× | 4.2% | 14.3% | 7.2% | 10.2% | 8.0% | 17.4 |
+| speed | Inglês | Alemão | Espanhol | Italiano | Português | Russo | Francês | Duração média (s) |
+|---|---|---|---|---|---|---|---|---|
+| 0.7× | 4.2% | 14.3% | 7.2% | 10.2% | 7.2% | 17.7% | 8.4% | 17.9 |
+| 0.85× | 4.2% | 13.7% | 6.9% | 9.6% | 8.0% | 17.7% | 8.2% | 13.7 |
+| 1.0× | 3.8% | 13.9% | 7.2% | 11.0% | 8.0% | 19.6% | 8.2% | 12.3 |
+| 1.25× | 4.3% | 14.6% | 6.9% | 12.0% | 9.4% | 19.8% | 10.1% | 10.6 |
+| 1.5× | 9.5% | 32.0% | 23.0% | 36.4% | 18.8% | 40.7% | 19.9% | 7.8 |
+| 2.0× | 29.1% | 48.1% | 34.0% | 63.3% | 38.8% | 57.3% | 34.4% | 6.7 |
+
+### E4 · Idioma forçado vs. detecção automática no ASR (WER)
+
+| Idioma | Forçado | Automático |
+|---|---|---|
