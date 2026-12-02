@@ -46,6 +46,11 @@ def fake_results(tmp_path):
     write(tmp_path / "e7_context.jsonl", [rec(l, "A", 0, c, r, h) for l, (r, h) in langs.items() if l != "hi" for c in ("nocontext", "names")])
     write(tmp_path / "e8_sizes.jsonl", [rec(l, "A", 0, m, r, h) for l, (r, h) in langs.items() for m in ("pico", "nano", "mini")])
     write(tmp_path / "e9_minilangs.jsonl", [rec("ja", "Yuki", 0, "mini", "猫が好き", "猫が好き"), rec("nl", "Sanne", 0, "mini", "Hallo daar", "hallo")])
+    write(tmp_path / "e11_lint.jsonl", [
+        {"lang": "pt", "idx": 0, "category": "currency", "written": "R$ 25", "chosen": "moeda", "chosen_text": "vinte e cinco reais",
+         "lint_scores": {"original": 0.5, "moeda": 0.0}, "gold_wer": {"original": 0.5, "moeda": 0.0}, "risky": []},
+        {"lang": "pt", "idx": 1, "category": "plain", "written": "Olá", "chosen": "original", "chosen_text": "Olá",
+         "lint_scores": {"original": 0.0}, "gold_wer": {"original": 0.0}, "risky": []}])
     return tmp_path
 
 
@@ -68,7 +73,9 @@ def test_summarize_all_experiments(fake_results, monkeypatch):
     # E6 table must hold E6 numbers (spoken forms -> 0% WER), not E10's
     e6 = next(t for t in S["tables"] if t["title"].startswith("Estresse"))
     assert all(cell == "0.0%" for row in e6["rows"] for cell in row[1:])
-    for h in ("E1 ·", "E2 ·", "E3 ·", "E4 ·", "E5 ·", "E6 ·", "E7 ·", "E8 ·", "E9 ·", "E10 ·"):
+    lint = next(t for t in S["tables"] if "E11" in t["title"])
+    assert lint["rows"][-1][:4] == ["Total", 2, "25.0%", "0.0%"]
+    for h in ("E1 ·", "E2 ·", "E3 ·", "E4 ·", "E5 ·", "E6 ·", "E7 ·", "E8 ·", "E9 ·", "E10 ·", "E11 ·"):
         assert h in md, h
     assert S["kpis"]["sentences"] > 0
 

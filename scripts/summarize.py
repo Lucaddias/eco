@@ -253,6 +253,32 @@ def main(write_docs: bool):
                 break
         md.append(md_table(["Idioma", "Categoria", "Escrito", "Ouvido", "Voz", "WER"], ex))
 
+    # ------------------------------------------------------------ E11 lint
+    e11 = _load(RES / "e11_lint.jsonl")
+    if e11:
+        rows = []
+        for l in sorted({x["lang"] for x in e11}) + ["total"]:
+            xs = e11 if l == "total" else [x for x in e11 if x["lang"] == l]
+            orig = sum(x["gold_wer"]["original"] for x in xs) / len(xs)
+            chosen = sum(x["gold_wer"][x["chosen"]] for x in xs) / len(xs)
+            oracle = sum(min(x["gold_wer"].values()) for x in xs) / len(xs)
+            rewr = sum(x["chosen"] != "original" for x in xs)
+            better = sum(x["gold_wer"][x["chosen"]] < x["gold_wer"]["original"] - 1e-9 for x in xs)
+            worse = sum(x["gold_wer"][x["chosen"]] > x["gold_wer"]["original"] + 1e-9 for x in xs)
+            rows.append([LANG.get(l, "Total"), len(xs), pct(orig), pct(chosen), pct(oracle), rewr, better, worse])
+        cols = ["Idioma", "Itens", "WER original", "WER com lint", "Melhor possível", "Reescritos", "Melhoraram", "Pioraram"]
+        S["tables"].append({"title": "eco lint avaliado contra o gabarito (E11)", "cols": cols, "rows": rows,
+                            "note": "O linter escolhe sem ver o gabarito; a avaliação usa as formas faladas de referência do E6. 3 vozes."})
+        md.append("\n### E11 · `eco lint`: reescrita automática avaliada contra o gabarito\n")
+        md.append("O linter escolhe a reescrita só com o próprio critério (ida e volta); a coluna \"melhor possível\" é o oráculo que conhece o gabarito.\n")
+        md.append(md_table(cols, rows))
+        bycat = defaultdict(lambda: [0.0, 0.0, 0])
+        for x in e11:
+            b = bycat[x["category"]]
+            b[0] += x["gold_wer"]["original"]; b[1] += x["gold_wer"][x["chosen"]]; b[2] += 1
+        md.append("\n" + md_table(["Categoria", "WER original", "WER com lint"],
+                                  [[c, pct(v[0] / v[2]), pct(v[1] / v[2])] for c, v in sorted(bycat.items(), key=lambda kv: kv[1][1] - kv[1][0])]))
+
     # ---------------------------------------------------------- E7 context
     e7 = load_records(RES / "e7_context.jsonl")
     if e7:

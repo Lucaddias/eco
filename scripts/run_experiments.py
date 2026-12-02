@@ -105,6 +105,30 @@ def exp_stressgold(eco, a):
     run(eco, jobs, RES / "e10_stressgold.jsonl", condition="spoken")
 
 
+def exp_lint(eco, a):
+    """E11: does `eco lint` help? The linter picks a rewrite with its own criterion; we then
+    judge original vs. chosen output against the gold spoken forms of the stress set."""
+    import json
+    from eco.lint import lint_sentence
+    from eco.stress import best_match, load_stress, stress_langs
+
+    out = RES / "e11_lint.jsonl"
+    done = {(d["lang"], d["idx"]) for d in map(json.loads, out.open())} if out.exists() else set()
+    with out.open("a", encoding="utf-8") as f:
+        for lang in stress_langs():
+            voices = eco.voices[lang][:3]
+            for i, it in enumerate(load_stress(lang)):
+                if (lang, i) in done:
+                    continue
+                r = lint_sentence(eco, it.written, lang, voices)
+                gold = {k: sum(best_match(it, h, lang)["wer"] for h in hs) / len(hs) for k, hs in r.hyps.items()}
+                f.write(json.dumps({"lang": lang, "idx": i, "category": it.category, "written": it.written,
+                                    "chosen": r.best, "chosen_text": r.rewrites[r.best], "lint_scores": r.scores,
+                                    "gold_wer": gold, "risky": r.risky}, ensure_ascii=False) + "\n")
+                f.flush()
+            print(f"[lint] {lang} done", flush=True)
+
+
 def exp_context(eco, a):
     """E7: ASR context biasing with the proper nouns of each sentence."""
     from eco.names import proper_nouns
