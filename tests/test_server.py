@@ -151,3 +151,9 @@ def test_lint_endpoint(base):
     code, _, body = req(base, "/api/lint", {"text": "the cat sat", "lang": "en"})
     r = json.loads(body)
     assert code == 200 and r["best"] == "original" and "scores" in r and "risky" in r
+
+
+def test_compare_flags_decoder_loop():
+    ref = "Embora uma vacina pareça reduzir a mortalidade"
+    assert server.compare(ref, "uma cidade que não tem " * 15, "pt")["runaway"]
+    assert not server.compare(ref, ref, "pt")["runaway"]

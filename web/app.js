@@ -186,7 +186,9 @@ function showCoachResult(ref, r) {
   $("#c-heard").textContent = r.hyp || "(silêncio)";
   renderDiff($("#c-diff"), r.diff);
   const missed = r.diff.filter((d) => d.op === "S" || d.op === "D").map((d) => d.ref);
-  $("#c-tip").innerHTML = missed.length
+  $("#c-tip").innerHTML = r.runaway
+    ? "O reconhecedor entrou em loop e repetiu a mesma frase várias vezes. Isso acontece com ruído ou outras vozes ao fundo. Tente de novo num lugar mais silencioso."
+    : missed.length
     ? `Treine: ${missed.slice(0, 4).map((w) => `<b>${esc(w)}</b>`).join(", ")}. Clique nas palavras da frase para ouvir.` + (r.romanized ? " <i>(Hindi comparado em romanização aproximada.)</i>" : "")
     : "Perfeito, a máquina entendeu tudo. Tente o próximo nível.";
   $("#c-result").classList.remove("hidden");
@@ -235,7 +237,7 @@ $("#s-go").addEventListener("click", async (e) => {
     $("#s-metrics").innerHTML = [
       `WER ${(r.wer * 100).toFixed(1)}%`, `CER ${(r.cer * 100).toFixed(1)}%`,
       `áudio ${r.audio_sec.toFixed(1)} s`, `TTS ${(r.tts_sec * 1000).toFixed(0)} ms`, `ASR ${(r.asr_sec * 1000).toFixed(0)} ms`,
-      `TTS ${(r.audio_sec / r.tts_sec).toFixed(0)}× tempo real`, r.romanized ? "Hindi: romanização aproximada" : "",
+      `TTS ${(r.audio_sec / r.tts_sec).toFixed(0)}× tempo real`, r.romanized ? "Hindi: romanização aproximada" : "", r.runaway ? "⚠ ASR em loop" : "",
     ].filter(Boolean).map((m) => `<span>${m}</span>`).join("");
     $("#s-result").classList.remove("hidden");
     S.status.textContent = "";

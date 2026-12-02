@@ -29,7 +29,7 @@ import soundfile as sf
 
 from .bench import ROOT, load_flores
 from .engine import ALL_LANGS, ASR_LANG_NAME, SAMPLE_RATE, Eco
-from .metrics import cer, normalize, wer, word_diff
+from .metrics import cer, is_runaway, normalize, wer, word_diff
 
 WEB = ROOT / "web"
 MAX_TEXT = 600          # characters per synthesis request
@@ -60,7 +60,9 @@ def wav_bytes(audio: np.ndarray, sr: int = SAMPLE_RATE) -> bytes:
 
 def compare(ref: str, hyp: str, lang: str) -> dict:
     out = {"hyp": hyp, "wer": wer(ref, hyp, lang), "cer": cer(ref, hyp, lang),
-           "diff": word_diff(ref, hyp, lang)}
+           "diff": word_diff(ref, hyp, lang),
+           # decoder stuck repeating itself (seen in E2 with competing voices)
+           "runaway": is_runaway(len(normalize(ref, lang).split()), normalize(hyp, lang))}
     if lang == "hi":  # ASR writes romanized Hindi; score script-agnostically
         r, h = normalize(ref, lang, romanize=True), normalize(hyp, lang, romanize=True)
         out["wer"], out["cer"] = wer(r, h, normalized=True), cer(r, h, normalized=True)
